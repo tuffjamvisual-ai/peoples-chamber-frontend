@@ -7,7 +7,7 @@
 
 import { issueHtml, withOverdue, type HtmlOptions, type Person } from '@/lib/newsletter-template';
 
-export type Issue = { subject: string; preview: string; body: string };
+export type Issue = { subject: string; preview: string; body: string; number?: string }; // number: the header's 'Issue: <n>' (ENTRY 865)
 export type IssueEmail = { subject: string; html: string; text: string; headers: Record<string, string> };
 
 export const SITE = 'https://www.opengovt.uk';
@@ -102,7 +102,7 @@ export function parseIssue(raw: string): Issue {
   if (!meta.subject) throw new Error('The issue needs a "Subject:" line at the top.');
   const body = cut < 0 ? '' : src.slice(cut + 2);
   if (!body.includes(UNSUBSCRIBE_PLACEHOLDER)) throw new Error(`The issue has no ${UNSUBSCRIBE_PLACEHOLDER} placeholder.`);
-  return { subject: meta.subject, preview: meta['preview text'] || '', body };
+  return { subject: meta.subject, preview: meta['preview text'] || '', body, ...(meta.issue ? { number: meta.issue } : {}) };
 }
 
 // Today's date in the UK (YYYY-MM-DD), the day an email is sent, for the overdue count.

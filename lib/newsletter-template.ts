@@ -26,6 +26,7 @@
 //   NEW ON OPENGOVT and the last one (the question to readers) YOUR QUESTION, as in the reference
 //   the sign-off ("John Sanders" / "opengovt") and everything after it: the footer
 import { esc, inlineHtml, splitBlocks, type Issue } from '@/lib/newsletter-issue';
+import { layoutHtml } from '@/lib/newsletter-layout';
 
 const INK = '#14100d';
 const ACCENT = '#7a1612';
@@ -104,7 +105,12 @@ type Section = { heading: string; blocks: string[] };
 // checked that the page exists. web: render that web copy itself (no link to itself, noindex, and the footer's
 // unsubscribe link goes to the newsletter page, as a web copy belongs to no subscriber).
 export type HtmlOptions = { webUrl?: string; web?: boolean };
+// ENTRY 865: the magazine layout (lib/newsletter-layout.ts) is the email from 6 Dec 2026; the folder layout below is
+// kept as issueHtmlFolder (the way back: point issueHtml at it again).
 export function issueHtml(issue: Issue, people: Person[] = [], opts: HtmlOptions = {}): string {
+  return layoutHtml(issue, people, opts);
+}
+export function issueHtmlFolder(issue: Issue, people: Person[] = [], opts: HtmlOptions = {}): string {
   let signoff = '';
   const pre: string[] = [];
   const sections: Section[] = [];

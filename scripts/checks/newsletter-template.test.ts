@@ -2,8 +2,17 @@
 //   npx tsx --tsconfig tsconfig.json --test scripts/checks/newsletter-template.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseIssue, emailFor, unsubscribeUrl } from '../../lib/newsletter-issue';
-import { capsLead, withOverdue, LOGO_URL, FOLDER_TOP, FOLDER_MID } from '../../lib/newsletter-template';
+import { parseIssue, emailFor as emailForLive, unsubscribeUrl, UNSUBSCRIBE_PLACEHOLDER, SITE, type Issue } from '../../lib/newsletter-issue';
+import { capsLead, withOverdue, issueHtmlFolder, LOGO_URL, FOLDER_TOP, FOLDER_MID, type Person, type HtmlOptions } from '../../lib/newsletter-template';
+
+// ENTRY 865: these tests guard the FOLDER layout, kept as issueHtmlFolder (the way back); the live email uses the
+// magazine layout (scripts/checks/newsletter-layout.test.ts). emailFor here is the live emailFor with the folder's HTML.
+function emailFor(i: Issue, token: string, prefix = '', today = '2026-11-15', people: Person[] = [], opts: HtmlOptions = {}) {
+  const e = emailForLive(i, token, prefix, today, people, opts);
+  const url = opts.web ? `${SITE}/newsletter` : unsubscribeUrl(token);
+  const dated = withOverdue(i, today);
+  return { ...e, html: issueHtmlFolder({ ...dated, body: dated.body.split(UNSUBSCRIBE_PLACEHOLDER).join(url) }, people, opts) };
+}
 
 const issue = [
   'Subject: A question?',
