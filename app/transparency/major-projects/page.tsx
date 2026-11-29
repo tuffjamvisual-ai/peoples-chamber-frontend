@@ -6,6 +6,7 @@
 // One line per project (owner's decision, 20 Oct 2026): name, latest rating, latest end date, and "Last reported"
 // for projects that have left; the history tables are on the project pages and the department tabs.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import PageSources from '@/app/components/PageSources';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -30,6 +31,7 @@ export const metadata: Metadata = {
 };
 
 export default async function MajorProjectsPage() {
+  await noVercelSave();
   const { projects, latestYear } = await fetchMajorProjectList();
   const deptName = new Map(departments.map((d) => [d.slug, d.name]));
   // What the list shows for each project, worked out here so the browser only filters (MajorProjectsBrowser).

@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -46,6 +47,7 @@ const GROUPS: { label: string; typeIds: number[] }[] = [
 ];
 
 export default async function CommitteesIndexPage() {
+  await noVercelSave();
   const [committeesRes, membershipsRes] = await Promise.all([
     cachedQuery(['q:app/committees/page.tsx:0e711077ce'], tableTags('committees'), () => supabase
       .from('committees')

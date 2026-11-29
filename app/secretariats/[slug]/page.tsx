@@ -8,6 +8,7 @@
 // to find that one firm operates 6 different lobby groups requires
 // reading 600 separate pages.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { secretariatNameToSlug } from '@/lib/secretariat-slug';
 import { namedTitle } from '@/lib/seo-title';
 import type { Metadata } from 'next';
@@ -77,6 +78,7 @@ async function findCanonicalName(slug: string): Promise<string | null> {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  await noVercelSave();
   const { slug } = await params;
   const name = await findCanonicalName(slug);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -102,6 +104,7 @@ type FunderRow = { appg_slug: string; source: string; value_band: string | null;
 type OfficerRow = { appg_slug: string; member_id: number | null; name_at_time: string; party: string | null; role: string | null };
 
 export default async function SecretariatPage({ params }: PageProps) {
+  await noVercelSave();
   const { slug } = await params;
   const canonicalName = await findCanonicalName(slug);
   if (!canonicalName) notFound();

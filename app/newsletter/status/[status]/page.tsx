@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import NewsletterView, { MESSAGES } from '../../NewsletterView';
@@ -11,6 +12,7 @@ export function generateStaticParams() { return Object.keys(MESSAGES).map((statu
 export const metadata: Metadata = { title: 'Newsletter', alternates: { canonical: '/newsletter' }, robots: { index: false, follow: true } };
 
 export default async function NewsletterStatusPage({ params }: { params: Promise<{ status: string }> }) {
+  await noVercelSave();
   const { status } = await params;
   if (!MESSAGES[status]) notFound();
   return <NewsletterView status={status} />;

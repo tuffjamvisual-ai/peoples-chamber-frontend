@@ -2,6 +2,7 @@
 // Organisation rankings come from the lobbying index (lib/lobbying.ts); only names matched
 // through hand-checked spellings, GOV.UK's official list or our councils' names are counted.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
@@ -67,6 +68,7 @@ function topFor(rows: RankingRow[], types: OrgType[] | null, period: '12m' | 'al
 }
 
 export default async function LobbyingPage() {
+  await noVercelSave();
   const [rankings, summary] = await Promise.all([getRankings(), getSummary()]);
   const latestQuarter = summary?.orcl_last_quarter || null;
   const firms = latestQuarter ? await getFirmsForQuarter(latestQuarter) : [];

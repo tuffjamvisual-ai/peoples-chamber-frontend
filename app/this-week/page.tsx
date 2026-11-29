@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next'
 import { X_CARD, X_SQUARE_IMAGE } from '@/lib/og/x-card';
 import { supabase } from '@/lib/supabase'
@@ -72,6 +73,7 @@ async function getRecentDivisions(today: string) {
 }
 
 export default async function ThisWeekPage() {
+  await noVercelSave();
   const renderedOn = londonDay()
   const [{ bills: upcoming, fallback }, divisions] = await Promise.all([getCommonsBills(renderedOn), getRecentDivisions(renderedOn)])
   const bills = [...upcoming, ...fallback.filter((f) => !upcoming.some((b) => b.billId === f.billId))]

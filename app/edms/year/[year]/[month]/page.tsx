@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -38,6 +39,7 @@ async function monthFor(params: Promise<Params>) {
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  await noVercelSave();
   const m = await monthFor(params);
   if (!m) notFound();
   return {
@@ -65,6 +67,7 @@ async function monthsAround(year: number, month: number) {
 }
 
 export default async function EdmMonthPage({ params }: { params: Promise<Params> }) {
+  await noVercelSave();
   const m = await monthFor(params);
   if (!m) notFound();
   const { year, month, rows, sessionStart, label } = m;

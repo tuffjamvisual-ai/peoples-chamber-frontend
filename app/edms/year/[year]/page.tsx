@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -30,6 +31,7 @@ async function yearFor(params: Promise<Params>) {
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  await noVercelSave();
   const y = await yearFor(params);
   if (!y) notFound();
   return {
@@ -40,6 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 export default async function EdmYearPage({ params }: { params: Promise<Params> }) {
+  await noVercelSave();
   const y = await yearFor(params);
   if (!y) notFound();
   const { year, months } = y;

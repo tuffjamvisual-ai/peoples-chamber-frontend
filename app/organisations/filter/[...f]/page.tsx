@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import OrganisationsListing, { FILTERS } from '../../OrganisationsListing';
@@ -13,6 +14,7 @@ export function generateStaticParams() { return []; }
 // Cowork ENTRY 536 item 3), so every organisation is a plain link from an indexable page; any filtered variant stays
 // noindex, follow and points to /organisations as before.
 export async function generateMetadata({ params }: { params: Promise<{ f: string[] }> }): Promise<Metadata> {
+  await noVercelSave();
   const { f } = await params;
   const c = listChoices('/organisations', f);
   const page = Number(c?.page ?? 1);
@@ -26,6 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ f: string
 }
 
 export default async function OrganisationsFiltered({ params }: { params: Promise<{ f: string[] }> }) {
+  await noVercelSave();
   const { f } = await params;
   const c = listChoices('/organisations', f);
   if (!c || (c.has && !FILTERS.some((x) => x.key === c.has))) notFound();

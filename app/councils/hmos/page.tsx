@@ -4,6 +4,7 @@
 // council, grouped by region and county (England, from LAHS's region) and by nation, sortable by any column (SortTables),
 // three rows shown on phones and tablets then "Show all" (NoJsPager and the phone script, the site's list rule). Data:
 // council_hmos (migration 2026-11-19a); wording in lib/hmos.ts.
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
@@ -91,6 +92,7 @@ function Table({ id, items, nation }: { id: string; items: Item[]; nation: HmoRo
 }
 
 export default async function HmosPage() {
+  await noVercelSave();
   const [{ rows, years }, councilsRes] = await Promise.all([
     loadLatest(),
     cachedQuery(['q:app/councils/hmos/page.tsx:councils'], [COUNCIL_DATA_TAG, ...tableTags('councils')], () => supabase.from('councils').select('gss_code, slug, name, short_name, parent_slug').not('gss_code', 'is', null).limit(2000)),

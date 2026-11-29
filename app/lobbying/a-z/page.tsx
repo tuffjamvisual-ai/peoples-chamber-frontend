@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import OpenGovShell from '../../components/OpenGovShell';
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
 };
 
 export default async function LobbyingAZ() {
+  await noVercelSave();
   const byLetter = await lobbyingByLetter();
   const counts = new Map([...byLetter].map(([l, list]) => [l, list.length]));
   const total = [...counts.values()].reduce((s, n) => s + n, 0);

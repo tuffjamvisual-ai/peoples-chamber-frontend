@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import SewageView from './SewageView';
 
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/sewage' },
 };
 
-export default function SewagePage() {
+export default async function SewagePage() {
+  await noVercelSave();
   return <SewageView />;
 }

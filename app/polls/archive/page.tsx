@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next'
 import { supabase } from '@/lib/supabase'
 import OpenGovShell from '../../components/OpenGovShell'
@@ -40,6 +41,7 @@ const httpsSources = (s: Poll['explainer_sources']) =>
   (Array.isArray(s) ? s : []).filter((x) => x && typeof x.url === 'string' && x.url.startsWith('https://') && typeof x.label === 'string' && x.label.trim())
 
 export default async function ArchivedPollsPage() {
+  await noVercelSave();
   const { data, error: dataErr } = await cachedQuery(['q:app/polls/archive/page.tsx:0632641ee0'], tableTags('polls'), () => supabase
     .from('polls')
     .select('id, question, constituency, vote_count_yes, vote_count_no, explainer, explainer_sources')

@@ -2,6 +2,7 @@
 // Reads ministerial_directions (migration 2026-10-20a), loaded by scripts/import-ministerial-directions.js.
 // Grouped by year given (publication year where the letter shows no date), newest first.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import PageSources from '@/app/components/PageSources';
 import NoJsPager, { NoJsFold } from '@/app/components/NoJsPager';
 import type { Metadata } from 'next';
@@ -54,6 +55,7 @@ function DepartmentLine({ d, deptName, linked }: { d: Awaited<ReturnType<typeof 
 }
 
 export default async function MinisterialDirectionsPage() {
+  await noVercelSave();
   const all = await fetchDirections();
   const deptName = new Map(departments.map((d) => [d.slug, d.name]));
   const byYear = new Map<string, typeof all>();

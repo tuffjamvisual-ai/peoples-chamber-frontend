@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { SubFold } from '../components/PhoneFolds'
 import type { Metadata } from 'next'
 import { supabase } from '@/lib/supabase'
@@ -45,6 +46,7 @@ export type EarningsRow = {
 
 
 export default async function EarningsPage() {
+  await noVercelSave();
   const [
     { data: mps },
     ministerRates,

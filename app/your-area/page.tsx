@@ -6,6 +6,7 @@
 // /your-area/<GSS code> (AreaView.tsx); an old ?council= address is moved there by the proxy (308). A search sent without the
 // page script (?q=, or ?lat=&lon=&place=) is rewritten to /your-area/find (next.config.ts), which looks it up and redirects.
 // An old address's ?constituency= alone shows this prompt, as before.
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Shell, { para } from './Shell';
 
@@ -20,7 +21,8 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
-export default function YourAreaPage() {
+export default async function YourAreaPage() {
+  await noVercelSave();
   return (
     <Shell>
       <p style={para}>Enter a postcode, town or council to see your council and the latest figures for your area.</p>

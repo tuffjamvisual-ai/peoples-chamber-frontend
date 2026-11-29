@@ -16,6 +16,7 @@
 // capacity. The two together form the full picture of who's
 // paying for MPs to go where.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import NoJsPager, { NoJsFold } from '@/app/components/NoJsPager';
 import { SubFold } from '@/app/components/PhoneFolds';
 import type { Metadata } from 'next';
@@ -71,6 +72,7 @@ type Row = {
 };
 
 export default async function SponsoredVisitsPage() {
+  await noVercelSave();
   // Every row in a stable order, failing loudly (24 Oct 2026, report 36): lib/read-all.ts. The loop it replaces stopped
   // quietly on an error (showing partial figures) and was ordered only by a column with ties.
   const rows = await tagged(['ra:app/donations/sponsored-visits/page.tsx:67f12fdf8b'], tableTags('political_donations'), () => readAll<Row>(() => supabase.from('political_donations'), {

@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import EdmsListing from './EdmsListing';
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/edms' },
 };
 
-export default function EdmsPage() {
+export default async function EdmsPage() {
+  await noVercelSave();
   return <EdmsListing s={{}} />;
 }

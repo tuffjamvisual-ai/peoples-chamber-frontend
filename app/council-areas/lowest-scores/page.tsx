@@ -12,6 +12,7 @@
 // Owner rules: 'council area', never 'town'; per cent in words; no time words; no hyphens in our text; sources only in the
 // Sources fold (ENTRY 410); no outside links elsewhere; the owner's neutral caveat under the headline ('Not a ranking of how well councils are run: council performance is left out.').
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import OpenGovShell from '../../components/OpenGovShell';
@@ -76,7 +77,8 @@ const TABLE_CSS = `
 // Rank, score and name of every ranked council area by slug, for the postcode result (small: 294 short rows).
 const RANKS = Object.fromEntries(AREAS.map((a) => [a.slug, [a.rank, a.score, a.name] as [number, number, string]]));
 
-export default function LowestScoresPage() {
+export default async function LowestScoresPage() {
+  await noVercelSave();
   return (
     <OpenGovShell pageStamp="Council areas">
       <BackLink fallbackHref="/councils" />

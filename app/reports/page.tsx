@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { fitTitle } from '@/lib/seo-title';
 import type { Metadata } from 'next';
 import OpenGovShell from '../components/OpenGovShell';
@@ -44,6 +45,7 @@ function typeOf(e: EditorialListEntry): ReportType {
 }
 
 export default async function ReportsPage() {
+  await noVercelSave();
   // No topics or types to filter by (T1-RFILT, owner decision 12 Nov 2026: search only); the topic pages are unchanged.
   const set = await editorialSet();
   const fileItems: Item[] = set.list.map((e) => ({

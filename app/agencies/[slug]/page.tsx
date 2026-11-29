@@ -2,6 +2,7 @@
 // /api/sync-agency-cache) directly — drops the previous client useEffect
 // that fetched /api/govuk-agency after mount.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import OpenGovShell from '../../components/OpenGovShell';
@@ -97,6 +98,7 @@ async function getAgency(slug: string): Promise<AgencyData | null> {
 }
 
 export default async function AgencyPage({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const agency = await getAgency(slug);
   // No agency_cache row means no agency page: a real 404 (owner's approval, 24 Oct 2026), not a 200 "not found" page.

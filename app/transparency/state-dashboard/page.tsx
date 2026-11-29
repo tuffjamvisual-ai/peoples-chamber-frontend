@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { SubFold } from '@/app/components/PhoneFolds';
 import { phoneUpTo } from '@/lib/breakpoints';
 import type { Metadata } from 'next';
@@ -67,6 +68,7 @@ function fmt(v: number | null, unit: string): string {
 }
 
 export default async function StateDashboard() {
+  await noVercelSave();
   const { data, error } = await cachedQuery(['q:app/transparency/state-dashboard/page.tsx:5e0d56bbfc'], tableTags('dashboard_indicators'), () => supabase.from('dashboard_indicators').select('*'));
   if (error) {
     throw new Error(`StateDashboard: dashboard_indicators query failed - ${error.message}`);

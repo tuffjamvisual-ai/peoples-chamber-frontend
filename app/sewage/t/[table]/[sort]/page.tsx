@@ -1,6 +1,7 @@
 // /sewage with another league table or sort order chosen, for phones with JavaScript off (UX2e, 10 Nov 2026): the phone
 // selectors are a GET form (app/sewage/go). One cached page for each table and sort; the same page as /sewage, which is
 // its canonical address, so it is not indexed.
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import SewageView from '../../../SewageView';
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SewageTablePage({ params }: { params: Promise<{ table: string; sort: string }> }) {
+  await noVercelSave();
   const { table, sort } = await params;
   if (!SEWAGE_TABLE_IDS.includes(table) || !(SORT_KEYS as string[]).includes(sort)) notFound();
   return <SewageView initialTable={table} initialSort={sort as SortKey} />;

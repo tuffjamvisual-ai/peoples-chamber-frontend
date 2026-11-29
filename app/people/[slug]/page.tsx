@@ -8,6 +8,7 @@
 //   - dept_ministers fallback: photo if cache empty (e.g. new appointee)
 //   - mp_interests: registered interests, joined by member_slug
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { notFound } from 'next/navigation';
 import { sanitizeHtml } from '@/lib/html-sanitize';
 import { supabase } from '@/lib/supabase';
@@ -146,6 +147,7 @@ async function getPersonAndInterests(
 }
 
 export default async function PersonPage({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const { person, interests, finance } = await getPersonAndInterests(slug);
   // A Lords minister's salary (owner, 7 Nov 2026, N1): their GOV.UK category's claimed and entitled amounts from

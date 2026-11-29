@@ -7,6 +7,7 @@
 // the cleaned text 24 hours); an empty answer is kept an hour at most and an error never (lib/bill-text.ts). The page
 // itself rebuilds hourly, so an error message never stays longer than that. Large bills: up to INLINE_TEXT_BUDGET of
 // the text is in the page, the rest loads a part at a time (BillTextGroups), so the page stays under 2 MB.
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { SubFold } from '@/app/components/PhoneFolds'
 import { ShowAll } from '@/app/components/NoJsPager'
 import type { Metadata } from 'next'
@@ -116,6 +117,7 @@ function fmtSize(bytes?: number): string {
 // itself canonical and has its own title (owner, 31 Oct 2026, Search Console "duplicate without a main version": it
 // inherited the bill page's canonical and title from app/bills/[id]/layout.tsx). Hidden bills keep the layout's noindex.
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { id } = await params
   const billId = parseInt(id, 10)
   if (!Number.isFinite(billId)) return {}
@@ -134,6 +136,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function FullBillPage({ params }: { params: Promise<{ id: string }> }) {
+  await noVercelSave();
   const { id } = await params
   const billId = parseInt(id, 10)
   if (!Number.isFinite(billId)) notFound()

@@ -2,6 +2,7 @@
 // (only the seed columns from the MapIt import); will fill out as
 // political control, leadership and finance phases land.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { loadAudit, latestAudit, auditLine, sourceMonthText, yearText, AUDIT_STATUS_WORDS, BACKSTOP_NOTE } from '@/lib/council-audit';
 import { BUDGET_LABEL_BY_NATION, spendingDiffersNote } from '@/lib/council-budget-label';
@@ -210,6 +211,7 @@ const TYPE_PHRASE: Record<string, string> = {
 const typePhrase = (label: string) => TYPE_PHRASE[label] ?? label.toLowerCase();
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { slug } = await params;
   const { data, error: dataErr } = await tagDb([COUNCIL_DATA_TAG]).from('councils').select('name, type_label, country, political_control, population, gss_code').eq('slug', slug).single();
   if (dataErr && dataErr.code !== 'PGRST116') throw new Error(`/councils/[slug] councils: ${dataErr.message}`);
@@ -234,6 +236,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function CouncilPage({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   // A database error must not become a 404: ISR would cache the 404 for hours (Hartlepool and
   // Knowsley were serving a cached 404 on 17 Oct 2026). Throwing keeps the last good page.

@@ -7,6 +7,7 @@
 // councils, ranked among districts only, each naming its county. Country figures are their councils added up the
 // same way (the table holds no country rows). Wording in lib/child-poverty.ts, shared with the council section.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import PageSources from '@/app/components/PageSources';
 import FoldNotes from '@/app/components/FoldNotes';
 import { OGL_NOTE } from '@/lib/fold-notes';
@@ -47,6 +48,7 @@ const big: CSSProperties = { fontFamily: SERIF, fontSize: '20px', lineHeight: 1.
 const COUNTRIES: [string, RegExp][] = [['England', /^E/], ['Wales', /^W/], ['Scotland', /^S/], ['Northern Ireland', /^N/]];
 
 export default async function ChildPovertyPage() {
+  await noVercelSave();
   const latest = await loadLatestYear();
   if (latest == null) return null;
   const [rows, councilsRes] = await Promise.all([

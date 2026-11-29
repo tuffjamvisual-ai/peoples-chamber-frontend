@@ -8,6 +8,7 @@
 //
 // Independents and the Speaker get a note instead: there is no party line to measure.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { notFound } from 'next/navigation';
 import { titleWithin } from '@/lib/seo-title';
 import NoJsPager from '@/app/components/NoJsPager';
@@ -37,6 +38,7 @@ type Party = {
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { slug } = await params;
   const { data: party, error: partyErr } = await cachedQuery(['q:app/parties/[slug]/whip/page.tsx:e73e5db871', JSON.stringify([slug])], tableTags('parties'), () => supabase.from('parties').select('name').eq('slug', slug).maybeSingle());
   if (partyErr && partyErr.code !== 'PGRST116') throw new Error(`/parties/[slug]/whip parties: ${partyErr.message}`);
@@ -52,6 +54,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 
 export default async function PartyWhip({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const { data: partyRow, error: partyRowErr } = await cachedQuery(['q:app/parties/[slug]/whip/page.tsx:84c1c90571', JSON.stringify([slug])], tableTags('parties'), () => supabase
     .from('parties')

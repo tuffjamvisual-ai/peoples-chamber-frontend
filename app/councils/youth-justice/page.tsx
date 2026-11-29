@@ -2,6 +2,7 @@
 // approved 18 Nov 2026, Cowork ENTRY 303; Welsh councils on this page only). Ranked by the rate per 100,000 children aged
 // 10 to 17, with the number and the change on the year. Compared with England and Wales. Data: council_youth_first_entrants
 // (migration 2026-11-18a), wording in lib/youth-justice.ts.
+import { noVercelSave } from '@/lib/vercel-no-save';
 import PageSources from '@/app/components/PageSources';
 import NoJsPager from '@/app/components/NoJsPager';
 import { SubFold } from '@/app/components/PhoneFolds';
@@ -42,6 +43,7 @@ const big: CSSProperties = { fontFamily: MONO, fontSize: '20px', lineHeight: 1.4
 type Ranked = { code: string; name: string; slug: string | null; country: string; cur: FteRow; prev: FteRow | undefined };
 
 export default async function YouthJusticePage() {
+  await noVercelSave();
   const [{ latest, rows }, councilsRes] = await Promise.all([
     loadRanking(),
     cachedQuery(['q:app/councils/youth-justice/page.tsx:councils'], [COUNCIL_DATA_TAG, ...tableTags('councils')], () => supabase.from('councils').select('gss_code, slug, short_name, name').in('country', ['England', 'Wales']).neq('type', 'district')),

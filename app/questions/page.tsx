@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import QuestionsView from './QuestionsView';
 
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/questions' },
 };
 
-export default function QuestionsPage() {
+export default async function QuestionsPage() {
+  await noVercelSave();
   return <QuestionsView s={{}} />;
 }

@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import DepartmentQuestionsView, { departmentQuestionsMetadata } from '../DepartmentQuestionsView';
 
@@ -7,9 +8,11 @@ export const revalidate = false; // A16: rebuilt only when parliament_written_qu
 export function generateStaticParams() { return []; }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await noVercelSave();
   return departmentQuestionsMetadata((await params).slug, null);
 }
 
 export default async function DepartmentQuestions({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   return <DepartmentQuestionsView slug={(await params).slug} before={null} />;
 }

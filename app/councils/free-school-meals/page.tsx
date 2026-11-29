@@ -2,6 +2,7 @@
 // approved 18 Nov 2026, Cowork ENTRY 303). Ranked by the share of pupils eligible, with the number, the change on the
 // year and the share who took a meal. Compared with England only. Data: area_free_school_meals (migration 2026-11-18a),
 // wording in lib/free-school-meals.ts.
+import { noVercelSave } from '@/lib/vercel-no-save';
 import PageSources from '@/app/components/PageSources';
 import NoJsPager from '@/app/components/NoJsPager';
 import { SubFold } from '@/app/components/PhoneFolds';
@@ -42,6 +43,7 @@ const big: CSSProperties = { fontFamily: MONO, fontSize: '20px', lineHeight: 1.4
 type Ranked = { code: string; name: string; slug: string; cur: FsmRow; prev: FsmRow | undefined };
 
 export default async function FreeSchoolMealsPage() {
+  await noVercelSave();
   const [{ latest, prev, rows }, councilsRes] = await Promise.all([
     loadCouncilsLatest(),
     cachedQuery(['q:app/councils/free-school-meals/page.tsx:councils'], [COUNCIL_DATA_TAG, ...tableTags('councils')], () => supabase.from('councils').select('gss_code, slug, short_name, name').eq('country', 'England').neq('type', 'district')),

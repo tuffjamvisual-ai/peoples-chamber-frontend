@@ -7,6 +7,7 @@
 // Wording rule: the area rating describes the area, not how well the council is
 // run. Flags are facts with dates, never folded into a score.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import type { CSSProperties } from 'react';
 import OpenGovShell from '../../components/OpenGovShell';
@@ -39,6 +40,7 @@ const WITHDRAWN_METADATA: Metadata = {
   robots: { index: false, follow: true },
 };
 export async function generateMetadata(): Promise<Metadata> {
+  await noVercelSave();
   return SHOW_LEAGUE_TABLE ? PAGE_METADATA : WITHDRAWN_METADATA;
 }
 
@@ -96,6 +98,7 @@ function WithdrawnNotice() {
 }
 
 export default async function LeagueTablePage() {
+  await noVercelSave();
   if (!SHOW_LEAGUE_TABLE) return <WithdrawnNotice />; // hidden (lib/feature-flags.ts): the notice, not the table
   const data = await getLeagueData();
   // The area's two highest- and two lowest-scoring measures (audit reassessment, 16 Oct 2026:

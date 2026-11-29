@@ -1,6 +1,7 @@
 // /bills/sessions: the archive of bills by parliamentary session (owner's decision, 20 Oct 2026). Each session links
 // to /bills/sessions/[id], which lists every bill in it by what became of it. Names and dates: Parliament's calendar
 // API (lib/parliament-sessions.ts).
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageSources from '@/app/components/PageSources';
@@ -23,6 +24,7 @@ const ACCENT = '#7a1612';
 const HAIRLINE = 'rgba(20,16,13,0.18)';
 
 export default async function BillSessionsPage() {
+  await noVercelSave();
   const sessions = await getParliamentSessions();
   const total = sessions.reduce((n, s) => n + s.bills_introduced, 0);
   const current = sessions.find((s) => s.is_current);

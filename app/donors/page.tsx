@@ -2,6 +2,7 @@
 // Inverted view of the Electoral Commission register; navigates by
 // donor instead of by recipient.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import NoJsPager from '@/app/components/NoJsPager';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -110,6 +111,7 @@ const rankDonors = unstable_cache(async (): Promise<{ top: Ranked[]; publicListe
 }, ['donors-ranking-v1'], { tags: [DONATIONS_TAG], revalidate: false });
 
 export default async function DonorsIndex() {
+  await noVercelSave();
   const { top, publicListed, publicOthers } = await rankDonors();
 
   return (

@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import HaveYourSay from '@/app/components/HaveYourSay';
 import { billOfTheWeek } from '@/lib/bill-of-the-week';
@@ -96,6 +97,7 @@ const HOMEPAGE_EXCLUDE = new Set(['q1yfr4lome']);
 
 
 export default async function HomePage() {
+  await noVercelSave();
 
   // Investigation pool: all entries where kind is absent (investigations only),
   // sorted publishedAt DESC then by registry declaration order as tiebreaker.
