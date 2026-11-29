@@ -1,6 +1,7 @@
 // /secretariats index — lobby firms / PR firms / charities operating
 // one or more APPGs, ranked by number of groups operated.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import LastUpdated from '../components/LastUpdated';
 import PageSources from '../components/PageSources';
@@ -29,6 +30,7 @@ const CREAM = '#ebe5d8';
 const ACCENT = '#7a1612';
 
 export default async function SecretariatsIndex() {
+  await noVercelSave();
   const { data, error: dataErr } = await cachedQuery(['q:app/secretariats/page.tsx:e4035a7b95'], tableTags('appgs'), () => supabase
     .from('appgs')
     .select('secretariat, slug')

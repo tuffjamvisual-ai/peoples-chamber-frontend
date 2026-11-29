@@ -8,6 +8,7 @@
 //     quarterly tables, from /api/sync-spad-transparency, weekly). Every quarter is kept from April to June 2026
 //     on; QuarterSections shows one at a time with a selector, the latest first.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import PageSources from '@/app/components/PageSources';
 import { NoJsFold } from '@/app/components/NoJsPager';
 import MoreChain from '@/app/components/MoreChain';
@@ -78,6 +79,7 @@ const quarterOrder = (q: string) => {
 };
 
 export default async function SpecialAdvisersPage() {
+  await noVercelSave();
   const [roster, gifts, hosps, meets, releaseRes] = await Promise.all([
     fetchAll<RosterRow>('special_advisers', 'name, area, quarter'),
     fetchAll<GiftRow>('spad_gifts', 'spad_name, area, quarter, gift_date, gift_descr, donor, value_gbp, outcome'),

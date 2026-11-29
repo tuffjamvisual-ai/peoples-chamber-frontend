@@ -4,6 +4,7 @@
 // left out of the rankings and listed with DfT's warning. England is DfT's figure as published. Data:
 // council_road_condition (migration 2026-10-28g), wording in lib/road-condition.ts.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import PageSources from '@/app/components/PageSources';
 import NoJsPager, { NoJsFold } from '@/app/components/NoJsPager';
 import { PHONE } from '@/lib/breakpoints';
@@ -51,6 +52,7 @@ const section: CSSProperties = { borderTop: `1px solid ${INK_HAIRLINE}`, padding
 type Area = { code: string; name: string; slug: string; cur: RoadRow; prev: RoadRow | undefined };
 
 export default async function RoadConditionPage() {
+  await noVercelSave();
   const [{ latest, rows }, councilsRes] = await Promise.all([
     loadLatestTwoYears(),
     cachedQuery(['q:app/councils/road-condition/page.tsx:de29a5b9ed'], [COUNCIL_DATA_TAG, ...tableTags('councils')], () => supabase.from('councils').select('gss_code, slug, short_name, name').eq('country', 'England').neq('type', 'district')),

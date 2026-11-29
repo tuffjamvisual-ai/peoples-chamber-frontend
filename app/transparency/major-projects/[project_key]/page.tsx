@@ -2,6 +2,7 @@
 // table (rating, end date and whole-life cost for each March) and the department's commentary for each year.
 // project_key is the file's project ID (e.g. DFT_0141_2223-Q1), or 'no-id:<DEPT>:<name>' for the 2 rows without one.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { SubFold } from '@/app/components/PhoneFolds';
 import { namedTitle } from '@/lib/seo-title';
 import { ledBy } from '@/lib/meta-description';
@@ -52,6 +53,7 @@ function projectDescription(project: MajorProject): string {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await noVercelSave();
   const key = await keyOf(params);
   const { project } = await fetchMajorProject(key).catch(() => ({ project: null }));
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -64,6 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function MajorProjectPage({ params }: Props) {
+  await noVercelSave();
   const key = await keyOf(params);
   const { project: p, latestYear } = await fetchMajorProject(key);
   if (!p) notFound();

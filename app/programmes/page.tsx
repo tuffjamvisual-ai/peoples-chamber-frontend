@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { fitTitle } from '@/lib/seo-title';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -37,6 +38,7 @@ const STATUS_COLOUR: Record<string, string> = {
 const STATUS_ORDER = ['active', 'paused', 'completed', 'cancelled'] as const;
 
 export default async function ProgrammesIndexPage() {
+  await noVercelSave();
   const programmes = await getLiveProgrammes();
 
   const groups = STATUS_ORDER

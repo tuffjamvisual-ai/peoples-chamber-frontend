@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import OpenGovShell from '../components/OpenGovShell';
@@ -23,7 +24,8 @@ const ACCENT = '#7a1612';
 
 const BACK_STYLE = { display: 'inline-flex', alignItems: 'center', gap: '8px', marginTop: '-6%', marginBottom: '12px', color: INK, textDecoration: 'none', fontSize: 'clamp(18px, 2.2vw, 28px)', transform: 'rotate(-0.2deg)' } as const;
 
-export default function FeedbackPage() {
+export default async function FeedbackPage() {
+  await noVercelSave();
   return (
     <OpenGovShell pageStamp="Feedback">
       <Suspense fallback={<BackLink fallbackHref="/" label="← Back" className="no-hover-scale" style={BACK_STYLE} />}>

@@ -1,6 +1,7 @@
 // Server component — renders statutory instrument metadata + Commons division
 // vote breakdown. Dossier template (matches /bills/[id], /laws, /transparency).
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { ShowAll } from '@/app/components/NoJsPager'
 import formerNames from '@/lib/data/former-mp-names.json'
 import { namedTitle, shortDate } from '@/lib/seo-title';
@@ -19,6 +20,7 @@ export const revalidate = false // A16: rebuilt only when its data changes (tabl
 
 // Titles for API records (report 81); division pages keep the site default as before.
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<import('next').Metadata> {
+  await noVercelSave();
   const { id } = await params
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
   // As the page: a number is a Commons division on an instrument; neither kind of record means no page.
@@ -75,6 +77,7 @@ type VoteRow = {
 }
 
 export default async function SIDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await noVercelSave();
   const { id } = await params
   // An API id (letters and digits) is an instrument from the statutory_instruments table (report 81); a number is a
   // Commons division on an instrument, shown below as before.

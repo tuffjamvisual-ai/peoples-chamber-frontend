@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { titleWithin } from '@/lib/seo-title';
 import { notFound } from 'next/navigation';
 import NoJsPager, { NoJsFold, ShowAll } from '@/app/components/NoJsPager';
@@ -66,6 +67,7 @@ type Donation = {
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { slug } = await params;
   const { data: party, error: partyErr } = await tagDb().from('parties').select('name').eq('slug', slug).maybeSingle();
   if (partyErr && partyErr.code !== 'PGRST116') throw new Error(`/parties/[slug]/money parties: ${partyErr.message}`);
@@ -80,6 +82,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function PartyMoney({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const { data: partyRow, error: partyRowErr } = await tagDb()
     .from('parties')

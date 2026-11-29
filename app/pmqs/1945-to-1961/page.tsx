@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import OpenGovShell from '../../components/OpenGovShell';
@@ -21,6 +22,7 @@ export const revalidate = false; // A16: rebuilt only when its data changes (tag
 
 // The notes page for the questions before the fixed time. The questions themselves are listed on /pmqs, under the oldest session.
 export default async function PreFixedNotesPage() {
+  await noVercelSave();
   const s = await preFixedSummary();
   return (
     <OpenGovShell pageStamp="PMQs">

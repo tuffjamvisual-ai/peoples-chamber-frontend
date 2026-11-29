@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import PmqsBody, { PMQS_META } from './PmqsBody';
 
@@ -7,6 +8,7 @@ export const metadata: Metadata = PMQS_META;
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export default function PmqsPage() {
+export default async function PmqsPage() {
+  await noVercelSave();
   return <PmqsBody filters={{}} />;
 }

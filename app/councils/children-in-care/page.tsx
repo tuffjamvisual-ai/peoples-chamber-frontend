@@ -3,6 +3,7 @@
 // explainer of what "looked after" means, from DfE's release. Compared with England only. Data:
 // council_children_in_care (migration 2026-10-28g), wording in lib/children-in-care.ts.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import PageSources from '@/app/components/PageSources';
 import NoJsPager, { NoJsFold } from '@/app/components/NoJsPager';
 import { SubFold } from '@/app/components/PhoneFolds';
@@ -56,6 +57,7 @@ function ranks<T>(arr: T[], val: (x: T) => number | null): (number | null)[] {
 }
 
 export default async function ChildrenInCarePage() {
+  await noVercelSave();
   const [{ latest, rows }, councilsRes] = await Promise.all([
     loadLatestTwoYears(),
     cachedQuery(['q:app/councils/children-in-care/page.tsx:de29a5b9ed'], [COUNCIL_DATA_TAG, ...tableTags('councils')], () => supabase.from('councils').select('gss_code, slug, short_name, name').eq('country', 'England').neq('type', 'district')),

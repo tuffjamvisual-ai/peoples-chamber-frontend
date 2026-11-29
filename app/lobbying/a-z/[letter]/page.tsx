@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -30,6 +31,7 @@ async function letterFor(params: Promise<Params>) {
 const label = (l: string) => (l === '0-9' ? 'numbers and symbols' : `the letter ${l.toUpperCase()}`);
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  await noVercelSave();
   const x = await letterFor(params);
   if (!x) notFound();
   return {
@@ -40,6 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 export default async function LobbyingLetter({ params }: { params: Promise<Params> }) {
+  await noVercelSave();
   const x = await letterFor(params);
   if (!x) notFound();
   const { letter, list, counts } = x;

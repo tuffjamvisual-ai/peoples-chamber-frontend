@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { titleWithin } from '@/lib/seo-title';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -64,6 +65,7 @@ function formerPeerDescription(p: Peer, what: string): string {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { id } = await params;
   const memberId = Number(id);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026). As the page: a former MP is sent to their MP page.
@@ -112,6 +114,7 @@ function PostList({ posts, current }: { posts: Post[]; current: boolean }) {
 }
 
 export default async function PeerPage({ params }: { params: Promise<{ id: string }> }) {
+  await noVercelSave();
   const { id } = await params;
   const memberId = Number(id);
   if (!Number.isInteger(memberId) || memberId <= 0) notFound();

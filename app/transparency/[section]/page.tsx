@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { titleWithin } from '@/lib/seo-title';
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -14,6 +15,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ section: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { section } = await params
   const config = SECTIONS[section]
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -26,6 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ section: 
 }
 
 export default async function TransparencySectionPage({ params }: { params: Promise<{ section: string }> }) {
+  await noVercelSave();
   const { section } = await params
   return <SectionListing section={section} page={1} q={null} />
 }

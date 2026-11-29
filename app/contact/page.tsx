@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import OpenGovShell from '../components/OpenGovShell'
@@ -41,7 +42,8 @@ const CHANNELS: { label: string; body: string; subject: string; href?: string }[
   },
 ]
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  await noVercelSave();
   return (
     <OpenGovShell pageStamp="Contact">
       <style>{`

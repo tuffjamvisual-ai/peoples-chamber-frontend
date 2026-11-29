@@ -7,6 +7,7 @@
 //
 // Cross-reference back to /parties (the comparison grid) at the top.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { notFound } from 'next/navigation';
 import { titleWithin } from '@/lib/seo-title';
 import { supabase } from '@/lib/supabase';
@@ -140,6 +141,7 @@ function sourceLabel(url: string): string {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const { data: party, error: partyErr2 } = await cachedQuery(['q:app/parties/[slug]/page.tsx:e73e5db871', JSON.stringify([slug])], tableTags('parties'), () => supabase.from('parties').select('name').eq('slug', slug).maybeSingle());
   if (partyErr2 && partyErr2.code !== 'PGRST116') throw new Error(`/parties/[slug] parties: ${partyErr2.message}`);
@@ -154,6 +156,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function PartyDossier({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const { party, policies, mpCount, donationsTotal } = await getPartyAndPolicies(slug);
   const secondJobs = party ? await partySecondJobs(party.mp_party_string) : null;

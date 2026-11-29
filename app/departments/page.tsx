@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { departments } from '@/lib/departments';
 import { supabase } from '@/lib/supabase';
@@ -23,6 +24,7 @@ export const revalidate = false; // A16: rebuilt only when its data changes (tag
 const ink = '#14100d';
 
 export default async function DepartmentsPage() {
+  await noVercelSave();
   // Name-normalisation for fuzzy MP-by-name matching when dept_ministers
   // rows lack a populated member_id (mostly peers we can't link to mps).
   const normalize = (s: string | null | undefined): string => {

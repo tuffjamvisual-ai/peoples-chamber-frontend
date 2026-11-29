@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import LastUpdated from '../components/LastUpdated';
 import PageSources from '../components/PageSources';
@@ -36,6 +37,7 @@ type Row = {
 };
 
 export default async function SpendingPage() {
+  await noVercelSave();
   const { data: rows, error: rowsErr } = await cachedQuery(['q:app/spending/page.tsx:7c7667660d'], tableTags('department_budgets'), () => supabase
     .from('department_budgets')
     .select('department_slug,financial_year,resource_del_millions,capital_del_millions,total_del_millions,change_from_previous_percent,caveat_note,source_release_date')

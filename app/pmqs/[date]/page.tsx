@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageSources from '@/app/components/PageSources';
@@ -30,6 +31,7 @@ async function sessionFor(date: string) {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ date: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { date } = await params;
   const session = await sessionFor(date);
   if (!session) {
@@ -50,6 +52,7 @@ export async function generateMetadata({ params }: { params: Promise<{ date: str
 }
 
 export default async function PmqsSessionPage({ params }: { params: Promise<{ date: string }> }) {
+  await noVercelSave();
   const { date } = await params;
   const session = await sessionFor(date);
   if (!session) {

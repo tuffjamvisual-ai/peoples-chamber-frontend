@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import MadeWithoutAVoteListing, { MWV_METADATA } from './MadeWithoutAVoteListing';
 
@@ -9,6 +10,7 @@ export const revalidate = false; // A16: rebuilt only when its data changes (tag
 
 export const metadata: Metadata = MWV_METADATA;
 
-export default function MadeWithoutAVotePage() {
+export default async function MadeWithoutAVotePage() {
+  await noVercelSave();
   return <MadeWithoutAVoteListing />;
 }

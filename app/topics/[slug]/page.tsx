@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { titleWithin } from '@/lib/seo-title';
 import { ledBy } from '@/lib/meta-description';
 import type { Metadata } from 'next';
@@ -46,6 +47,7 @@ function topicDescription(t: NonNullable<ReturnType<typeof getTopic>>): string {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { slug } = await params;
   const t = getTopic(slug);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -67,6 +69,7 @@ function fmtDate(d: string) {
 }
 
 export default async function TopicPage({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const topic = getTopic(slug);
   if (!topic) notFound();

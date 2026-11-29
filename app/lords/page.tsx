@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import LordsListing from './LordsListing';
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/lords' },
 };
 
-export default function LordsPage() {
+export default async function LordsPage() {
+  await noVercelSave();
   return <LordsListing page={1} />;
 }

@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import RegisterListing from './RegisterListing';
 
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/transparency/register-of-interests' },
 };
 
-export default function RegisterOfInterestsPage() {
+export default async function RegisterOfInterestsPage() {
+  await noVercelSave();
   return <RegisterListing sp={{}} />;
 }

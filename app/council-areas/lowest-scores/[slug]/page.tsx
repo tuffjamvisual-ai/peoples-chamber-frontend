@@ -5,6 +5,7 @@
 // go. noindex (ENTRY 415 LAYOUT CHANGE: indexable only if they meet the page quality rules): 294 pages built from one
 // template with the same eight measures read as near duplicates and add little beyond the figures, so they stay noindex.
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -27,6 +28,7 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { slug } = await params;
   const a = bySlug.get(slug);
   if (!a) return {};
@@ -44,6 +46,7 @@ function MeasureLine({ m, a, mark }: { m: Measure; a: Area; mark: string }) {
 }
 
 export default async function AreaScorePage({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const a = bySlug.get(slug);
   if (!a) notFound();

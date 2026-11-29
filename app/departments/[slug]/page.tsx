@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -64,6 +65,7 @@ export const fetchCache = 'default-cache';
 // editorial is published: the publish step runs node scripts/revalidate.js --tag editorials after its database sync.
 
 export default async function DepartmentPage({ params }: PageProps) {
+  await noVercelSave();
   const { slug } = await params;
   const dept = departments.find((d) => d.slug === slug);
   // Old council URLs (e.g. /departments/leeds-city-council) are 308'd to

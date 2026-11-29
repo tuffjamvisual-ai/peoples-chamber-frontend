@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageSources from '@/app/components/PageSources';
@@ -90,6 +91,7 @@ async function fetchCurrentMps(): Promise<Map<number, MpLookup>> {
 }
 
 export default async function RefusedExpensesPage() {
+  await noVercelSave();
   const [summary, mpById] = await Promise.all([fetchSummary(), fetchCurrentMps()]);
   // Every serving MP with a refused or repaid claim; the first 25 show, the rest open below.
   const refusedAgg = summary.refused_by_mp;

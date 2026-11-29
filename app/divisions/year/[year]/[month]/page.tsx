@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -35,6 +36,7 @@ async function monthFor(params: Promise<Params>) {
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
+  await noVercelSave();
   const m = await monthFor(params);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
   if (!m) notFound();
@@ -63,6 +65,7 @@ async function monthsAround(year: number, month: number) {
 }
 
 export default async function DivisionMonthPage({ params }: { params: Promise<Params> }) {
+  await noVercelSave();
   const m = await monthFor(params);
   if (!m) notFound();
   const { year, month, rows, label } = m;
