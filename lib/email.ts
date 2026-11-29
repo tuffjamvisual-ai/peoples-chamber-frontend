@@ -1,4 +1,5 @@
 import { Resend } from 'resend';
+import { inviteEmail } from './newsletter-invite';
 import { databaseSizeMessage, type DatabaseSize } from '@/lib/database-size';
 import { VERIFY_TOKEN_TTL_DAYS } from '@/lib/auth-constants';
 
@@ -325,19 +326,10 @@ export async function sendNewsletterConfirmation(to: string, token: string, base
   const from = process.env.RESEND_FROM || 'opengovt <onboarding@resend.dev>';
   const confirm = `${baseUrl}/api/newsletter/confirm?token=${encodeURIComponent(token)}`;
   const unsubscribe = `${baseUrl}/api/newsletter/unsubscribe?token=${encodeURIComponent(token)}`;
-  const text =
-    `Please confirm you want opengovt Weekly: the week's investigations, overlooked documents and public spending stories, in one email.\n\n` +
-    `Confirm: ${confirm}\n\n` +
-    `If you did not ask for this, ignore this email and you will not be added.\n` +
-    `Unsubscribe at any time: ${unsubscribe}\n`;
-  const html = `<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#14100d">
-      <p>Please confirm you want opengovt Weekly: the week's investigations, overlooked documents and public spending stories, in one email.</p>
-      <p><a href="${confirm}" style="display:inline-block;background:#7a1612;color:#ffffff;padding:10px 16px;text-decoration:none;font-weight:bold">Confirm my subscription</a></p>
-      <p style="color:#14100d">If you did not ask for this, ignore this email and you will not be added.</p>
-      <p style="color:#14100d;font-size:14px">Unsubscribe at any time: <a href="${unsubscribe}" style="color:#7a1612">${unsubscribe}</a></p>
-    </div>`;
+  // The owner's wording and layout (ENTRY 863, lib/newsletter-invite.ts); same links, same double opt in.
+  const { subject, text, html } = inviteEmail('confirm', confirm, unsubscribe);
   return deliver('newsletter confirmation', key, {
-    from, to, subject: 'Confirm your opengovt newsletter subscription', text, html,
+    from, to, subject, text, html,
     headers: { 'List-Unsubscribe': `<${unsubscribe}>` },
   });
 }
