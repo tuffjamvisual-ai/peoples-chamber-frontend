@@ -236,8 +236,9 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
   // Only fall back to a live fetch for rows not yet backfilled — and never for
   // releases GOV.UK has removed (that fetch would just 404).
   const rawBody = release.body || (release.removed_upstream ? null : await getBodyHtmlLive(release.gov_url || ''))
-  // Security review M4: GOV.UK's HTML through the one allow-list sanitiser (lib/html-sanitize.ts); its links are kept.
-  const bodyHtml = rawBody ? sanitizeHtml(rawBody, { links: 'keep', hansardColumns: false }) : null
+  // Security review M4: GOV.UK's HTML through the one allow-list sanitiser (lib/html-sanitize.ts).
+  // ENTRY 869 (owner, 29 Nov 2026): the body carries no links; their words stay (links: 'strip').
+  const bodyHtml = rawBody ? sanitizeHtml(rawBody, { links: 'strip', hansardColumns: false }) : null
   // The summary shown in italics above the body is the article's first paragraph, so the body adds two more to the
   // opening of three (ENTRY 135 H2); without it, three.
   const showsSummary = !!release.description && !(bodyHtml && plain(bodyHtml).slice(0, 1500).includes(plain(release.description).slice(0, 80)))
@@ -275,12 +276,7 @@ export default async function NewsArticlePage({ params }: { params: Promise<{ sl
           <h1 style={{ fontSize: 'clamp(28px, 4vw, 46px)', fontWeight: 'bold', letterSpacing: '-0.02em', lineHeight: 1.1, color: INK, transform: 'rotate(-0.3deg)', textShadow: '1px 1px 0px rgba(0,0,0,0.1)' }} data-og-official="">
             {release.title}
           </h1>
-          {/* A1 — original source, linked (owner's decision, 16 Oct 2026; previously plain text). */}
-          {release.gov_url && !release.removed_upstream && (
-            <p style={{ marginTop: '14px', fontFamily: "var(--font-special-elite), monospace", fontSize: '15px', color: ACCENT, letterSpacing: '0.04em', wordBreak: 'break-all' }}>
-              Original: <a data-og-row-source="" href={release.gov_url} target="_blank" rel="noopener noreferrer" style={{ color: ACCENT, textDecoration: 'underline', textUnderlineOffset: '3px' }}>{release.gov_url.replace(/^https?:\/\//, '')}</a>
-            </p>
-          )}
+          {/* ENTRY 869 (owner, 29 Nov 2026): no GOV.UK source line under the headline (it was A1, 16 Oct 2026). */}
         </header>
 
         <InvestigationBox pieces={examined} placement="top" />
