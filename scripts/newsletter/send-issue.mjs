@@ -17,6 +17,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
+const PHOTO_VERSION = '2026-11-29'; // must equal lib/newsletter-layout.ts PHOTO_VERSION (scripts/checks/newsletter-layout.test.ts)
 require('dotenv').config({ path: path.join(process.cwd(), '.env.local'), quiet: true });
 
 const args = process.argv.slice(2);
@@ -39,7 +40,9 @@ for (const pair of (opt('--people', '') || '').split(',').map((x) => x.trim()).f
   const m = await fetch(`https://members-api.parliament.uk/api/Members/${id}`);
   const official = m.ok ? (await m.json()).value?.nameDisplayAs : null;
   if (!official || official.toLowerCase() !== name.toLowerCase()) { console.error(`--people: Members API id ${id} is "${official ?? 'not found'}", not "${name}". Stopped.`); process.exit(1); }
-  const photo = await fetch(`https://www.opengovt.uk/newsletter/mps/${id}.jpg`, { method: 'HEAD' });
+  // The same address the email uses (lib/newsletter-layout.ts PHOTO_VERSION; a test keeps the two equal): the plain
+  // address of some pictures is a stuck 404 in the Worker's cache (ENTRY 844).
+  const photo = await fetch(`https://www.opengovt.uk/newsletter/mps/${id}.jpg?v=${PHOTO_VERSION}`, { method: 'HEAD' });
   if (photo.ok) people.push({ name, id }); else console.log(`${name} (${id}): no picture on the site yet, shown without one.`);
   await new Promise((r) => setTimeout(r, 1000));
 }

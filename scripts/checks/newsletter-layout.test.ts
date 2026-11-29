@@ -2,7 +2,9 @@
 //   npx tsx --tsconfig tsconfig.json --test scripts/checks/newsletter-layout.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { parseIssue, emailFor, unsubscribeUrl } from '../../lib/newsletter-issue';
+import { PHOTO_VERSION } from '../../lib/newsletter-layout';
 
 const issue = [
   'Subject: Tag, you’re not it',
@@ -104,4 +106,10 @@ test('numbers as tiles (two to a row, one on phones); diary with short red dates
 
 test('every link and every number in the issue is in the plain text', () => {
   for (const s of ['https://www.opengovt.uk/editorials/8z9nenmokc', '39 days late', '304 MPs', '2 December', 'Thanks for reading']) assert.ok(e.text.includes(s), s);
+});
+
+test('the send script checks the same picture address the email uses', () => {
+  const s = readFileSync('scripts/newsletter/send-issue.mjs', 'utf8');
+  assert.ok(s.includes(`const PHOTO_VERSION = '${PHOTO_VERSION}'`), 'send-issue.mjs PHOTO_VERSION equals the layout\'s');
+  assert.ok(s.includes('.jpg?v=${PHOTO_VERSION}'), 'its check uses the versioned address');
 });
