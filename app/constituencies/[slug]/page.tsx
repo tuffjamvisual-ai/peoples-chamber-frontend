@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import NoJsPager from '@/app/components/NoJsPager';
 import { SubFold } from '@/app/components/PhoneFolds';
 import type { Metadata } from 'next';
@@ -34,7 +33,6 @@ const pct = (n: number) => `${Number(n).toFixed(2)}%`;
 const load = cache(getSeat);
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  await noVercelSave();
   const seat = await load((await params).slug);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
   if (!seat) notFound();
@@ -82,7 +80,6 @@ function Result({ heading, date, summary, figures, candidates, fold = false }: {
 }
 
 export default async function ConstituencyPage({ params }: { params: Promise<{ slug: string }> }) {
-  await noVercelSave();
   const seat = await load((await params).slug);
   if (!seat) notFound();
   const [{ candidates, byelections, terms, current }, petitions, money] = await Promise.all([seatDetail(seat.ons_code), topPetitionsInConstituency(seat.ons_code), resolveAssociation(seat.slug)]);

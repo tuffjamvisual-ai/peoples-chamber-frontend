@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
 import Link from 'next/link'
@@ -61,8 +60,7 @@ function Fold({ first, count, children }: { first: boolean; count: number; child
   return first ? <>{children}</> : <SubFold label={`More datasets (${count})`}>{children}</SubFold>;
 }
 
-export default async function TransparencyHubPage() {
-  await noVercelSave();
+export default function TransparencyHubPage() {
   return (
     <OpenGovShell pageStamp="Transparency">
       <JsonLd data={JSONLD_WEBPAGE} />

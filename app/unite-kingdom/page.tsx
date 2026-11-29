@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import OpenGovShell from '../components/OpenGovShell';
@@ -20,8 +19,7 @@ const ACCENT = '#7a1612';
 const CREAM = '#ebe5d8';
 const PHOTO_SRC = '/link-cards/hero_illustration_1779025435.png';
 
-export default async function UniteKingdomPage() {
-  await noVercelSave();
+export default function UniteKingdomPage() {
   return (
     <OpenGovShell pageStamp="Unite Kingdom">
       {/* Hidden SVG filter defs for the wavy photo borders */}

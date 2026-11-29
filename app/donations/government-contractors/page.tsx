@@ -8,7 +8,6 @@
 // donor's on the Electoral Commission register, both normalised by normalise_company_number(). Individual donors are
 // left out. Never by name: two companies, or a company and a person, with the same name are not linked.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import LastUpdated from '../../components/LastUpdated';
 import PageSources from '../../components/PageSources';
@@ -73,7 +72,6 @@ const loadMatched = unstable_cache(
 );
 
 export default async function ContractorsWhoDonatePage() {
-  await noVercelSave();
   const { matched, totalDonated, totalContractValue, totalContracts, totalFrameworkPlaces } = await loadMatched();
 
   return (

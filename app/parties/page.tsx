@@ -2,7 +2,6 @@
 // each card linking to the party's page with its description (lib/page-descriptions.ts) and its number of current MPs.
 // The 2024 manifesto comparison that used to live here is /parties/manifestos.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -53,7 +52,6 @@ async function currentMps(): Promise<Map<string, number>> {
 }
 
 export default async function PartiesIndexPage() {
-  await noVercelSave();
   const mpCounts = await currentMps();
   return (
     <OpenGovShell>

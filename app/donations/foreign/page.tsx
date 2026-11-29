@@ -14,7 +14,6 @@
 // abroad. That is not the same as illegal foreign interference. The
 // pattern remains politically interesting.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import NoJsPager from '@/app/components/NoJsPager';
 import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
@@ -89,7 +88,6 @@ const loadForeign = unstable_cache(
 );
 
 export default async function ForeignDonationsPage() {
-  await noVercelSave();
   const { foreignCount, totalAll, countries, topSingle } = await loadForeign();
 
   return (

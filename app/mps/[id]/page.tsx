@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import { pmqsSet } from '@/lib/pmqs';
 import { memberArchiveCounts } from '@/lib/pmqs-archive';
 import { pmqsLinks, type PmqsCounts } from '@/lib/pmqs-counts';
@@ -118,7 +117,6 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  await noVercelSave();
   const { id } = await params;
   const memberId = parseInt(id, 10);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -220,7 +218,6 @@ async function pmqsContributions(memberId: number): Promise<PmqsCounts> {
 }
 
 export default async function MPMagazineProfile({ params }: PageProps) {
-  await noVercelSave();
   const { id } = await params;
   const memberId = parseInt(id, 10);
   if (Number.isNaN(memberId)) notFound();

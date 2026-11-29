@@ -2,7 +2,6 @@
 // with the period it covers, the change on the previous figure, its source and the date it was published. ONS figures
 // are read automatically (lib/state-of-the-nation.ts); the rest come from data/state-of-the-nation.json once Cowork
 // has checked them. No opinion and no good-or-bad colouring.
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import OpenGovShell from '../components/OpenGovShell';
 import BackLink from '../components/BackLink';
@@ -56,7 +55,6 @@ function Card({ f, renderedOn }: { f: Figure; renderedOn: string }) {
 }
 
 export default async function StateOfTheNation() {
-  await noVercelSave();
   const { figures } = await stateOfTheNation();
   const renderedOn = londonDay();
   return (

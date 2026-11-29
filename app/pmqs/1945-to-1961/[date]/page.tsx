@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import AboutThisData from '@/app/components/AboutThisData';
 import { Fragment } from 'react';
 import type { Metadata } from 'next';
@@ -39,7 +38,6 @@ function opening(text: string): [string, string | null] {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ date: string }> }): Promise<Metadata> {
-  await noVercelSave();
   const { date } = await params;
   const day = validDate(date) ? await preFixedDay(date) : null;
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -77,7 +75,6 @@ function ExchangeHead({ e }: { e: PreFixedExchange }) {
 }
 
 export default async function PreFixedDayPage({ params }: { params: Promise<{ date: string }> }) {
-  await noVercelSave();
   const { date } = await params;
   const day = validDate(date) ? await preFixedDay(date) : null;
   if (!day) notFound();

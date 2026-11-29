@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import { titleWithin } from '@/lib/seo-title';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -14,7 +13,6 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  await noVercelSave();
   const { slug } = await params;
   const t = getTopic(slug);
   if (!t) return { title: 'Topic' };
@@ -26,7 +24,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function TopicBillsPage({ params }: { params: Promise<{ slug: string }> }) {
-  await noVercelSave();
   const { slug } = await params;
   if (!getTopic(slug)) notFound();
   return <TopicBillsListing slug={slug} page={1} />;

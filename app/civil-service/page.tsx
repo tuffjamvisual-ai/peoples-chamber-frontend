@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import LastUpdated from '../components/LastUpdated';
 import PageSources from '../components/PageSources';
@@ -37,7 +36,6 @@ type Row = {
 };
 
 export default async function CivilServicePage() {
-  await noVercelSave();
   // Most-recent staffing row per department. ONS publishes one quarter
   // at a time so the latest period_end_date is shared across all rows
   // in any given sync — we still order by it defensively in case a sync

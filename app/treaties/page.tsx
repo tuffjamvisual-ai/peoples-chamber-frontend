@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import { fitTitle } from '@/lib/seo-title';
 import type { Metadata } from 'next';
 import { PAGE_DESCRIPTIONS } from '@/lib/page-descriptions';
@@ -16,7 +15,6 @@ export const metadata: Metadata = {
 };
 
 // Page 1; pages 2 onwards are /treaties/page/<n>, and an old /treaties?page=N moves there (proxy.ts, 308).
-export default async function TreatiesPage() {
-  await noVercelSave();
+export default function TreatiesPage() {
   return <TreatiesListing page={1} />;
 }

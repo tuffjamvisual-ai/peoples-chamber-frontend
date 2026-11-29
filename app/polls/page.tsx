@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next'
 import PollsClient from './PollsClient'
 import OpenGovShell from '../components/OpenGovShell'
@@ -21,7 +20,6 @@ export const metadata: Metadata = {
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
 export default async function PollsPage() {
-  await noVercelSave();
   const { data, error } = await tagDb()
     .from('polls')
     .select('*')

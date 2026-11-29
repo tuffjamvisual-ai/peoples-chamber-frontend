@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import DivisionsListing from './DivisionsListing';
 
@@ -18,7 +17,6 @@ export const metadata: Metadata = {
   alternates: { canonical: '/divisions' },
 };
 
-export default async function DivisionsIndexPage() {
-  await noVercelSave();
+export default function DivisionsIndexPage() {
   return <DivisionsListing pageNum={1} />;
 }

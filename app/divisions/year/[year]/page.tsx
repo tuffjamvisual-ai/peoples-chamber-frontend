@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import YearListing, { yearMetadata } from '../YearListing';
 
@@ -13,11 +12,9 @@ export function generateStaticParams() { return []; }
 type Params = { year: string };
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  await noVercelSave();
   return yearMetadata((await params).year, 1);
 }
 
 export default async function DivisionYearPage({ params }: { params: Promise<Params> }) {
-  await noVercelSave();
   return <YearListing rawYear={(await params).year} page={1} />;
 }

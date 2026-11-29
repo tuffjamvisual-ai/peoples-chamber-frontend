@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import OpenGovShell from '../components/OpenGovShell';
 import BackLink from '../components/BackLink';
@@ -17,8 +16,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/how-this-site-is-made' },
 };
 
-export default async function HowThisSiteIsMadePage() {
-  await noVercelSave();
+export default function HowThisSiteIsMadePage() {
   return (
     <OpenGovShell pageStamp="About">
       <BackLink

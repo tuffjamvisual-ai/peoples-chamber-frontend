@@ -3,7 +3,6 @@
 // many groups they fund. Completes the bidirectional reference:
 // secretariat ↔ APPG ↔ funder all navigable.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -32,7 +31,6 @@ const INK_HAIRLINE = 'rgba(20,16,13,0.25)';
 const ACCENT = '#7a1612';
 
 export default async function AppgFundersIndex() {
-  await noVercelSave();
   // Pull every funder row with appg slug. ~520 rows total.
   const { data: funders, error: fundersErr } = await cachedQuery(['q:app/appg-funders/page.tsx:618db7d76e'], tableTags('appg_funders'), () => supabase
     .from('appg_funders')

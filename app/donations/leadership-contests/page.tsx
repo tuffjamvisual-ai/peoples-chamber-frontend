@@ -7,7 +7,6 @@
 // official EC search interface doesn't pivot by this column. This
 // page assembles each contest into a single league table.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import NoJsPager, { NoJsFold } from '@/app/components/NoJsPager';
 import { phoneUpTo } from '@/lib/breakpoints';
 import type { Metadata } from 'next';
@@ -68,7 +67,6 @@ type Row = {
 };
 
 export default async function LeadershipContestsPage() {
-  await noVercelSave();
   // Every row in a stable order, failing loudly (24 Oct 2026, report 36): lib/read-all.ts. The loop it replaces stopped
   // quietly on an error (showing partial figures) and was ordered only by a column with ties.
   const rows = await tagged(['ra:app/donations/leadership-contests/page.tsx:2438bd9b18'], tableTags('political_donations'), () => readAll<Row>(() => supabase.from('political_donations'), {

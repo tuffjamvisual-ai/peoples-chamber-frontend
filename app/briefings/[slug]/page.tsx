@@ -7,7 +7,6 @@
 // 7 Nov 2026, K4; Search Console: /briefings/ck8m2wq7x3 and /briefings/rm9x2qk7v4 were 404s, Google chose the
 // /editorials address). No slug is both an editorial and a database briefing (checked 7 Nov 2026).
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { proseDescription } from '@/lib/meta-description';
 import { titleWithin } from '@/lib/seo-title';
@@ -48,7 +47,6 @@ function searchTitle(headline: string): Metadata['title'] {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  await noVercelSave();
   const { slug } = await params;
   const piece = await getEditorial(slug);
   if (piece && piece.kind !== 'briefing') permanentRedirect(`/editorials/${slug}`);
@@ -72,7 +70,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function BriefingPage({ params }: { params: Promise<{ slug: string }> }) {
-  await noVercelSave();
   const { slug } = await params;
 
   // 1. File-based briefing.

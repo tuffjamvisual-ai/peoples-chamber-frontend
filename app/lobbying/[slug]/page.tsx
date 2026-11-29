@@ -1,7 +1,6 @@
 // /lobbying/[slug] — one organisation: every published meeting with a minister, and every
 // consultant lobbying firm that named it as a client. Data from lib/lobbying.ts.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import NoJsPager from '@/app/components/NoJsPager';
 import { namedTitle } from '@/lib/seo-title';
 import { countOf, ledBy } from '@/lib/meta-description';
@@ -25,7 +24,6 @@ const ACCENT = '#7a1612';
 const FONT = 'var(--font-special-elite), monospace';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  await noVercelSave();
   const { slug } = await params;
   const org = await getOrgBySlug(slug);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -58,7 +56,6 @@ function meetingDate(m: OrgMeeting): string {
 }
 
 export default async function LobbyingOrgPage({ params }: { params: Promise<{ slug: string }> }) {
-  await noVercelSave();
   const { slug } = await params;
   const org = await getOrgBySlug(slug);
   if (!org) notFound();

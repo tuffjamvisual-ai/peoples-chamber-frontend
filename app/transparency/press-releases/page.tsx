@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import PressListing from './PressListing';
 
@@ -13,7 +12,6 @@ export const metadata: Metadata = {
   alternates: { canonical: '/transparency/press-releases' },
 };
 
-export default async function PressReleasesIndexPage() {
-  await noVercelSave();
+export default function PressReleasesIndexPage() {
   return <PressListing sp={{}} />;
 }

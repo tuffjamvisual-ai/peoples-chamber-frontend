@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
@@ -26,8 +25,7 @@ const bodyP: React.CSSProperties = {
   color: INK,
 };
 
-export default async function DonationsExplainer() {
-  await noVercelSave();
+export default function DonationsExplainer() {
   const articleText = (
     <>
       <article data-article-body="" style={{ borderLeft: `3px solid ${ACCENT}`, paddingLeft: '20px' }}>

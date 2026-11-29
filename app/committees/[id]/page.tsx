@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import { wholeNameTitle } from '@/lib/seo-title';
 import { asSentence, sentencesOf, wholeSentences } from '@/lib/meta-description';
 import { htmlToText } from '@/lib/written-question-row';
@@ -72,7 +71,6 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await noVercelSave();
   const { id } = await params;
   const [{ data, error: dataErr2 }, current] = await Promise.all([
     cachedQuery(['q:app/committees/[id]/page.tsx:meta-v2', JSON.stringify([id])], tableTags('committees'), () => supabase
@@ -108,7 +106,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CommitteeProfilePage({ params }: Props) {
-  await noVercelSave();
   const { id } = await params;
   const idNum = Number(id);
 

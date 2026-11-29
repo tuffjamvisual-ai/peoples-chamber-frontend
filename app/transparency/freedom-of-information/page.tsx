@@ -1,7 +1,6 @@
 // /transparency/freedom-of-information: every body in the Cabinet Office's FOI statistics for the latest quarter
 // (foi_statistics, lib/foi-statistics.ts). Owner's decisions, 20 Oct 2026: counts as published, the 20-day figure as
 // "N of BASE (X%)" with the published percentage rounded, sortable by name, requests and answered within 20 days.
-import { noVercelSave } from '@/lib/vercel-no-save';
 import PageSources from '@/app/components/PageSources';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -23,7 +22,6 @@ export const metadata: Metadata = {
 const INK = '#14100d';
 
 export default async function FreedomOfInformationPage() {
-  await noVercelSave();
   const latest = await getFoiLatestQuarter();
   const q = latest ? periodName(latest.period) : null;
   const rows: FoiTableRow[] = (latest?.rows ?? []).map((r) => ({

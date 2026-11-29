@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -41,7 +40,6 @@ async function yearFor(params: Promise<Params>) {
 const titleOf = (year: number, sessions: number) => (sessions ? `Prime Minister's Questions in ${year}` : `Questions to the Prime Minister in ${year}`);
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  await noVercelSave();
   const y = await yearFor(params);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
   if (!y) notFound();
@@ -55,7 +53,6 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
 }
 
 export default async function PmqsYearPage({ params }: { params: Promise<Params> }) {
-  await noVercelSave();
   const y = await yearFor(params);
   if (!y) notFound();
   const { year, sessions, days, years } = y;

@@ -3,7 +3,6 @@
 // the per-MP detail (role, payer, every payment) lives at
 // /second-jobs/[slug] so the landing stays scannable.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SubFold } from '../components/PhoneFolds';
@@ -29,7 +28,6 @@ const SERIF = 'var(--font-special-elite), monospace';
 const MONO = 'var(--font-special-elite), monospace';
 
 export default async function SecondJobsLanding() {
-  await noVercelSave();
   const { partyTotals, grandTotal, grandClaims, totalMps, mpsWithPayments, summaryUpdated } = await loadLanding();
   const asOf = fmtUpdated(summaryUpdated);
 

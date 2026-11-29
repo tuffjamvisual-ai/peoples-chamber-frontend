@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import { SubFold } from '../components/PhoneFolds';
 import PhoneMore from '../components/PhoneMore';
 import type { Metadata } from 'next';
@@ -61,8 +60,7 @@ function TopicCard({ t }: { t: TopicItem }) {
   );
 }
 
-export default async function TopicsIndexPage() {
-  await noVercelSave();
+export default function TopicsIndexPage() {
   return (
     <OpenGovShell>
       <BackLink

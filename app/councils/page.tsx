@@ -7,7 +7,6 @@
 // thin — political_control, leader, budget etc. will land in
 // follow-up phases. The listing is the foundation.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import NoJsPager from '@/app/components/NoJsPager';
 import { HEADLINE as LOWEST_SCORES_HEADLINE, MEASURE_COUNT as LOWEST_SCORES_MEASURES } from '../council-areas/lowest-scores/data'; // ENTRY 493 (a): built from the page's data
 import type { Metadata } from 'next';
@@ -33,7 +32,6 @@ export const revalidate = false; // A16: rebuilt only when council data changes 
 // Title and description (owner, 7 Nov 2026, L4): the word "councils" and the number of councils from the data. The page lists
 // them by country and type (no ratings on this page, so none are named).
 export async function generateMetadata(): Promise<Metadata> {
-  await noVercelSave();
   const { count, error } = await cachedQuery(['q:app/councils/page.tsx:4fe8105fa1'], [COUNCIL_DATA_TAG, ...tableTags('councils')], () => supabase.from('councils').select('slug', { count: 'exact', head: true }));
   if (error) throw new Error(`/councils count: ${error.message}`);
   const n = count ?? 0;
@@ -79,7 +77,6 @@ async function getAll(): Promise<Council[]> {
 }
 
 export default async function CouncilsIndex() {
-  await noVercelSave();
   const all = await getAll();
   // Group: country -> type -> councils
   const grouped: Record<string, Record<string, Council[]>> = {};

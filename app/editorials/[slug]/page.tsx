@@ -2,7 +2,6 @@
 // /briefings/[slug], so a briefing slug permanently redirects there (belt and
 // suspenders alongside the next.config redirects).
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { X_CARD, X_SQUARE_IMAGE } from '@/lib/og/x-card';
 import { proseDescription } from '@/lib/meta-description';
@@ -24,7 +23,6 @@ export async function generateStaticParams() {
 export const dynamicParams = true;
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  await noVercelSave();
   const { slug } = await params;
   const piece = await getEditorial(slug);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -66,7 +64,6 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function EditorialPage({ params }: { params: Promise<{ slug: string }> }) {
-  await noVercelSave();
   const { slug } = await params;
   const piece = (await getEditorial(slug)) as EditorialEntry | undefined;
   if (!piece) notFound();

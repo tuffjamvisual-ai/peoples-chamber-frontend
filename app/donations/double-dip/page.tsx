@@ -16,7 +16,6 @@
 // donations register donor name. Deliberately conservative — misses
 // trading-name variations, subsidiary chains and rebrands.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { DONATIONS_TAG } from '@/lib/page-reads';
 import { unstable_cache } from 'next/cache';
@@ -167,7 +166,6 @@ const loadMatches = unstable_cache(
 );
 
 export default async function DoubleDipPage() {
-  await noVercelSave();
   const { matches } = await loadMatches();
 
   return (

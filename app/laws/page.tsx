@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next'
 import LawsListing from './LawsListing'
 // Render on demand — large Supabase query (all Acts) hits the 60s
@@ -14,7 +13,6 @@ export const metadata: Metadata = {
 }
 
 // Page 1 of the Acts; pages 2 onwards are /laws/page/<n>, and an old /laws?page=N moves there (proxy.ts, 308).
-export default async function LawsPage() {
-  await noVercelSave();
+export default function LawsPage() {
   return <LawsListing page={1} />
 }

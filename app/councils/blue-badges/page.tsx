@@ -4,7 +4,6 @@
 // assessed by the council, from DfT's table notes, and England's lost and stolen badges (the only lost and stolen
 // figures DfT now publishes). Data: council_blue_badges (migration 2026-10-28d), wording in lib/blue-badges.ts.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import PageSources from '@/app/components/PageSources';
 import NoJsPager, { NoJsFold } from '@/app/components/NoJsPager';
 import AboutThisData from '@/app/components/AboutThisData';
@@ -51,7 +50,6 @@ const section: CSSProperties = { borderTop: `1px solid ${INK_HAIRLINE}`, padding
 type Ranked = { code: string; name: string; slug: string; cur: BlueBadgeRow; prev: BlueBadgeRow | undefined };
 
 export default async function BlueBadgesPage() {
-  await noVercelSave();
   const [{ latest, rows }, lostStolen, councilsRes] = await Promise.all([
     loadLatestTwoYears(),
     loadEnglandLostStolen(),

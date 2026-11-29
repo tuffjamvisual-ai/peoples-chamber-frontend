@@ -1,7 +1,6 @@
 // /bills/sessions/[id]: every bill in one parliamentary session, Acts, withdrawn and defeated bills included, grouped
 // by what became of it in that session (lib/parliament-sessions.ts sessionBillGroup). A bill carried over appears in
 // each session it sat in. [id] is Parliament's session ID (e.g. 39 = 2024-26).
-import { noVercelSave } from '@/lib/vercel-no-save';
 import { titleWithin } from '@/lib/seo-title';
 import NoJsPager from '@/app/components/NoJsPager';
 import type { Metadata } from 'next';
@@ -27,7 +26,6 @@ const HAIRLINE = 'rgba(20,16,13,0.18)';
 const parseId = (id: string) => (/^\d{1,3}$/.test(id) ? Number(id) : null);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  await noVercelSave();
   const id = parseId((await params).id);
   const s = id == null ? null : await getParliamentSession(id);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -46,7 +44,6 @@ const fmt = (d: string | null) => {
 };
 
 export default async function BillSessionPage({ params }: Props) {
-  await noVercelSave();
   const id = parseId((await params).id);
   if (id == null) notFound();
   const [session, all, bills] = await Promise.all([getParliamentSession(id), getParliamentSessions(), getSessionBills(id)]);

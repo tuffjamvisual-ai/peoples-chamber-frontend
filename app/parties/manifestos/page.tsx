@@ -9,7 +9,6 @@
 // Parties without policy rows yet (currently 14 of 17) still get a
 // column with "Coming soon" so the index reflects the full set.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { supabase } from '@/lib/supabase';
 import OpenGovShell from '../../components/OpenGovShell';
@@ -160,7 +159,6 @@ function PickerIfAny({ themes, children }: { themes: ThemeRow[]; children: React
 }
 
 export default async function PartiesIndex() {
-  await noVercelSave();
   const { parties, byParty, mpCounts } = await getAll();
   // Phones: every party's position on each theme, for "Compare by policy" (ManifestoPicker.tsx).
   const themeRows: ThemeRow[] = THEMES.map((theme) => ({

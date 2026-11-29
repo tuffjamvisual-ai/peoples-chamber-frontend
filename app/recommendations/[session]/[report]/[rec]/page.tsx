@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import { SubFold } from '@/app/components/PhoneFolds';
 import { namedTitle } from '@/lib/seo-title';
 import type { Metadata } from 'next';
@@ -38,7 +37,6 @@ async function load(params: Promise<Params>) {
 }
 
 export async function generateMetadata({ params }: { params: Promise<Params> }): Promise<Metadata> {
-  await noVercelSave();
   const d = await load(params);
   if (!d) return {};
   const { row } = d;
@@ -131,7 +129,6 @@ function Event({ e, open, renderedOn }: { e: EventRow & { document: SourceDocume
 }
 
 export default async function RecommendationPage({ params }: { params: Promise<Params> }) {
-  await noVercelSave();
   const d = await load(params);
   if (!d) notFound();
   const { events, evidence } = d;

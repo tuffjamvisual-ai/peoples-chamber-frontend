@@ -10,7 +10,6 @@
 // Liberal Club); others are modern opaque vehicles. The page makes
 // no editorial claim about which is which — it just surfaces them.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import NoJsPager, { NoJsFold } from '@/app/components/NoJsPager';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -51,7 +50,6 @@ type Row = {
 };
 
 export default async function TrustFundedPage() {
-  await noVercelSave();
   // Every row in a stable order, failing loudly (24 Oct 2026, report 36): lib/read-all.ts. The loop it replaces stopped
   // quietly on an error (showing partial figures) and was ordered only by a column with ties.
   const rows = await tagged(['ra:app/donations/trust-funded/page.tsx:a15c6ec40f'], tableTags('political_donations'), () => readAll<Row>(() => supabase.from('political_donations'), {

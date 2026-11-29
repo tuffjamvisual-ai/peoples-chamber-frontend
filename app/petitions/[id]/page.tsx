@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import type { CSSProperties, ReactNode } from 'react';
 import { cache } from 'react';
@@ -30,7 +29,6 @@ const load = cache(async (raw: string) => {
 const n0 = (n: number) => n.toLocaleString('en-GB');
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  await noVercelSave();
   const { id } = await params;
   const p = await load(id);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -81,7 +79,6 @@ function Row({ c }: { c: PetitionConstituency }) {
 }
 
 export default async function PetitionPage({ params }: { params: Promise<{ id: string }> }) {
-  await noVercelSave();
   const { id } = await params;
   const p = await load(id);
   if (!p) notFound();

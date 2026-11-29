@@ -12,7 +12,6 @@
 // The EC's official search has no pivot for accounting_unit_name.
 // This page assembles it.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import NoJsPager from '@/app/components/NoJsPager';
 import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
@@ -139,7 +138,6 @@ const loadConstituencies = unstable_cache(
 );
 
 export default async function ConstituencyDonationsPage() {
-  await noVercelSave();
   const { constituencies, centralTotal, constituencyTotal, rowsTotal } = await loadConstituencies();
 
   return (

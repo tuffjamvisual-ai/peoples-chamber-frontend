@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { SubFold } from '../components/PhoneFolds';
 import { ShowAll } from '../components/NoJsPager';
@@ -77,8 +76,7 @@ function CaseItem({ c }: { c: StandardsCase }) {
 // only on a deploy, which is when that file changes.
 export const revalidate = false;
 
-export default async function StandardsPage() {
-  await noVercelSave();
+export default function StandardsPage() {
   const members = membersWithCases();
   return (
     <OpenGovShell>

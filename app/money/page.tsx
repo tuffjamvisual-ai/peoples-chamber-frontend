@@ -8,7 +8,6 @@
 // pulled from the data so the reader sees the size of the finding
 // before they click through.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SubFold } from '../components/PhoneFolds';
@@ -64,7 +63,6 @@ async function fetchHeadlineNumbers() {
 }
 
 export default async function MoneyLanding() {
-  await noVercelSave();
   const n = await fetchHeadlineNumbers();
 
   return (

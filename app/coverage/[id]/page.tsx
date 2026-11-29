@@ -1,4 +1,3 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
 import { namedTitle } from '@/lib/seo-title';
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -55,7 +54,6 @@ async function getRow(id: number): Promise<CoverageRow | null> {
 const outletName = (outlet: string) => (/^(the )?people['\u2019]?s chamber$/i.test(outlet.trim()) ? 'opengovt' : outlet);
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  await noVercelSave();
   const { id } = await params
   const n = parseInt(id, 10)
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -71,7 +69,6 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function CoveragePage({ params }: { params: Promise<{ id: string }> }) {
-  await noVercelSave();
   const { id } = await params
   const n = parseInt(id, 10)
   if (!Number.isFinite(n)) notFound()

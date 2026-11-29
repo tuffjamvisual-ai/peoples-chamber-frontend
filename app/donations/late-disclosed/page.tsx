@@ -15,7 +15,6 @@
 // because slow disclosure breaks the point of disclosure: voters can
 // only weigh donor relationships if they hear about them in time.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -52,7 +51,6 @@ type Row = {
 };
 
 export default async function LateDisclosedPage() {
-  await noVercelSave();
   // Worked out in the database (late_disclosed_summary, migration 2026-10-21g; owner's approval, 21 Oct 2026): the page
   // used to read every donation over £1,500 with both dates in pages of 1,000, stopping at 50,000 of the 53,919, and
   // that read timed out a build. Same rules: a gap of more than 90 days between acceptance and disclosure.
