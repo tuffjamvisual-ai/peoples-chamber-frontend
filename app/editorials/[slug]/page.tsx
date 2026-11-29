@@ -2,7 +2,7 @@
 // /briefings/[slug], so a briefing slug permanently redirects there (belt and
 // suspenders alongside the next.config redirects).
 
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { X_CARD, X_SQUARE_IMAGE } from '@/lib/og/x-card';
 import { proseDescription } from '@/lib/meta-description';
@@ -17,7 +17,7 @@ import JsonLd, { buildEditorialArticle, buildBreadcrumbs } from '@/lib/JsonLd';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 // Every investigation is built at build time (25 Oct 2026, report 43), so visitors no longer wait for a render after each deploy (the first visit
 // to each piece used to render it, p95 about 1 s). Briefings are left out: they redirect to /briefings/[slug].
-export async function generateStaticParams() {
+async function staticParams() {
   return (await editorialSlugsFor('investigation')).map((slug) => ({ slug }));
 }
 // A piece published after the build renders on its first visit (lib/editorials-source.ts, 29 Oct 2026).
@@ -97,3 +97,6 @@ export default async function EditorialPage({ params }: { params: Promise<{ slug
     </>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

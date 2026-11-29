@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -17,7 +17,7 @@ import { ARCHIVE_LAST_YEAR, ARCHIVE_NOTE } from '@/lib/historic-archive';
 // this dynamic segment; the month is two digits, 01 to 12. A bad month, or a month with no divisions, is a 404. Each page
 // names itself canonical. Works for the archive years (2004 to 2016) too.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 const INK = '#14100d';
 const ACCENT = '#7a1612';
@@ -103,3 +103,6 @@ export default async function DivisionMonthPage({ params }: { params: Promise<Pa
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { titleWithin } from '@/lib/seo-title';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -9,7 +9,7 @@ import TopicBillsListing from './TopicBillsListing';
 // Cached for a day, like the topic page.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export function generateStaticParams() {
+function staticParams() {
   return topics.map((t) => ({ slug: t.slug }));
 }
 
@@ -31,3 +31,6 @@ export default async function TopicBillsPage({ params }: { params: Promise<{ slu
   if (!getTopic(slug)) notFound();
   return <TopicBillsListing slug={slug} page={1} />;
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

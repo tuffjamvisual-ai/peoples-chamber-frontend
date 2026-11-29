@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import AboutThisData from '@/app/components/AboutThisData';
 import { Fragment } from 'react';
 import type { Metadata } from 'next';
@@ -16,7 +16,7 @@ import { pmqsYearHref } from '@/lib/year-pages';
 // One day's questions to the Prime Minister before the fixed time (owner, 6 Nov 2026): a day, never a session. Rendered on first request; the record does not change.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export function generateStaticParams() {
+function staticParams() {
   return [];
 }
 
@@ -132,3 +132,6 @@ export default async function PreFixedDayPage({ params }: { params: Promise<{ da
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

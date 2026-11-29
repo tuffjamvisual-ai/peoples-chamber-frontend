@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import YearListing, { yearMetadata } from '../YearListing';
 
@@ -8,7 +8,7 @@ import YearListing, { yearMetadata } from '../YearListing';
 // with no divisions, or not a four digit year, is a 404. Each page names itself canonical.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 // Page 2 onwards is /divisions/year/<yyyy>/page/<n> (F04 batch 2); an old ?page=N moves there (proxy.ts, lib/list-path.ts).
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 type Params = { year: string };
 
@@ -21,3 +21,6 @@ export default async function DivisionYearPage({ params }: { params: Promise<Par
   await noVercelSave();
   return <YearListing rawYear={(await params).year} page={1} />;
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

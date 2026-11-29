@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import type { CSSProperties, ReactNode } from 'react';
 import { cache } from 'react';
@@ -20,7 +20,7 @@ import BackLink from '@/app/components/BackLink';
 // government response in full, any debate, and signatures by constituency. Kept for a day and refreshed by /api/sync-petitions
 // when the petition changes. A petition that crosses 10,000 gets a row from the sync, and so this page, on its first visit.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 const INK = '#14100d';
 const load = cache(async (raw: string) => {
@@ -180,3 +180,6 @@ export default async function PetitionPage({ params }: { params: Promise<{ id: s
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

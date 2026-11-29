@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
@@ -44,7 +44,7 @@ interface PageProps {
 // external ONS fetch for treasury was failing the 60s/page Vercel build
 // budget when /mps/[id] workers were also hammering Supabase. Pages
 // render on first request and cache at the edge via `revalidate`.
-export function generateStaticParams() {
+function staticParams() {
   return [];
 }
 
@@ -387,3 +387,6 @@ export default async function DepartmentPage({ params }: PageProps) {
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

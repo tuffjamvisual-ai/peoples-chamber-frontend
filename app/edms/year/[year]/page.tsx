@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -14,7 +14,7 @@ import { monthName } from '@/lib/year-pages';
 // no motions, or not a four digit year, is a 404. Static: rebuilt only when the EDM tag is refreshed (the morning sync) or
 // on a deploy, from the one cached list of motions (no extra database reads).
 export const revalidate = false;
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 const INK = '#14100d';
 const ACCENT = '#7a1612';
@@ -71,3 +71,6 @@ export default async function EdmYearPage({ params }: { params: Promise<Params> 
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

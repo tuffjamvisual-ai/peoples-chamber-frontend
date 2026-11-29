@@ -1,7 +1,7 @@
 // /lobbying/[slug] — one organisation: every published meeting with a minister, and every
 // consultant lobbying firm that named it as a client. Data from lib/lobbying.ts.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import NoJsPager from '@/app/components/NoJsPager';
 import { namedTitle } from '@/lib/seo-title';
 import { countOf, ledBy } from '@/lib/meta-description';
@@ -16,7 +16,7 @@ import { phoneUpTo } from '@/lib/breakpoints';
 import { orgCanonical } from '@/lib/index-rules';
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 const INK = '#14100d';
 const INK_SOFT = '#14100d';
@@ -169,3 +169,6 @@ function Stat({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

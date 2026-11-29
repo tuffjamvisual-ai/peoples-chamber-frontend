@@ -1,7 +1,7 @@
 // Server component — renders statutory instrument metadata + Commons division
 // vote breakdown. Dossier template (matches /bills/[id], /laws, /transparency).
 
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { ShowAll } from '@/app/components/NoJsPager'
 import formerNames from '@/lib/data/former-mp-names.json'
 import { namedTitle, shortDate } from '@/lib/seo-title';
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   }
 }
 
-export async function generateStaticParams() {
+async function staticParams() {
   const { data, error } = await cachedQuery(['q:app/statutory-instruments/[id]/page.tsx:bcf4f0e0a0'], tableTags('statutory_instrument'), () => supabase
     .from('statutory_instrument')
     .select('division_id')
@@ -269,3 +269,6 @@ function VoteColumn({ heading, rows, accent }: { heading: string; rows: VoteRow[
     </div>
   )
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

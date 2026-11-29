@@ -1,7 +1,7 @@
 // /bills/sessions/[id]: every bill in one parliamentary session, Acts, withdrawn and defeated bills included, grouped
 // by what became of it in that session (lib/parliament-sessions.ts sessionBillGroup). A bill carried over appears in
 // each session it sat in. [id] is Parliament's session ID (e.g. 39 = 2024-26).
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { titleWithin } from '@/lib/seo-title';
 import NoJsPager from '@/app/components/NoJsPager';
 import type { Metadata } from 'next';
@@ -16,7 +16,7 @@ import {
 } from '@/lib/parliament-sessions';
 
 export const revalidate = false; // A16: rebuilt only when its data changes (bill and table tags), or on a deploy  // a week; the bill syncs refresh it after the stored views are rebuilt, when a bill changed
-export async function generateStaticParams() { return []; }
+async function staticParams() { return []; }
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -134,3 +134,6 @@ export default async function BillSessionPage({ params }: Props) {
 function MaybeFold({ fold, label, children }: { fold: boolean; label: string; children: React.ReactNode }) {
   return fold ? <SubFold label={label}>{children}</SubFold> : <>{children}</>;
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

@@ -8,7 +8,7 @@
 //   - dept_ministers fallback: photo if cache empty (e.g. new appointee)
 //   - mp_interests: registered interests, joined by member_slug
 
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { notFound } from 'next/navigation';
 import { sanitizeHtml } from '@/lib/html-sanitize';
 import { supabase } from '@/lib/supabase';
@@ -27,7 +27,7 @@ const cleanRoles = (roles: Role[] | null): Role[] => (roles || []).map((r) => (r
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export async function generateStaticParams() {
+async function staticParams() {
   const { data, error } = await cachedQuery(['q:app/people/[slug]/page.tsx:f33754bd5e'], tableTags('person_cache'), () => supabase
     .from('person_cache')
     .select('slug')
@@ -326,3 +326,6 @@ export default async function PersonPage({ params }: { params: Promise<{ slug: s
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

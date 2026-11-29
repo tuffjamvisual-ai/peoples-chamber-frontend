@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { pmqsSet } from '@/lib/pmqs';
 import { memberArchiveCounts } from '@/lib/pmqs-archive';
 import { pmqsLinks, type PmqsCounts } from '@/lib/pmqs-counts';
@@ -113,7 +113,7 @@ function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
 // revalidate above. Prerendering was disabled because concurrent cabinet
 // builds repeatedly saturated Supabase connections — one slow MP failed
 // the entire build.
-export async function generateStaticParams() {
+async function staticParams() {
   return [];
 }
 
@@ -902,3 +902,6 @@ export default async function MPMagazineProfile({ params }: PageProps) {
     </>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

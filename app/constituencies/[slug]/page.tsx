@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import NoJsPager from '@/app/components/NoJsPager';
 import { SubFold } from '@/app/components/PhoneFolds';
 import type { Metadata } from 'next';
@@ -22,7 +22,7 @@ import { resolveAssociation } from '@/lib/association-units';
 // and Parliament's own end reason, the 2024 result and any byelection, its most signed petitions, and the councils overlapping it.
 // No commentary on why anyone left, and no local party donations in this version. Kept for a day.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 const INK = '#14100d';
 const LINE = '1px solid rgba(20,16,13,0.25)';
@@ -175,3 +175,6 @@ export default async function ConstituencyPage({ params }: { params: Promise<{ s
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

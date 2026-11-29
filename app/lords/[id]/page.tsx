@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { titleWithin } from '@/lib/seo-title';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -32,7 +32,7 @@ import { tableTags } from '@/lib/source-tags';
 // peer's page when their stored row changes.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export function generateStaticParams() {
+function staticParams() {
   return [];
 }
 
@@ -376,3 +376,6 @@ function FormerPeerProfile({ p, wasMp }: { p: Peer; wasMp: boolean }) {
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

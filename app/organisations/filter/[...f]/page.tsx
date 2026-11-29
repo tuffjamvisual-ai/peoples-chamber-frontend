@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 import OrganisationsListing, { FILTERS } from '../../OrganisationsListing';
@@ -8,7 +8,7 @@ import { PAGE_DESCRIPTIONS } from '@/lib/page-descriptions';
 // /organisations by phone filter and page (F04 batch 3, pattern P+): each variant static, built on its first visit and rebuilt
 // only when organisation_index's tag is refreshed or on a deploy. An unknown filter, key order or a page past the end is 404.
 export const revalidate = false;
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 // Page 2 onward of the whole list, with no filter, is indexable and canonical to itself (owner approved 23 Nov 2026,
 // Cowork ENTRY 536 item 3), so every organisation is a plain link from an indexable page; any filtered variant stays
@@ -36,3 +36,6 @@ export default async function OrganisationsFiltered({ params }: { params: Promis
   if (canon !== `/organisations/filter/${f.join('/')}`) permanentRedirect(canon);
   return <OrganisationsListing has={c.has} page={Number(c.page ?? 1)} />;
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

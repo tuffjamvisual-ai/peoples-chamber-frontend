@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { namedTitle } from '@/lib/seo-title';
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -12,7 +12,7 @@ import { tableTags } from '@/lib/source-tags';
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export async function generateStaticParams() {
+async function staticParams() {
   const { data, error } = await cachedQuery(['q:app/coverage/[id]/page.tsx:30d4852a7e'], tableTags('uk_political_news'), () => supabase
     .from('uk_political_news')
     .select('id')
@@ -152,3 +152,6 @@ export default async function CoveragePage({ params }: { params: Promise<{ id: s
     </OpenGovShell>
   )
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

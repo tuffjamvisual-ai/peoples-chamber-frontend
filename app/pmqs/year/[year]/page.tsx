@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -17,7 +17,7 @@ import { neighbours, pmqsYearHref } from '@/lib/year-pages';
 // no month pages; on phones the list folds after 3 (NoJsPager). Links to the years either side that have sessions or
 // days, and back to /pmqs. A year with none, or not four digits, is a 404. Each page names itself canonical.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 const INK = '#14100d';
 const ACCENT = '#7a1612';
@@ -123,3 +123,6 @@ export default async function PmqsYearPage({ params }: { params: Promise<Params>
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

@@ -2,7 +2,7 @@
 // /api/sync-agency-cache) directly — drops the previous client useEffect
 // that fetched /api/govuk-agency after mount.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { notFound } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import OpenGovShell from '../../components/OpenGovShell';
@@ -13,7 +13,7 @@ import { tableTags } from '@/lib/source-tags';
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export async function generateStaticParams() {
+async function staticParams() {
   const { data, error } = await cachedQuery(['q:app/agencies/[slug]/page.tsx:2c9e23554f'], tableTags('agency_cache'), () => supabase
     .from('agency_cache')
     .select('slug')
@@ -224,3 +224,6 @@ export default async function AgencyPage({ params }: { params: Promise<{ slug: s
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

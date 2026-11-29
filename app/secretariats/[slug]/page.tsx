@@ -8,7 +8,7 @@
 // to find that one firm operates 6 different lobby groups requires
 // reading 600 separate pages.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { secretariatNameToSlug } from '@/lib/secretariat-slug';
 import { namedTitle } from '@/lib/seo-title';
 import type { Metadata } from 'next';
@@ -32,7 +32,7 @@ import { tableTags } from '@/lib/source-tags';
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export async function generateStaticParams() {
+async function staticParams() {
   const { data, error } = await cachedQuery(['q:app/secretariats/[slug]/page.tsx:7bc702eab6'], tableTags('appgs'), () => supabase
     .from('appgs')
     .select('secretariat')
@@ -287,3 +287,6 @@ function Tile({ label, value, sub, accent }: { label: string; value: string; sub
     </div>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

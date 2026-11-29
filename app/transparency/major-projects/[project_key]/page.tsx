@@ -2,7 +2,7 @@
 // table (rating, end date and whole-life cost for each March) and the department's commentary for each year.
 // project_key is the file's project ID (e.g. DFT_0141_2223-Q1), or 'no-id:<DEPT>:<name>' for the 2 rows without one.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { SubFold } from '@/app/components/PhoneFolds';
 import { namedTitle } from '@/lib/seo-title';
 import { ledBy } from '@/lib/meta-description';
@@ -17,7 +17,7 @@ import { MajorProjectMeta, MajorProjectTable } from '../../../components/MajorPr
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 // Built on first visit and kept for a day (none at build time; there are 261 projects).
-export async function generateStaticParams() { return []; }
+async function staticParams() { return []; }
 
 const INK = '#14100d';
 const INK_HAIRLINE = 'rgba(20,16,13,0.25)';
@@ -145,3 +145,6 @@ export default async function MajorProjectPage({ params }: Props) {
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

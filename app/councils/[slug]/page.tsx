@@ -2,7 +2,7 @@
 // (only the seed columns from the MapIt import); will fill out as
 // political control, leadership and finance phases land.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { loadAudit, latestAudit, auditLine, sourceMonthText, yearText, AUDIT_STATUS_WORDS, BACKSTOP_NOTE } from '@/lib/council-audit';
 import { BUDGET_LABEL_BY_NATION, spendingDiffersNote } from '@/lib/council-budget-label';
@@ -53,7 +53,7 @@ export const fetchCache = 'default-cache';
 // No council pages are built ahead (owner's approval, 21 Oct 2026: build reliability; each makes about 45 reads).
 // generateStaticParams returning [] keeps the route cached: each council renders on its first visit and is kept for
 // 6 hours (revalidate above).
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 const INK = '#14100d';
 const INK_SOFT = '#14100d';
@@ -1065,3 +1065,6 @@ function DataRow({ label, value, sub, valueColour }: { label: string; value: Rea
     </div>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

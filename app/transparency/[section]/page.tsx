@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { titleWithin } from '@/lib/seo-title';
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
@@ -10,7 +10,7 @@ import { SECTIONS } from './sectionData'
 // pages are /transparency/<section>/page/<n>; a search (?q=) is rewritten to /transparency/<section>/search.
 export const revalidate = false
 
-export function generateStaticParams() {
+function staticParams() {
   return Object.keys(SECTIONS).map((section) => ({ section }))
 }
 
@@ -32,3 +32,6 @@ export default async function TransparencySectionPage({ params }: { params: Prom
   const { section } = await params
   return <SectionListing section={section} page={1} q={null} />
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

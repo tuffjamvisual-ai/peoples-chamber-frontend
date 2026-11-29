@@ -7,7 +7,7 @@
 // the cleaned text 24 hours); an empty answer is kept an hour at most and an error never (lib/bill-text.ts). The page
 // itself rebuilds hourly, so an error message never stays longer than that. Large bills: up to INLINE_TEXT_BUDGET of
 // the text is in the page, the rest loads a part at a time (BillTextGroups), so the page stays under 2 MB.
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { SubFold } from '@/app/components/PhoneFolds'
 import { ShowAll } from '@/app/components/NoJsPager'
 import type { Metadata } from 'next'
@@ -31,7 +31,7 @@ export const revalidate = false; // A16: rebuilt only when its data changes (bil
 // API call at build time — hence 3, not 20. The list only needs to EXIST to
 // enable ISR for the whole route; size buys nothing here and costs build
 // time and an external dependency.
-export async function generateStaticParams() {
+async function staticParams() {
   const { data, error } = await cachedQuery(['q:app/bills/[id]/full/page.tsx:a02f69c57c'], tableTags('bill'), () => supabase
     .from('bill')
     .select('id')
@@ -387,3 +387,6 @@ const BILL_TEXT_CSS = `
 .bt-text td, .bt-text th { border: 1px solid rgba(20,16,13,0.35); padding: 4px 8px; vertical-align: top; }
 @media ${phoneUpTo(640)} { .bt-text .bt-para { margin-left: 14px; } .bt-text blockquote { margin-left: 8px; } }
 `
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

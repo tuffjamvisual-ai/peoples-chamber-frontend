@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -14,7 +14,7 @@ import { LETTERS, lobbyingByLetter, lobbyingLetterHref } from '@/lib/lobbying-az
 // under one letter, A to Z, each a plain link. Indexable, canonical to itself; a letter with none, or not a letter, is a
 // 404. Static: rebuilt only when the rankings' tag is refreshed or on a deploy; no new reads.
 export const revalidate = false;
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 const INK = '#14100d';
 
@@ -67,3 +67,6 @@ export default async function LobbyingLetter({ params }: { params: Promise<Param
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

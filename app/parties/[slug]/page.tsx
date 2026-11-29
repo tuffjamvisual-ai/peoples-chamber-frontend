@@ -7,7 +7,7 @@
 //
 // Cross-reference back to /parties (the comparison grid) at the top.
 
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { notFound } from 'next/navigation';
 import { titleWithin } from '@/lib/seo-title';
 import { supabase } from '@/lib/supabase';
@@ -25,7 +25,7 @@ import { tableTags } from '@/lib/source-tags';
 import { partyPoliciesShown } from '@/lib/party-policies';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export async function generateStaticParams() {
+async function staticParams() {
   const { data, error } = await cachedQuery(['q:app/parties/[slug]/page.tsx:8dd3758443'], tableTags('parties'), () => supabase
     .from('parties')
     .select('slug')
@@ -308,3 +308,6 @@ export default async function PartyDossier({ params }: { params: Promise<{ slug:
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

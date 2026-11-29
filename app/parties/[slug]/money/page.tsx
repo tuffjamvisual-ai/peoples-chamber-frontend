@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { titleWithin } from '@/lib/seo-title';
 import { notFound } from 'next/navigation';
 import NoJsPager, { NoJsFold, ShowAll } from '@/app/components/NoJsPager';
@@ -39,7 +39,7 @@ export const revalidate = false; // A16: rebuilt only when its data changes (tag
 // A stale entry is read again before the page is stored. Keep it that way: a new read on this page must use tagDb()
 // or have its own timer, or it will never change.
 export const fetchCache = 'default-cache';
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 const INK = '#14100d';
 const CREAM = '#ebe5d8';
@@ -402,3 +402,6 @@ const sectionH2: React.CSSProperties = {
 const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: '15px', fontFamily: 'var(--font-special-elite), monospace' };
 const th: React.CSSProperties = { padding: '8px 6px', fontSize: '15px', letterSpacing: '0.08em', textTransform: 'uppercase', fontWeight: 'bold' };
 const td: React.CSSProperties = { padding: '8px 6px', fontSize: '15px', verticalAlign: 'top' };
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

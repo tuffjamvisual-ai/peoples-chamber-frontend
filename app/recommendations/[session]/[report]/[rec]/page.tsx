@@ -1,4 +1,4 @@
-import { noVercelSave } from '@/lib/vercel-no-save';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { SubFold } from '@/app/components/PhoneFolds';
 import { namedTitle } from '@/lib/seo-title';
 import type { Metadata } from 'next';
@@ -18,7 +18,7 @@ import {
 // any delivery evidence, and its status in plain words. Only exists when RECOMMENDATIONS_PUBLIC=1.
 // A16 (ENTRY 129, 140): rebuilt only when the pac data changes; "target passed" follows today's date in the browser (OnDate).
 export const revalidate = false;
-export function generateStaticParams() {
+function staticParams() {
   return [];
 }
 
@@ -225,3 +225,6 @@ export default async function RecommendationPage({ params }: { params: Promise<P
     </OpenGovShell>
   );
 }
+
+// ENTRY 874 (2): no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);
