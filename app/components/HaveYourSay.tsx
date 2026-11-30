@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { BillOfTheWeek } from '@/lib/bill-of-the-week';
+import { VOTING_PAUSED, VOTING_PAUSED_TEXT } from '@/lib/voting-paused';
 
 // The homepage's 'Have your say in Parliament' card (owner approved: Cowork ENTRY 550 text and links, ENTRY 553 design,
 // Option B, ENTRY 554 shorter phone version; pictures Claude outputs/audit/have-your-say/approved-*.jpg). After the search
@@ -32,6 +33,7 @@ const CSS = `
 .hys-tile span { color: #e4ded8; }
 .hys-why { margin: 8px 0 0; font-size: 15px; color: #e4ded8; }
 .hys-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 0 0 4px; padding: 6px 18px; border-radius: 999px; background: #f3e9d2; color: #14100d !important; text-decoration: none; font-size: 16px; font-weight: 600; }
+.hys-paused { margin: 0 0 14px; padding: 12px 14px; border: 2px solid #e4ded8; font-size: 16px; line-height: 1.5; color: #fff; text-align: center; }
 .hys-small { margin: 0; text-align: center; font-size: 15px; line-height: 1.3; color: #e4ded8; }
 .hys-small-m { display: none; }
 .hys svg { flex: 0 0 auto; }
@@ -72,6 +74,8 @@ export default function HaveYourSay({ bill }: { bill: BillOfTheWeek | null }) {
   return (
     <section className="hys" aria-labelledby="hys-h">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      {/* ENTRY 888: voting suspended (lib/voting-paused.ts): the owner's banner across the card. */}
+      {VOTING_PAUSED && <div className="hys-paused" role="status" data-voting-paused="">{VOTING_PAUSED_TEXT}</div>}
       <div className="hys-kicker"><Columns />Have your say in Parliament</div>
       <h2 id="hys-h" className="hys-h">Parliament votes on laws. How would you vote?</h2>
       <div className="hys-lead">Every bill going through Parliament, explained in plain English. Read the proposals, cast your own Aye or No vote, and see how other readers voted.</div>
@@ -99,7 +103,7 @@ export default function HaveYourSay({ bill }: { bill: BillOfTheWeek | null }) {
         )}
       </div>
       {/* The homepage's main action on phones (Cowork ENTRY 582; A6 takes the first one shown: the search box from 768px). */}
-      <Link href="/bills?from=home" className="hys-btn" prefetch={false} data-main-action="">Explore bills and cast your vote &rarr;</Link>
+      {!VOTING_PAUSED && (<Link href="/bills?from=home" className="hys-btn" prefetch={false} data-main-action="">Explore bills and cast your vote &rarr;</Link>)}
       <div className="hys-small hys-small-d">Free registration to vote. Independent reader polls, not official parliamentary votes or representative surveys.</div>
       <div className="hys-small hys-small-m">Reader polls, not official votes. Free registration to vote.</div>
     </section>

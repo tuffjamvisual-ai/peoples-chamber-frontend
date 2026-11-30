@@ -13,6 +13,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '../../context/AuthContext'
 import Toast from '../../components/Toast'
+import { VOTING_PAUSED, VOTING_PAUSED_TEXT } from '@/lib/voting-paused'
 
 const INK = '#14100d'
 const INK_SOFT = '#14100d'
@@ -86,7 +87,7 @@ export default function BillVotingClient({ billId, closed: closedAtRender = fals
   }
 
   const hasVoted = userVote !== null
-  const status = closed
+  const status = VOTING_PAUSED && !closed ? '' : closed
     ? hasVoted
       ? `Voting has closed on this bill. Your final vote: ${LABEL[userVote as Stored]}.`
       : 'Voting has closed on this bill.'
@@ -99,14 +100,16 @@ export default function BillVotingClient({ billId, closed: closedAtRender = fals
   return (
     <div style={{ maxWidth: '440px', margin: '0 auto' }}>
       {/* A closed poll shows no voting controls, disabled or not (T1-MOB, owner 11 Nov 2026): the result is above. */}
-      {!closed && <>
+      {/* ENTRY 888: voting suspended: the owner's message in place of the Aye and No boxes (lib/voting-paused.ts). */}
+      {!closed && VOTING_PAUSED && <p data-voting-paused="" style={{ margin: '0 0 14px', padding: '12px 14px', border: `2px solid ${ACCENT}`, textAlign: 'center', fontSize: '16px', lineHeight: 1.5 }}>{VOTING_PAUSED_TEXT}</p>}
+      {!closed && !VOTING_PAUSED && <>
       <BallotRow label="Aye" sub="I support this bill" marked={userVote === 'yes'} disabled={voting} onClick={() => handleVote('yes')} />
       <BallotRow label="No" sub="I oppose this bill" marked={userVote === 'no'} disabled={voting} onClick={() => handleVote('no')} last />
       </>}
 
       <div role="status" style={{ textAlign: 'center', marginTop: '14px', fontFamily: 'var(--font-special-elite), monospace', fontSize: '15px', letterSpacing: '0.06em', color: INK_SOFT }}>
         {status}
-        {hasVoted && !closed && (
+        {hasVoted && !closed && !VOTING_PAUSED && (
           <span style={{ display: 'block', marginTop: '6px', fontWeight: 'bold', color: ACCENT }}>
             Change your vote: mark the other box while the bill is going through Parliament.
           </span>

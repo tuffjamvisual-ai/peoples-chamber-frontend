@@ -35,6 +35,7 @@ import { billStatus, isLaw, sittingCancelled } from '@/lib/bill-status';
 import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
 import { billTag } from '@/lib/bill-refresh'
+import { VOTING_PAUSED } from '@/lib/voting-paused'
 export const dynamic = 'force-dynamic'; // ENTRY 487 (owner approved 21 Nov 2026): no saved copy (no ISR write); rendered on demand and held by Vercel's CDN for a day (next.config.ts headers)
 
 // Prerender a small set of bill pages at build time. The list does NOT need
@@ -561,7 +562,7 @@ export default async function BillDetailPage({ params }: { params: Promise<{ id:
             <h2 style={{ fontFamily: SERIF, fontSize: 'clamp(22px, 3vw, 28px)', fontWeight: 'bold', margin: '10px 0 0', lineHeight: 1.15 }}>
               {votingClosed ? 'Reader poll result' : 'How would you vote on this bill?'}
             </h2>
-            {!votingClosed && (
+            {!votingClosed && !VOTING_PAUSED && (
               <div style={{ fontFamily: MONO, fontSize: '15px', fontStyle: 'italic', letterSpacing: '0.04em', color: INK_SOFT, marginTop: '8px' }}>
                 Mark one box with a cross.
               </div>

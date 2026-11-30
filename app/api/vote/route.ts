@@ -4,6 +4,7 @@ import { getSessionUserId } from '@/lib/session';
 import { touchLastSeen } from '@/lib/touch-last-seen';
 import { revalidatePath } from 'next/cache';
 import { billStatus } from '@/lib/bill-status';
+import { VOTING_PAUSED, VOTING_PAUSED_TEXT } from '@/lib/voting-paused';
 
 export const dynamic = 'force-dynamic';
 
@@ -51,6 +52,8 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  // ENTRY 888: voting is suspended (lib/voting-paused.ts, the one switch): every new vote is refused with the message, no error page.
+  if (VOTING_PAUSED) return NextResponse.json({ error: 'paused', paused: true, message: VOTING_PAUSED_TEXT }, { status: 403 });
   try {
     const userId = await getSessionUserId(request);
     if (userId == null) {
