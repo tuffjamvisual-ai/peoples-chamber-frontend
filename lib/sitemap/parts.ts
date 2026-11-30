@@ -14,7 +14,7 @@
 //                          instrument in statutory_instrument (by its division id): both page kinds
 //   news                   recent press releases whose page is indexable (ENTRY 368 GO): the "What the record shows"
 //                          box adds enough (lib/news-record-core.ts newsRecordIndexable, the page's own test); only
-//                          releases of the last 30 days are judged (lib/news-record.ts indexableNewsSlugs, its cost)
+//                          releases of the last 7 days are judged (lib/news-record.ts indexableNewsSlugs, its cost; 30 until ENTRY 897)
 // lastmod (Cowork ENTRY 531 item 1, owner approved 23 Nov 2026; the owner's 7 Nov rule: when OUR page last changed, the
 // later of the rows' load or last change and the content's own date, where a load time is held): donors, the newest
 // published (else reported, then accepted) date of their donations, content dates only, as the donations' updated_at is

@@ -123,12 +123,16 @@ export async function newsRecord(r: ReleaseInput): Promise<NewsRecord | null> {
 // releases (about 350 rows), then for each release whose box is not in the cache at most six indexed reads (about
 // 0.1 to 0.3 s of database time each release by the sample's EXPLAIN figures), SITEMAP_NEWS_AT_ONCE at a time. A box
 // that cannot be read leaves that release out.
-export const SITEMAP_NEWS_DAYS = 30;
+// ENTRY 897 (owner, 30 Nov 2026): 7 days, was 30. A cold build (most feed syncs expire this part at once) judged about 350 releases in
+// 35 to 105 s, and the Option D Worker gives up on Vercel after 30 s (504, x-optd-pass: timeout, seen 20:15). About 80 releases fit.
+// Older releases stay indexable on their pages; they only leave this list.
+export const SITEMAP_NEWS_DAYS = 7;
 export const SITEMAP_NEWS_MAX = 400;
 const SITEMAP_NEWS_AT_ONCE = 3;
 // Time budget (T2, 20 Nov 2026): a cold build can take 35 to 105 s against the route's 120 s limit; stop judging at 90 s and
 // list what is done, so the part never answers an error. The boxes already judged stay cached, so the next build goes further.
-const SITEMAP_NEWS_BUDGET_MS = 90_000;
+// ENTRY 897: 20 s (was 90 s), so even a slow cold build answers inside the Worker's 30 s.
+const SITEMAP_NEWS_BUDGET_MS = 20_000;
 export const NEWS_SITEMAP_TAGS = tableTags('press_releases', ...REF_TABLES, ...ITEM_TABLES);
 
 export async function indexableNewsSlugs(): Promise<string[]> {
