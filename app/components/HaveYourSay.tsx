@@ -103,7 +103,7 @@ export default function HaveYourSay({ bill }: { bill: BillOfTheWeek | null }) {
         )}
       </div>
       {/* The homepage's main action on phones (Cowork ENTRY 582; A6 takes the first one shown: the search box from 768px). */}
-      {!VOTING_PAUSED && (<Link href="/bills?from=home" className="hys-btn" prefetch={false} data-main-action="">Explore bills and cast your vote &rarr;</Link>)}
+      <Link href="/bills?from=home" className="hys-btn" prefetch={false} data-main-action="">{VOTING_PAUSED ? <>Explore the bills &rarr;</> : <>Explore bills and cast your vote &rarr;</>}</Link>{/* ENTRY 888: while paused the main button stays (the page keeps its main action, check A6) but no longer invites a vote */}
       <div className="hys-small hys-small-d">Free registration to vote. Independent reader polls, not official parliamentary votes or representative surveys.</div>
       <div className="hys-small hys-small-m">Reader polls, not official votes. Free registration to vote.</div>
     </section>
