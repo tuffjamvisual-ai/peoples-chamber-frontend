@@ -240,6 +240,16 @@ function renderBlock(block: Block, i: number): React.ReactNode {
       return <ul key={i} style={{ margin: '0 0 20px', paddingLeft: '1.4em', listStyle: 'disc' }}>{block.items.map((t, j) => <li key={j} style={{ marginBottom: '4px' }}>{withLinks(t)}</li>)}</ul>;
     case 'fold':
       return <BodyFold key={i} label={block.label}>{block.items.map((t, j) => { const href = foldHref(t.url); return <li key={j} style={{ marginBottom: '4px', overflowWrap: 'anywhere' }}>{href ? <a href={href} target="_blank" rel="noopener noreferrer" style={{ display: 'block', color: INK, textDecoration: 'underline', textUnderlineOffset: '3px', textDecorationColor: ACCENT }}>{t.text}</a> : t.text}</li>; })}</BodyFold>;
+    case 'table':
+      // ENTRY 878: a real table; its own box scrolls sideways on a narrow screen (the page never does).
+      return (
+        <div key={i} data-og-table="" style={{ overflowX: 'auto', margin: '0 0 20px' }}>
+          <table style={{ borderCollapse: 'collapse', width: '100%', fontSize: '15px', lineHeight: 1.45 }}>
+            <thead><tr>{block.header.map((h, j) => <th key={j} scope="col" style={{ textAlign: j === 0 ? 'left' : 'right', padding: '8px 10px', borderBottom: '2px solid currentColor', fontWeight: 'bold', verticalAlign: 'bottom' }}>{h}</th>)}</tr></thead>
+            <tbody>{block.rows.map((r, j) => <tr key={j}>{r.map((c, k) => <td key={k} style={{ textAlign: k === 0 ? 'left' : 'right', padding: '8px 10px', borderBottom: '1px solid rgba(20,16,13,0.2)', verticalAlign: 'top', whiteSpace: k === 0 ? 'normal' : 'nowrap' }}>{c}</td>)}</tr>)}</tbody>
+          </table>
+        </div>
+      );
     case 'statBlock':
       return <KeyStat key={i} stat={block.stat} label={block.label} context={block.context} />;
     case 'dataBlock':

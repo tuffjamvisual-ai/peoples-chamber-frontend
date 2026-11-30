@@ -59,6 +59,9 @@ export type Block =
   | { type: 'paragraph'; text: string }
   // A bulleted list (T1-PUB-ASY, 13 Nov 2026): each item is one line, with the same [text](url) links as a paragraph.
   | { type: 'list'; items: string[] }
+  // A small table (ENTRY 878, 30 Nov 2026): header cells, then rows of cells as plain text (no links), drawn as a real table; on a
+  // narrow screen it scrolls sideways inside its own box, never the page.
+  | { type: 'table'; header: string[]; rows: string[][] }
   // A closed fold under the block before it (owner, 26 Nov 2026, Cowork ENTRY 705, 706): label is the words beside the + (for
   // example 'All 10 entries'), items one line each. A line's source address is its own url field, as the Sources list's
   // {text, url} (no link inside the text: ENTRY 288, scripts/body-links.ts); the line is drawn as that link. BodyFold.tsx.

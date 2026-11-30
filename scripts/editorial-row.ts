@@ -20,6 +20,9 @@ export function extractBodyText(blocks: Block[]): string {
       case 'fold':
         parts.push(block.items.map((x) => x.text).join('\n'));
         break;
+      case 'table':
+        parts.push([block.header, ...block.rows].map((r) => r.join(' | ')).join('\n'));
+        break;
       case 'statBlock':
         parts.push([block.stat, block.label, block.context].filter(Boolean).join(' '));
         break;
