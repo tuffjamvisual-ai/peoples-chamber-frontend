@@ -9,18 +9,20 @@ export const metadata: Metadata = {
   alternates: { canonical: '/about' },
 };
 
-// Aligned 2026-07-11 to the clean, longer About text on the homepage (the old
-// version carried self-referential tells the reporting-texture rule bans).
+// ENTRY 892 ADDENDUM 3 (owner, 1 Dec 2026): the whole text is the owner's, word for word, from "Claude outputs/articles/
+// about-page-v2.txt" (md5 b5f95fad); its title line "About opengovt" is the page's existing heading (the "opengovt" label
+// above the "About" h1). The note on our name below is unchanged.
 const paragraphs = [
-  // The homepage introduction, moved here when it was removed from the homepage (owner, 11 Nov 2026); it replaces the
-  // shorter opening line "opengovt tracks how power is used in Britain" (Cowork, 11 Nov 2026).
-  `opengovt is an independent record of how power is exercised across Britain, from Westminster to local councils. Search what governments and politicians promised, what decisions were made, how public money was spent and what happened next. Follow the evidence. Examine the record.`,
-  `We record how MPs vote, what they declare, what they earn outside Parliament and what they claim in expenses. We also compare what councils charge residents with what they provide in return.`,
-  `The record is drawn from named public sources: Hansard for divisions and debates, the Register of Members' Financial Interests for declarations, House of Commons data for expenses, the Electoral Commission for donations, Companies House for directorships, and government statistics for departmental performance. Each figure links back to where it came from.`,
+  `opengovt is a public record of how power is exercised across Britain, from Westminster to local councils.`,
+  `Explore what politicians promised, what decisions were made, how public money was spent and what happened next.`,
+  `Follow the evidence. Examine the record.`,
+  `We record how MPs vote, what they declare, what they earn outside Parliament and what they claim in expenses. We compare what councils charge residents with the services they provide in return. Our investigations examine government decisions, public spending and those responsible.`,
+  `Our records are drawn from named public sources: Hansard for divisions and debates, the Register of Members' Financial Interests for declarations, the Independent Parliamentary Standards Authority for expenses, the Electoral Commission for donations, Companies House for directorships, and government statistics for departmental performance. Each figure links back to its source.`,
+  `Readers can also cast their own votes on the same Commons divisions faced by MPs and compare their choices with those of their elected representative.`,
   `MP profiles use caricatures instead of official portraits because politics already comes with enough image management. We are not here to add to it.`,
-  `Our journalists publish without bylines. The work should stand or fall on whether it is accurate. Every factual claim is checked against a public record before publication; when something is wrong and it is found, it is corrected and the correction is logged.`,
-  `Readers can also record how they would have voted on the same Commons divisions MPs faced, then compare their choices with their own MP's.`,
-  `opengovt is independent. It is not part of Parliament, GOV.UK or any government body. It takes no government funding and carries no party label.`,
+  `Our articles are published without individual bylines. The work should stand or fall on its accuracy and the strength of its evidence. Every factual claim is checked against the public record before publication. When we identify an error, we correct it and log the correction.`,
+  `opengovt is independent and self funded. It is not part of Parliament, GOV.UK or any government body. It receives no government funding and has no political party affiliation.`,
+  `Our editorial decisions are our own. Our responsibility is to the facts and the public we serve.`,
 ];
 
 // Moved here from the homepage About block (audit reassessment, 16 Oct 2026), which is now one line.

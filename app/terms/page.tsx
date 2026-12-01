@@ -34,7 +34,7 @@ export default function TermsPage() {
         <p style={p}>By using this site you agree to the following terms.</p>
         <SectionFold headingStyle={h2} title={<>The site</>}>
         <p style={p}>
-          opengovt is an independent, nonpartisan transparency platform. It is not affiliated with GOV.UK, the UK Government, Parliament, any government department, local authority, public body, official public service, political party, campaign group, think tank or media organisation. The content is produced by independent journalists and is fact checked against primary sources.
+          opengovt is an independent, nonpartisan transparency platform. It is not affiliated with GOV.UK, the UK Government, Parliament, any government department, local authority, public body, official public service, political party, campaign group, think tank or media organisation. All content is fact checked against primary sources.
         </p>
         </SectionFold>
         <SectionFold headingStyle={h2} title={<>Accounts</>}>
