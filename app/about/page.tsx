@@ -9,20 +9,22 @@ export const metadata: Metadata = {
   alternates: { canonical: '/about' },
 };
 
-// ENTRY 892 ADDENDUM 3 (owner, 1 Dec 2026): the whole text is the owner's, word for word, from "Claude outputs/articles/
-// about-page-v2.txt" (md5 b5f95fad); its title line "About opengovt" is the page's existing heading (the "opengovt" label
+// ENTRY 892 ADDENDA 3 to 5 (owner, 1 Dec 2026): the whole text is the owner's, word for word, from "Claude outputs/articles/
+// about-page-v4.txt" (md5 4fd8aec4; ADDENDUM 5 replaces v2 and v3); its title line "About opengovt" is the page's existing heading (the "opengovt" label
 // above the "About" h1). The note on our name below is unchanged.
 const paragraphs = [
   `opengovt is a public record of how power is exercised across Britain, from Westminster to local councils.`,
-  `Explore what politicians promised, what decisions were made, how public money was spent and what happened next.`,
+  `We exist to make government easier to examine and those who exercise power easier to hold to account.`,
+  `What was promised? What was delivered? Where did the money go? Who was responsible?`,
   `Follow the evidence. Examine the record.`,
-  `We record how MPs vote, what they declare, what they earn outside Parliament and what they claim in expenses. We compare what councils charge residents with the services they provide in return. Our investigations examine government decisions, public spending and those responsible.`,
-  `Our records are drawn from named public sources: Hansard for divisions and debates, the Register of Members' Financial Interests for declarations, the Independent Parliamentary Standards Authority for expenses, the Electoral Commission for donations, Companies House for directorships, and government statistics for departmental performance. Each figure links back to its source.`,
-  `Readers can also cast their own votes on the same Commons divisions faced by MPs and compare their choices with those of their elected representative.`,
+  `We record how MPs vote, what they declare, what they earn outside Parliament and what they claim in expenses. We examine what councils charge residents and what they provide in return. Our investigations uncover failures in public services, scrutinise government decisions and follow the spending of public money.`,
+  `We apply the same standards to every political party, government department and public body, regardless of who is in power.`,
+  `Our reporting is grounded in public records, with sources available for readers to examine for themselves. Where the evidence establishes failure, we say so. Where it does not, we do not pretend otherwise.`,
+  `Readers can cast their own votes on the same Commons divisions faced by MPs and compare their choices with those of their elected representative.`,
   `MP profiles use caricatures instead of official portraits because politics already comes with enough image management. We are not here to add to it.`,
-  `Our articles are published without individual bylines. The work should stand or fall on its accuracy and the strength of its evidence. Every factual claim is checked against the public record before publication. When we identify an error, we correct it and log the correction.`,
+  `Our articles are published without individual bylines. The work should stand or fall on its accuracy, not the name attached to it. Every factual claim is checked before publication. Errors are corrected and corrections are logged.`,
   `opengovt is independent and self funded. It is not part of Parliament, GOV.UK or any government body. It receives no government funding and has no political party affiliation.`,
-  `Our editorial decisions are our own. Our responsibility is to the facts and the public we serve.`,
+  `Governments change. Public accountability should not.`,
 ];
 
 // Moved here from the homepage About block (audit reassessment, 16 Oct 2026), which is now one line.
