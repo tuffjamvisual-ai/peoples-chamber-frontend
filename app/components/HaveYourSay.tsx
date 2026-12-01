@@ -16,14 +16,14 @@ import { VOTING_PAUSED, VOTING_PAUSED_TEXT } from '@/lib/voting-paused';
 const SANS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
 const CSS = `
-.hys { margin: 0 0 28px; padding: 12px 18px 10px; border-radius: 16px; background: #5b5550; border: 1px solid #77706a; color: #f2f2f2; font-family: ${SANS}; }
+.hys { position: relative; overflow: hidden; margin: 0 0 22px; padding: 8px 16px 6px; border-radius: 16px; background: #5b5550; border: 1px solid #77706a; color: #f2f2f2; font-family: ${SANS}; }
 .hys a { color: inherit; }
-.hys-kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: #e4ded8; }
-.hys-h { margin: 0 0 4px; font-family: ${SANS}; font-size: 22px; font-weight: 700; line-height: 1.2; color: #f2f2f2; }
-.hys-lead { margin: 0 0 10px; max-width: 62ch; font-size: 15px; line-height: 1.5; color: #e4ded8; }
-.hys-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 0 0 10px; }
+.hys-kicker { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; font-size: 15px; letter-spacing: 0.08em; text-transform: uppercase; color: #e4ded8; }
+.hys-h { margin: 0 0 2px; font-family: ${SANS}; font-size: 22px; font-weight: 700; line-height: 1.2; color: #f2f2f2; }
+.hys-lead { margin: 0 0 6px; max-width: 62ch; font-size: 15px; line-height: 1.5; color: #e4ded8; }
+.hys-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 0 0 6px; }
 .hys-ph { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 4px; font-family: ${SANS}; font-size: 17px; font-weight: 700; color: #f2f2f2; }
-.hys-line { margin: 0 0 6px; font-size: 15px; line-height: 1.45; color: #e4ded8; }
+.hys-line { margin: 0 0 4px; font-size: 15px; line-height: 1.45; color: #e4ded8; }
 .hys-bill { display: inline-block; margin: 0 0 4px; font-size: 17px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .hys-stage { margin: 0 0 10px; font-size: 15px; color: #e4ded8; }
 .hys-stage-m { display: none; }
@@ -33,7 +33,15 @@ const CSS = `
 .hys-tile span { color: #e4ded8; }
 .hys-why { margin: 8px 0 0; font-size: 15px; color: #e4ded8; }
 .hys-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; margin: 0 0 4px; padding: 6px 18px; border-radius: 999px; background: #f3e9d2; color: #14100d !important; text-decoration: none; font-size: 16px; font-weight: 600; }
-.hys-paused { margin: 0 0 14px; padding: 12px 14px; border: 2px solid #e4ded8; font-size: 16px; line-height: 1.5; color: #fff; text-align: center; }
+/* ENTRY 925 (owner, 1 Dec 2026): the paused notice is small print under the heading (all of it, wording unchanged; still the
+   status role, so it is announced once), and a diagonal sash runs across the card from the bottom left corner to the top right:
+   VOTING PAUSED in the folder's stamped capitals (Bebas, the FRONT PAGE label's red) on the button's parchment, for contrast on
+   the dark card (about 8 to 1). The sash is decoration: aria-hidden, and clicks pass through it to the button and links. */
+.hys-paused { margin: 0 0 6px; max-width: 62ch; font-size: 15px; line-height: 1.4; color: #e4ded8; }
+.hys-sash { position: absolute; left: 50%; top: 50%; width: 150%; transform: translate(-50%, -50%) rotate(-12deg); pointer-events: none; z-index: 2;
+  background: rgba(243, 233, 210, 0.92); border-top: 3px solid #7a1612; border-bottom: 3px solid #7a1612; box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+  text-align: center; font-family: var(--font-bebas), 'Bebas Neue', Impact, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase;
+  letter-spacing: 0.14em; line-height: 1; color: #7a1612; font-size: 40px; padding: 6px 0 3px; }
 .hys-small { margin: 0; text-align: center; font-size: 15px; line-height: 1.3; color: #e4ded8; }
 .hys-small-m { display: none; }
 .hys svg { flex: 0 0 auto; }
@@ -43,7 +51,8 @@ const CSS = `
 .hys-week { display: none; }
 .hys-cols { grid-template-columns: 1fr; }
 @media (max-width: 767.98px) {
-  .hys { padding: 8px 12px 6px; margin: 0 0 18px; }
+  .hys { padding: 6px 12px 4px; margin: 0 0 14px; }
+  .hys-sash { transform: translate(-50%, -50%) rotate(-24deg); font-size: 32px; }
   .hys-kicker, .hys-lead, .hys-yours, .hys-ph-bill, .hys-stage, .hys-why, .hys-small-d { display: none; }
   .hys-h { font-size: 15.5px; line-height: 1.2; margin: 0 0 4px; }
   .hys-cols { display: none; }
@@ -74,10 +83,12 @@ export default function HaveYourSay({ bill }: { bill: BillOfTheWeek | null }) {
   return (
     <section className="hys" aria-labelledby="hys-h">
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
-      {/* ENTRY 888: voting suspended (lib/voting-paused.ts): the owner's banner across the card. */}
-      {VOTING_PAUSED && <div className="hys-paused" role="status" data-voting-paused="">{VOTING_PAUSED_TEXT}</div>}
+      {/* ENTRY 888 / 925: voting suspended (lib/voting-paused.ts): a diagonal sash across the card (decoration only) and the notice,
+          wording unchanged, as small print under the heading. */}
+      {VOTING_PAUSED && <div className="hys-sash" aria-hidden="true">Voting paused</div>}
       <div className="hys-kicker"><Columns />Have your say in Parliament</div>
       <h2 id="hys-h" className="hys-h">Parliament votes on laws. How would you vote?</h2>
+      {VOTING_PAUSED && <div className="hys-paused" role="status" data-voting-paused="">{VOTING_PAUSED_TEXT}</div>}
       <div className="hys-lead">Every bill going through Parliament, explained in plain English. Read the proposals, cast your own Aye or No vote, and see how other readers voted.</div>
       <div className="hys-cols">
         <div className="hys-yours">
