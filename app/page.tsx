@@ -393,20 +393,8 @@ export default async function HomePage() {
             </div>
 
             <div className="og-rail">
-              {/* Commission research (owner's request, 25 Oct 2026, reports 50 and 69): one promotion, at the top of the
-                  right rail, directly above "From the House this week", so the lead story and the second report run on
-                  together in the main column. On phones the rail follows the main column, so it comes after the reports
-                  and Latest from Whitehall. Labelled as a service so it reads apart from the journalism. Plain
-                  server-rendered markup: no image and no script. */}
-              <SubFold tablets label="Commission research from opengovt">
-              <section className="og-promo" aria-labelledby="og-promo-head">
-                <div className="og-kicker">opengovt service</div>
-                <h2 id="og-promo-head" className="og-promo-head">Want something investigated?</h2>
-                <p>Commission an independent, fully sourced research report. Every figure cited; the findings are ours, not the client&rsquo;s.</p>
-                <p className="og-promo-price">From £295, with a fixed quote for each enquiry, including data not yet on opengovt</p>
-                <Link href="/commission" className="og-promo-btn">Commission research</Link>
-              </section>
-              </SubFold>
+              {/* The Commission research card was here (removed from the homepage only, ENTRY 924, owner, 1 Dec 2026: the footer, menu and
+                  /commission pages stay). */}
 
               {/* "If an Election Were Held Now" reader card removed 17 Oct 2026 (owner's decision): its
                   total was a launch seed of 4,106 votes plus 1 real reader vote. */}
