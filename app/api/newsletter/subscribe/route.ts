@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
   // pending address is stored that could never be confirmed.
   if (!emailEnabled) { logFail('subscribe', 'email_disabled'); return NextResponse.json({ error: 'Signing up is unavailable just now. Please try again later.' }, { status: 503 }); }
   let body: { email?: unknown; website?: unknown; source?: unknown };
-  try { body = await request.json(); } catch (err) { logFail('subscribe', 'invalid_json', err as Error); return NextResponse.json({ error: 'Invalid request' }, { status: 400 }); }
+  try { body = await request.json(); } catch (err) { logFail('subscribe', 'invalid_json', { code: err instanceof Error ? err.name : 'unknown' }); return NextResponse.json({ error: 'Invalid request' }, { status: 400 }); }
 
   // Honeypot: a hidden field people never see. Bots that fill it get a normal-looking reply.
   if (typeof body.website === 'string' && body.website.trim() !== '') { logFail('subscribe', 'honeypot'); return NextResponse.json({ ok: true }); }
