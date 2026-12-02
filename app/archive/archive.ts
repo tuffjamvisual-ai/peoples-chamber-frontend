@@ -3,7 +3,8 @@
 // (scripts/archive/archive-server.mjs, the SSD's SQLite full text index, read only) through the ngrok tunnel, called from
 // this server only, per request, never cached, 5 s at most. The reader never sees the tunnel address or the keys.
 // When the Mac or the tunnel does not answer, the pages say 'Archive search is offline. Please try again later.'
-// Off (404) unless ARCHIVE_ENABLED is '1'; signed in readers only; noindex; not linked or in the sitemap.
+// Off (404) unless ARCHIVE_ENABLED is '1'; open to every reader, no account needed (owner, ENTRY 929, 2 Dec 2026); noindex; not
+// linked or in the sitemap.
 //
 // Settings (Vercel environment variables, set by the owner; never in git, never printed):
 //   ARCHIVE_ENABLED      '1' to switch the pages on
@@ -96,7 +97,8 @@ export async function archiveUserId(): Promise<number | null> {
   return verifySessionToken(token);
 }
 
-// Rate limits, per signed in user and per visitor (address, hashed, never stored or logged), in this server instance's
+// Rate limits (ENTRY 929: they now cover signed out readers too): per visitor (address, hashed, never stored or logged) for
+// everyone, and per user as well when signed in, in this server instance's
 // memory: a sliding minute and a sliding day. Vercel runs several instances, so the real ceiling is a few times these; the
 // Mac server's own limit (5 a second, 600 a minute in all) and ngrok's free plan (20,000 requests a month) hold whatever
 // happens. Over a limit: no call to the Mac, a message instead.
@@ -111,12 +113,12 @@ function over(key: string, perMinute: number, perDay: number, now: number) {
   if (seen.size > 20_000) for (const k of [...seen.keys()].slice(0, 5_000)) seen.delete(k);
   return false;
 }
-export async function archiveLimited(kind: 'search' | 'record', userId: number): Promise<boolean> {
+export async function archiveLimited(kind: 'search' | 'record', userId: number | null): Promise<boolean> {
   const now = Date.now();
   const ip = clientIp(await headers());
   const visitor = createHash('sha256').update(`archive:${ip}`).digest('base64url').slice(0, 16);
   const l = LIMITS[kind];
-  const u = over(`${kind}:u:${userId}`, l.minute, l.day, now);
+  const u = userId !== null && over(`${kind}:u:${userId}`, l.minute, l.day, now);
   const v = over(`${kind}:v:${visitor}`, l.minute, l.day, now);
   return u || v;
 }

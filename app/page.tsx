@@ -263,7 +263,6 @@ export default async function HomePage() {
                     <span className="og-sbox-arrow">→</span><span className="og-sbox-word">Search</span>
                   </button>
                 </div>
-                <p style={{ margin: '6px 0 0', fontSize: '15px', color: '#14100d', fontFamily: "var(--font-special-elite), monospace" }}>Free account needed.</p>
               </form>
               ) : (
               <form action="/pmqs" method="get" className="og-pmqs-search" style={{ margin: 0 }}>

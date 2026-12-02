@@ -1,14 +1,13 @@
 // /archive/<id>: one record of the archive on the Mac's SSD (Cowork ENTRY 480 PART A, owner approved 21 Nov 2026 22:44).
 // The record (title, date, dataset, source link, full text) comes from the SSD's SQLite index through the tunnel on every
 // visit: no cache, 5 s at most, nothing in Supabase (owner's rule 18:12). When the Mac does not answer: 'Archive search is
-// offline. Please try again later.' Not linked, noindex, 404 unless ARCHIVE_ENABLED is '1', signed in readers only.
+// offline. Please try again later.' Not linked, noindex, 404 unless ARCHIVE_ENABLED is '1', open to every reader (ENTRY 929).
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import OpenGovShell from '../../components/OpenGovShell';
 import PageSources from '../../components/PageSources';
 import { archiveRecord, archiveEnabled, archiveLimited, archiveUserId, ID_RE, licenceFor, longDate, OFFLINE } from '../archive';
-import ArchiveSignedOut from '../SignedOut';
 
 export const metadata: Metadata = {
   title: 'Archive record | opengovt',
@@ -22,9 +21,8 @@ export default async function ArchiveRecordPage({ params }: { params: Promise<{ 
   if (!(await archiveEnabled())) notFound();
   const { id } = await params;
   if (!ID_RE.test(id)) notFound();
-  // Signed in readers only, checked here on the server before the call to the Mac (ENTRY 480 ADDENDUM).
+  // No account needed (owner, ENTRY 929, 2 Dec 2026): the per visitor limit applies to everyone, the per user one when signed in.
   const userId = await archiveUserId();
-  if (!userId) return <ArchiveSignedOut returnTo={`/archive/${id}`} />;
   if (await archiveLimited('record', userId)) {
     return <OpenGovShell>{back}<p style={{ fontSize: '16px', fontWeight: 'bold', color: INK }}>Too many records opened for now. Please wait a minute and open it again.</p></OpenGovShell>;
   }

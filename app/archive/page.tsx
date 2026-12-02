@@ -1,14 +1,13 @@
 // /archive: search the archive held on the Mac's SSD (Cowork ENTRY 480 PART A, owner approved 21 Nov 2026 22:44): 3.2
 // million records (Commons and Lords debates and written answers, historic Lords Hansard 1914 to 2005, petitions,
 // legislation, Find a Tender and more), read from the SSD's SQLite full text index through the tunnel. Nothing in
-// Supabase (owner's rule 18:12). Not linked, not in the sitemap, noindex, 404 unless ARCHIVE_ENABLED is '1', signed in
-// readers only, never cached. A plain GET form (works without JavaScript): q, dataset, page.
+// Supabase (owner's rule 18:12). Not linked, not in the sitemap, noindex, 404 unless ARCHIVE_ENABLED is '1', open to every
+// reader (no account needed, ENTRY 929), never cached. A plain GET form (works without JavaScript): q, dataset, page.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import OpenGovShell from '../components/OpenGovShell';
 import { archiveSearch, archiveEnabled, archiveLimited, archiveUserId, longDate, DATASETS, MAX_PAGE, OFFLINE } from './archive';
-import ArchiveSignedOut from './SignedOut';
 
 export const metadata: Metadata = {
   title: 'Archive search | opengovt',
@@ -26,9 +25,8 @@ export default async function ArchiveSearch({ searchParams }: { searchParams: Pr
   const dataset = DATASETS.some((d) => d.name === one(sp.dataset)) ? one(sp.dataset) : '';
   const pageNo = Math.min(MAX_PAGE, Math.max(0, Math.floor(Number(one(sp.page)) || 0)));
   const here = (p: number) => `/archive?${new URLSearchParams({ q, ...(dataset ? { dataset } : {}), ...(p ? { page: String(p) } : {}) })}`;
-  // Signed in readers only, checked here on the server before any call to the Mac (ENTRY 480 ADDENDUM).
+  // No account needed (owner, ENTRY 929, 2 Dec 2026): the per visitor limit applies to everyone, the per user one when signed in.
   const userId = await archiveUserId();
-  if (!userId) return <ArchiveSignedOut returnTo={q ? here(pageNo) : '/archive'} />;
   const limited = q.length >= 2 && (await archiveLimited('search', userId));
   const result = q.length >= 2 && !limited ? await archiveSearch(q, dataset, pageNo) : null;
   const hits = result?.ok ? result.data.hits : [];
