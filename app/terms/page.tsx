@@ -31,6 +31,7 @@ export default function TermsPage() {
 
       {/* T1-MOB batch 2 (Cowork 13 Nov 2026, ENTRY 8): the terms are reading text, as a report's are, so the length checks leave them out (option a, as /privacy). */}
       <div data-article-body="" style={{ maxWidth: '720px' }}>
+        <p style={p}>opengovt.uk is run by John Sanders. Contact: contact@opengovt.uk.</p>
         <p style={p}>By using this site you agree to the following terms.</p>
         <SectionFold headingStyle={h2} title={<>The site</>}>
         <p style={p}>

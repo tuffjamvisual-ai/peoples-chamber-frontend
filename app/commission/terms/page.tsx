@@ -38,6 +38,7 @@ export default function CommissionTermsPage() {
 
       {/* T1-MOB batch 2 (Cowork 13 Nov 2026, ENTRY 8): the terms are reading text, as a report's are, so the length checks leave them out (option a, as /privacy). A plain div with no padding or border, so the margins are as before. */}
       <div data-article-body="">
+      <p style={p}>These terms are between you and John Sanders. Contact: contact@opengovt.uk.</p>
       <h2 style={h2}>Independence</h2>
       <p style={p}>We never change our findings to suit the client.</p>
       <p style={p}>We report what the evidence shows, including findings the client may not want.</p>
