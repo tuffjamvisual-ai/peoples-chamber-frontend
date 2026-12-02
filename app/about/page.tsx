@@ -22,9 +22,8 @@ const paragraphs = [
   `Our reporting is grounded in public records, with sources available for readers to examine for themselves. Where the evidence establishes failure, we say so. Where it does not, we do not pretend otherwise.`,
   `Readers can cast their own votes on the same Commons divisions faced by MPs and compare their choices with those of their elected representative.`,
   `MP profiles use caricatures instead of official portraits because politics already comes with enough image management. We are not here to add to it.`,
-  `Our articles are published without individual bylines. The work should stand or fall on its accuracy, not the name attached to it. Every investigation is checked against the public record before publication. Errors are corrected.`,
+  `Our articles are published without individual bylines. The work should stand or fall on its accuracy. Every investigation is checked against the public record before publication. Errors are corrected.`,
   `opengovt is independent and self funded, with optional reader donations. It is not part of Parliament, GOV.UK or any government body. It receives no government funding and has no political party affiliation.`,
-  `Governments change. Public accountability should not.`,
 ];
 
 // Moved here from the homepage About block (audit reassessment, 16 Oct 2026), which is now one line.
