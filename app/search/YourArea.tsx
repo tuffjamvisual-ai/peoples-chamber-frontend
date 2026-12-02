@@ -52,7 +52,7 @@ export default function SearchYourArea({ q, area, archive }: { q: string; area: 
       )}
       {archive && (
         <div style={{ ...row, margin: 0 }}>
-          <a href={`/archive?q=${encodeURIComponent(q)}`} style={link}>Search the archives for &ldquo;{q}&rdquo; &rarr;</a> Free account needed.
+          <a href={`/archive?q=${encodeURIComponent(q)}`} style={link}>Search the archives for &ldquo;{q}&rdquo; &rarr;</a>
         </div>
       )}
     </section>

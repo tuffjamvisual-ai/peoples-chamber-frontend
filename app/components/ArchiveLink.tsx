@@ -10,7 +10,7 @@ export default function ArchiveLink() {
   return (
     <p data-archive-link="" style={{ margin: '0 0 24px', padding: '10px 14px', border: `1.5px solid ${ACCENT}`, borderLeft: `5px solid ${ACCENT}`, background: 'rgba(107,36,23,0.05)', maxWidth: '680px', fontFamily: 'var(--font-special-elite), monospace', fontSize: '15px', lineHeight: 1.6, color: INK }}>
       <Link href="/archive" prefetch={false} style={{ color: INK, fontWeight: 700, textDecoration: 'underline', textUnderlineOffset: '3px' }}>Search opengovt archives</Link>
-      : Hansard, answers and laws. Free account needed.
+      : Hansard, answers and laws.
     </p>
   );
 }
