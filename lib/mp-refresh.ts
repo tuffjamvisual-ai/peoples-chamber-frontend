@@ -33,14 +33,18 @@ export function refreshMps(memberIds: Iterable<number>, reports = false): MpRefr
 // (refreshMpActivity). Every other read on those pages stays cached, no other MP page is touched, and nothing site-wide is
 // expired (not the freshness dates: a non-voter's page keeps the previous "updated" date until it is next rebuilt).
 // mpRefreshPlan is the pure part, tested in scripts/checks/mp-refresh-votes.test.ts.
-function refreshMpsOnly(memberIds: Iterable<number>, tagFor: (id: number) => string, why: string): MpRefresh {
+// withPaths false (ENTRY T3-5, 2 Dec 2026): the tag alone. Every /mps/<id> render reads the member's vote counts, vote years
+// and votes list under mpVotesTag(id) (lib/mp-page-cache.ts, app/mps/[id]/page.tsx), and unstable_cache adds those tags to
+// the page's own cache entry, so expiring the tag already expires that page; revalidatePath sent a second refresh for the
+// same page (5 new divisions: 558 voters, 1,122 refreshes; now 564).
+function refreshMpsOnly(memberIds: Iterable<number>, tagFor: (id: number) => string, why: string, withPaths = true): MpRefresh {
   const plan = mpRefreshPlan(memberIds, tagFor);
-  for (const p of plan.paths) revalidatePath(p);
+  if (withPaths) for (const p of plan.paths) revalidatePath(p);
   for (const t of plan.tags) revalidateTag(t, { expire: 0 });
   if (plan.ids.length) indexNowAfter(plan.paths, why);
   return { mps: plan.ids.length };
 }
-export const refreshMpVotes = (memberIds: Iterable<number>) => refreshMpsOnly(memberIds, mpVotesTag, 'mp-votes');
+export const refreshMpVotes = (memberIds: Iterable<number>) => refreshMpsOnly(memberIds, mpVotesTag, 'mp-votes', false);
 export const refreshMpActivity = (memberIds: Iterable<number>) => refreshMpsOnly(memberIds, mpActivityTag, 'mp-activity');
 
 // Local tests only: ?dry=1 is honoured off Vercel production; the sync then reads and compares but writes nothing.
