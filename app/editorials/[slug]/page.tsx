@@ -5,6 +5,7 @@
 import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next';
 import { X_CARD, X_SQUARE_IMAGE } from '@/lib/og/x-card';
+import { articleShareImage } from '@/lib/og/article-share-images';
 import { proseDescription } from '@/lib/meta-description';
 import { titleWithin } from '@/lib/seo-title';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -54,7 +55,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description,
       url: `${SITE_URL}${canonical}`,
       locale: 'en_GB',
-      images: [{ url: ogImage, width: 1200, height: 630, type: 'image/png' }],
+      // A piece with its own photo card (lib/og/article-share-images.ts, ENTRY 934) uses it; the rest as before.
+      images: [articleShareImage(slug) ?? { url: ogImage, width: 1200, height: 630, type: 'image/png' }],
     },
     twitter: {
       card: X_CARD,
