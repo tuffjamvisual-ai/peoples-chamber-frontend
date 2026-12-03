@@ -7,7 +7,7 @@
 //   - a changed or removed line of any app/**/*.tsx or app/**/*.jsx file is JSX markup (an element tag) or sets className or style;
 //   - a changed file is one of the lib/ scripts that change the page in the browser, or a changed line of any app/ or lib/ .ts or
 //     .tsx file uses document., classList or .style. (T2);
-//   - a commit message line of the push starts with "Layout change approved";
+//   - a commit message of the push signs off "Layout change approved" (not quoted, not after "awaiting" or "until");
 //   - the diff cannot be read (then A, never B).
 // PUSH_CLASS=A asks for the full set. PUSH_CLASS=B is only a request: it is refused (the push is stopped) when the diff says A.
 //   node scripts/checks/push-class.mjs <base> <head>   prints the class and why, exit 0 (for a look without pushing)
@@ -33,6 +33,19 @@ const MARKUP = /<\/?[A-Za-z][\w.:-]*[\s>/]|<\/?>|\bclassName\s*=|\bstyle\s*=\s*\
 // T2 on a8309781: a diff line in any app/ or lib/ .ts/.tsx file that changes the page from script (document., classList, .style.).
 const DOM = /\bdocument\.|\bclassList\b|\.style\./;
 
+// The owner's sign-off "Layout change approved" anywhere in a message (it often sits mid-line, as in ef27fe2b and 6a6d4767,
+// T2), except where it is quoted (a mention, as in a8309781) or follows "awaiting" or "until" (still to come, as in 98f432ee).
+export function signOffs(messages) {
+  let n = 0;
+  for (const m of String(messages).matchAll(/Layout change approved/g)) {
+    const before = messages.slice(Math.max(0, m.index - 40), m.index);
+    if (/["'\u2018\u201c`]\s*$/.test(before)) continue;
+    if (/\b(awaiting|until)\b[^.;\n]*$/i.test(before)) continue;
+    n++;
+  }
+  return n;
+}
+
 export function classify({ base, head }) {
   const reasons = [];
   let files;
@@ -49,8 +62,7 @@ export function classify({ base, head }) {
     if (dom.length) reasons.push(`${f}: ${dom.length} line(s) changing the page from script, e.g. ${dom[0].slice(0, 100).trim()}`);
   }
   try {
-    // Only as the sign-off at the start of a message line (as in 51335bac), not a mention inside a sentence (T1's 976 dry run).
-    if (/^Layout change approved\b/m.test(git('log', '--format=%B', `${base}..${head}`))) reasons.push('a commit starts a line with "Layout change approved"');
+    if (signOffs(git('log', '--format=%B', `${base}..${head}`))) reasons.push('a commit says "Layout change approved"');
   } catch { reasons.push('the commit messages could not be read'); }
   return { cls: reasons.length ? 'A' : 'B', reasons, files };
 }
