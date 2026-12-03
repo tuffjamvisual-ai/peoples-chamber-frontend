@@ -152,7 +152,10 @@ export function buildEditorialArticle(opts: {
   // ENTRY 898: datePublished is the stored publish time when there is one, else the date as before (midnight UTC);
   // dateModified is unchanged (the latest update note, or the publish date).
   const published = opts.publishedTime ? editorialDateIso(opts.publishedTime) : opts.datePublished ? editorialDateIso(opts.datePublished) : null;
-  const modified = editorialModifiedIso(opts.updateNote, opts.datePublished);
+  // With a stored publish time, dateModified is never earlier than datePublished (T2 on cf8ff7e9: the date alone gives
+  // midnight, before a 19:57 publish); without one, exactly as before.
+  const modifiedRaw = editorialModifiedIso(opts.updateNote, opts.datePublished);
+  const modified = opts.publishedTime && published && modifiedRaw && new Date(modifiedRaw).getTime() < new Date(published).getTime() ? published : modifiedRaw;
   return {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
