@@ -42,7 +42,13 @@ cache="$lend/.next/cache/turbopack"; [ -d "$cache" ] || cache="$top/.next/cache/
 if [ -d "$cache" ]; then mkdir -p "$tmp/.next/cache"; cp -cR "$cache" "$tmp/.next/cache/turbopack" 2>/dev/null || true; fi
 echo "push checks: running scripts/checks/mobile-audit-prepush.mjs from ${sha%"${sha#????????}"} in its own worktree (not from this checkout's branch)"
 cd "$tmp"
+# T2 on 9b740316: the checks run as a child the hook waits for, so a TERM or Ctrl-C to the hook is passed on to them (they stop
+# their own step and server groups and clean up), then the hook removes its worktree (trap above) and exits 1.
+printf '%s\n' "$input" > "$tmp/.push-input"
+node "$tmp/scripts/checks/mobile-audit-prepush.mjs" < "$tmp/.push-input" &
+checks=$!
+trap 'kill -TERM "$checks" 2>/dev/null; wait "$checks" 2>/dev/null; rm -f "$tmp/.env.local"; cleanup; exit 1' INT TERM HUP
 status=0
-printf '%s\n' "$input" | node "$tmp/scripts/checks/mobile-audit-prepush.mjs" || status=$?
+wait "$checks" || status=$?
 rm -f "$tmp/.env.local"
 exit $status

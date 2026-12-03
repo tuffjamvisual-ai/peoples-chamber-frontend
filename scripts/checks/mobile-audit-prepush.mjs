@@ -189,6 +189,7 @@ function step(name, cmd, args, opts = {}) {
   report(name, `started (time limit ${limit} min)`);
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, args, { stdio: 'inherit', ...opts, detached: true });
+    current = child;
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
@@ -197,6 +198,7 @@ function step(name, cmd, args, opts = {}) {
     }, limit * 60000 * SCALE);
     const done = (err) => {
       clearTimeout(timer);
+      if (current === child) current = null;
       const mins = ((Date.now() - t) / 60000).toFixed(1);
       report(name, err ? (err.timedOut ? `TIMED OUT after ${mins} min (limit ${limit} min): stopped` : `FAILED after ${mins} min`) : `passed in ${mins} min`);
       if (err) reject(err); else resolve();
@@ -209,7 +211,27 @@ function step(name, cmd, args, opts = {}) {
     });
   });
 }
-let server = null, code = 1, vrStopped = false;
+let server = null, code = 1, vrStopped = false, current = null, stopping = false;
+// T2 on 9b740316: the steps and the server run in their own process groups, so a hook that is stopped (Ctrl-C, or TERM to it)
+// must stop them itself, or the build, Chromium, the server on :3198 and the temporary folder are left behind. On SIGINT,
+// SIGTERM or SIGHUP: TERM to the running step's group and the server's group, KILL 3 s later, the same cleanup as the finally
+// block, one STATUS line, exit 1. Only those two groups are signalled.
+function stopOnSignal(sig) {
+  if (stopping) return;
+  stopping = true;
+  const groups = [current?.pid, server?.pid].filter(Boolean);
+  console.error(`push checks: stopped by ${sig}; stopping ${groups.length} process group(s) and cleaning up`);
+  for (const g of groups) { try { process.kill(-g, 'SIGTERM'); } catch { /* already gone */ } }
+  setTimeout(() => {
+    for (const g of groups) { try { process.kill(-g, 'SIGKILL'); } catch { /* already gone */ } }
+    fs.rmSync(path.join(wt, '.env.local'), { force: true });
+    try { execFileSync('git', ['worktree', 'remove', '--force', wt], { cwd: repo, stdio: 'ignore' }); execFileSync('git', ['worktree', 'prune'], { cwd: repo, stdio: 'ignore' }); } catch { /* left for git worktree prune */ }
+    try { fs.rmSync(wt, { recursive: true, force: true }); } catch { /* nothing more to do */ }
+    report('push checks', `STOPPED by ${sig}: nothing left running`);
+    process.exit(1);
+  }, 3000);
+}
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => stopOnSignal(sig));
 // The fast lane's checks (ENTRY 404) on the running build: the sample share images, pages and changed static files
 // (fast-lane.mjs checkSamples, one request a second), then A2 and A3 on the sample pages only.
 async function fastLaneChecks(wt, base, env) {
