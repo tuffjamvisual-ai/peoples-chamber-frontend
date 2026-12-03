@@ -2981,13 +2981,26 @@ export default function MagazineProfileSections({
   // findings themselves are at the foot of Background. The same text and link, for an MP with any cases. Like Written
   // questions it is a link to another page, not a [data-section] tab. In the 768 to 1023px tab row only the line shows (no
   // 'Standards' label), so the row stays one item tall; on phones it is a row after the folds.
+  // ENTRY 877 (owner, 30 Nov 2026, restored 3 Dec: "why has the standards sidebar link issue not been sorted"): in the sidebar
+  // (from 1024px) the item is folded: a native <details>, closed by default, whose summary is the 'Standards' label; one click
+  // opens it to show the cases line and its link. It works without JavaScript. The 768 to 1023px tab row keeps the plain link
+  // (only the line, no label) and phones keep their row after the folds; the CSS below picks one or the other by width.
   const standardsItem = standards ? (
-    <a href={standards.href} className="mp-std-link" style={{ display: 'block', textDecoration: 'none', color: '#14100d' }}>
-      <span className="og-sidenav-item" style={{ display: 'block', padding: '12px 16px', borderLeft: '4px solid transparent', fontSize: '15px', fontFamily: 'inherit' }}>
-        <span className="mp-std-label" style={{ display: 'block', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Standards</span>
-        <span style={{ display: 'block', marginTop: '2px', color: '#7a1612', textDecoration: 'underline', textUnderlineOffset: '3px' }}>{standards.text}</span>
-      </span>
-    </a>
+    <>
+      <style>{`.mp-std-fold { display: none; } .mp-std-fold > summary { list-style: none; cursor: pointer; } .mp-std-fold > summary::-webkit-details-marker { display: none; } .mp-std-fold > summary .mp-std-mark::before { content: '+'; } .mp-std-fold[open] > summary .mp-std-mark::before { content: '\\2212'; } @media (min-width: 1024px) { .mp-std-fold { display: block; } .mp-sections-nav a.mp-std-link { display: none !important; } }`}</style>
+      <details className="mp-std-fold">
+        <summary className="og-sidenav-item focus-ring" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', minHeight: '44px', boxSizing: 'border-box', padding: '12px 16px', borderLeft: '4px solid transparent', fontSize: '15px', fontFamily: 'inherit', color: '#14100d', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+          <span>Standards</span><span className="mp-std-mark" aria-hidden="true" />
+        </summary>
+        <a href={standards.href} className="focus-ring" style={{ display: 'block', padding: '0 16px 12px 20px', fontSize: '15px', color: '#7a1612', textDecoration: 'underline', textUnderlineOffset: '3px' }}>{standards.text}</a>
+      </details>
+      <a href={standards.href} className="mp-std-link" style={{ display: 'block', textDecoration: 'none', color: '#14100d' }}>
+        <span className="og-sidenav-item" style={{ display: 'block', padding: '12px 16px', borderLeft: '4px solid transparent', fontSize: '15px', fontFamily: 'inherit' }}>
+          <span className="mp-std-label" style={{ display: 'block', textTransform: 'uppercase', letterSpacing: '0.08em' }}>Standards</span>
+          <span style={{ display: 'block', marginTop: '2px', color: '#7a1612', textDecoration: 'underline', textUnderlineOffset: '3px' }}>{standards.text}</span>
+        </span>
+      </a>
+    </>
   ) : null;
 
   return (
