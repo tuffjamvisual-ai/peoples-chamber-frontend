@@ -2,7 +2,7 @@
 # The push checks, run from the code being pushed, never from whatever branch this checkout is on (owner approved
 # 16 Nov 2026, COWORK-TO-T1 ENTRY 185). The pushed commit is checked out on its own into a temporary worktree and ITS
 # scripts/checks/mobile-audit-prepush.mjs runs (layout lock, A16, then the build and page checks, the fetch-cache copy),
-# with this checkout only lending node_modules and .env.local. A commit not built on origin/main is refused: rebase first.
+# with node_modules lent by the fixed tree push-main-wt (ENTRY 976). A commit not built on origin/main is refused: rebase first.
 # Install outside any checkout so a branch switch can never change it (see scripts/git-hooks/README.md):
 #   mkdir -p ~/opengovt-backup/git-hooks && cp scripts/git-hooks/pre-push ~/opengovt-backup/git-hooks/
 #   git config core.hooksPath ~/opengovt-backup/git-hooks
@@ -21,12 +21,25 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/opengovt-hook-XXXXXX")
 cleanup() { git -C "$top" worktree remove --force "$tmp" >/dev/null 2>&1 || true; git -C "$top" worktree prune >/dev/null 2>&1 || true; rm -rf "$tmp"; }
 trap cleanup EXIT
 git -C "$top" worktree add -q --detach "$tmp" "$sha"
-# The checks run inside that worktree, so every path they use (their own scripts, node_modules, .env.local, the build
-# cache) is the pushed commit's or a copy: clones of this checkout's node_modules and turbopack cache (APFS, instant) and
-# .env.local, which the cleanup removes with the worktree.
-cp -cR "$top/node_modules" "$tmp/node_modules" 2>/dev/null || cp -R "$top/node_modules" "$tmp/node_modules"
-cp "$top/.env.local" "$tmp/.env.local"
-if [ -d "$top/.next/cache/turbopack" ]; then mkdir -p "$tmp/.next/cache"; cp -cR "$top/.next/cache/turbopack" "$tmp/.next/cache/turbopack" 2>/dev/null || true; fi
+# ENTRY 976 1(a) (owner, 3 Dec 2026): node_modules and the build cache are lent by ONE fixed tree, never by the checkout that
+# happens to run the push (on 3 Dec the main checkout, on an old branch, lacked @huggingface/transformers and the build
+# failed). The tree is a worktree of origin/main installed once with npm ci from its own lockfile (PUSH_LEND_TREE overrides
+# it, for tests). Before anything is copied, the pushed commit's package-lock.json must fit the tree's installed versions
+# (scripts/checks/lockfile-match.mjs: optional and other-system packages may be absent); if not, stop and say how to fix it.
+# .env.local comes from the main checkout (PUSH_ENV_FILE overrides it). The checks run inside the temporary worktree, so
+# every path they use is the pushed commit's or a copy; the cleanup removes the copies with the worktree.
+lend=${PUSH_LEND_TREE:-/Users/johnnybot/push-main-wt}
+envf=${PUSH_ENV_FILE:-/Users/johnnybot/peoples-chamber-frontend/.env.local}
+[ -d "$lend/node_modules" ] && [ -f "$lend/node_modules/.package-lock.json" ] || { echo "Push refused: the lent tree $lend has no installed node_modules (run npm ci there from origin/main's lockfile)." >&2; exit 1; }
+[ -f "$envf" ] || { echo "Push refused: no env file at $envf." >&2; exit 1; }
+if [ -f "$tmp/scripts/checks/lockfile-match.mjs" ]; then
+  node "$tmp/scripts/checks/lockfile-match.mjs" "$tmp/package-lock.json" "$lend/node_modules/.package-lock.json" || { echo "Push refused: the lent node_modules ($lend) does not fit this commit's package-lock.json. If the lockfile change is approved: cd $lend && git checkout --detach origin/main && npm ci, then push again." >&2; exit 1; }
+fi
+echo "push checks: node_modules and the build cache lent by $lend"
+cp -cR "$lend/node_modules" "$tmp/node_modules" 2>/dev/null || cp -R "$lend/node_modules" "$tmp/node_modules"
+cp "$envf" "$tmp/.env.local"
+cache="$lend/.next/cache/turbopack"; [ -d "$cache" ] || cache="$top/.next/cache/turbopack"
+if [ -d "$cache" ]; then mkdir -p "$tmp/.next/cache"; cp -cR "$cache" "$tmp/.next/cache/turbopack" 2>/dev/null || true; fi
 echo "push checks: running scripts/checks/mobile-audit-prepush.mjs from ${sha%"${sha#????????}"} in its own worktree (not from this checkout's branch)"
 cd "$tmp"
 status=0

@@ -144,20 +144,71 @@ async function mobileRulesRoutes(wt, from) {
   return r.length ? r : null;
 }
 let rulesRoutes;
-function mobileRules(wt, base, env) {
+async function mobileRules(wt, base, env) {
   const outDir = fs.existsSync('/Volumes/EDGE_SSD/opengovt-work/Claude outputs/audit')
     ? path.join('/Volumes/EDGE_SSD/opengovt-work/Claude outputs/audit/mobile-rules-push', sha.slice(0, 8))
     : path.join(os.tmpdir(), 'opengovt-mobile-rules', sha.slice(0, 8));
   if (rulesRoutes && !rulesRoutes.length) { console.log('mobile rules: not run (only check scripts other than the rules check changed; no page changed)'); return; }
   try {
     console.log(`mobile rules (warning only): ${rulesRoutes ? `${rulesRoutes.length} page types this push reaches` : 'every page type (a shared file changed, or the changes reach no page type)'}`);
-    run('node', ['scripts/checks/mobile-rules.mjs', '--base', base, '--out', outDir, '--report-only', ...(rulesRoutes ? ['--routes', rulesRoutes.join(',')] : [])], { cwd: wt, env });
+    await step('mobile rules', 'node', ['scripts/checks/mobile-rules.mjs', '--base', base, '--out', outDir, '--report-only', ...(rulesRoutes ? ['--routes', rulesRoutes.join(',')] : [])], { cwd: wt, env });
     console.log(`mobile rules: WARNING ONLY, the push goes ahead whatever the result; report ${path.join(outDir, 'report.md')}`);
   } catch (e) {
     console.log(`mobile rules: could not run (warning only, push not stopped): ${String(e.message).split('\n')[0]}`);
   }
 }
 const run = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: 'inherit', ...opts });
+// ENTRY 976 3 (owner, 3 Dec 2026: no silent waits). Every check step runs in its own process group with a time limit of about
+// twice its normal run time (measured on 3 Dec, TRY 3 of 0aa22032). On a timeout only that step's own group is stopped (TERM,
+// then KILL 10 s later), never any other process, and the push is refused with the step's name; the finally block below then
+// stops the server and removes the temporary worktree as always. The start and end of each step go to STATUS.md as one T1 line
+// each and STATE-T1.md is rewritten, so a long step is never a silent wait. PUSH_STATUS_FILE and PUSH_STATE_FILE set the two
+// files ('' turns either off, for tests); PUSH_LIMIT_SCALE multiplies every limit (tests only).
+const LIMITS = { build: 12, 'page checks': 10, journeys: 4, 'sitemap dates': 3, 'hub coverage': 3, QA1: 15, 'visual compare': 25, 'mobile rules': 20, 'fast lane checks': 10 };
+const SCALE = Number(process.env.PUSH_LIMIT_SCALE || '1');
+const OUTPUTS = '/Volumes/EDGE_SSD/opengovt-work/Claude outputs';
+const STATUS_FILE = process.env.PUSH_STATUS_FILE ?? path.join(OUTPUTS, 'STATUS.md');
+const STATE_FILE = process.env.PUSH_STATE_FILE ?? path.join(OUTPUTS, 'STATE-T1.md');
+function londonNow() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'short' }).formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return { stamp: `${p.day} ${p.month} ${p.hour}:${p.minute} ${p.timeZoneName}`, hm: `${p.hour}:${p.minute}` };
+}
+const pushStarted = londonNow().hm;
+function report(name, what) {
+  const now = londonNow(), short = sha ? sha.slice(0, 8) : '?';
+  if (STATUS_FILE) { try { if (fs.existsSync(path.dirname(STATUS_FILE))) fs.appendFileSync(STATUS_FILE, `- ${now.stamp} T1 PUSH CHECKS ${short}: ${name} ${what}\n`); } catch { /* never stops the checks */ } }
+  if (STATE_FILE) {
+    try {
+      if (fs.existsSync(path.dirname(STATE_FILE))) fs.writeFileSync(STATE_FILE, ['STATE: WORKING', `TASK: push checks of ${short} (started ${pushStarted})`, `STEP: ${name} ${what}`, `SINCE: ${pushStarted}`, 'NEXT: the push result, then the job\'s after-push steps', `UPDATED: ${now.hm}`].join('\n') + '\n');
+    } catch { /* never stops the checks */ }
+  }
+}
+// One step: cmd args in its own process group; resolves on exit 0, rejects with .timedOut or .exitCode.
+function step(name, cmd, args, opts = {}) {
+  const limit = LIMITS[name] ?? 10, t = Date.now();
+  report(name, `started (time limit ${limit} min)`);
+  return new Promise((resolve, reject) => {
+    const child = spawn(cmd, args, { stdio: 'inherit', ...opts, detached: true });
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      try { process.kill(-child.pid, 'SIGTERM'); } catch { /* already gone */ }
+      setTimeout(() => { try { process.kill(-child.pid, 'SIGKILL'); } catch { /* already gone */ } }, 10000).unref();
+    }, limit * 60000 * SCALE);
+    const done = (err) => {
+      clearTimeout(timer);
+      const mins = ((Date.now() - t) / 60000).toFixed(1);
+      report(name, err ? (err.timedOut ? `TIMED OUT after ${mins} min (limit ${limit} min): stopped` : `FAILED after ${mins} min`) : `passed in ${mins} min`);
+      if (err) reject(err); else resolve();
+    };
+    child.on('error', (e) => done(Object.assign(new Error(`${name}: ${e.message}`), { step: name })));
+    child.on('exit', (code, signal) => {
+      if (timedOut) return done(Object.assign(new Error(`the ${name} step took over its ${limit} min limit and was stopped`), { step: name, timedOut: true }));
+      if (code === 0) return done();
+      done(Object.assign(new Error(`${name} ${signal ? `ended by ${signal}` : `exit ${code}`}`), { step: name, exitCode: code }));
+    });
+  });
+}
 let server = null, code = 1, vrStopped = false;
 // The fast lane's checks (ENTRY 404) on the running build: the sample share images, pages and changed static files
 // (fast-lane.mjs checkSamples, one request a second), then A2 and A3 on the sample pages only.
@@ -174,8 +225,8 @@ async function fastLaneChecks(wt, base, env) {
     catch { fails.push('the newsletter unit tests failed, above'); }
   }
   if (s.pages.length) {
-    try { run('node', ['scripts/checks/qa/rendered-checks.mjs', '--base', base, '--push', '--pages', s.pages.join(','), '--only', 'A2,A3'], { cwd: wt, env }); }
-    catch { fails.push('A2 or A3 (rendered checks) failed on the sample pages, above'); }
+    try { await step('fast lane checks', 'node', ['scripts/checks/qa/rendered-checks.mjs', '--base', base, '--push', '--pages', s.pages.join(','), '--only', 'A2,A3'], { cwd: wt, env }); }
+    catch (e) { fails.push(e.timedOut ? e.message : 'A2 or A3 (rendered checks) failed on the sample pages, above'); }
   }
   if (!fails.length) { code = 0; return; }
   console.error(`Push refused: the fast lane checks failed:\n  ${fails.join('\n  ')}`);
@@ -211,7 +262,7 @@ try {
   // A dry run (PUSH_CHECKS_DRY=1, ENTRY 185) stops here, before the build: the layout lock, A16 and the copies ran.
   if (DRY) { console.log(`push checks: dry run, stopping before the build of ${sha.slice(0, 8)}`); code = 0; throw new Error('dry run'); }
   const env = { ...process.env, RECOMMENDATIONS_PUBLIC: '1' };
-  execFileSync('npx', ['next', 'build'], { cwd: wt, env, stdio: ['ignore', 'ignore', 'inherit'] });
+  await step('build', 'npx', ['next', 'build'], { cwd: wt, env, stdio: ['ignore', 'ignore', 'inherit'] });
   // Keep this build's data cache for the next check build (replaced whole, so it never grows stale entries forever).
   if (fs.existsSync(wtFetch)) {
     fs.rmSync(FETCH_CACHE_KEEP, { recursive: true, force: true });
@@ -226,21 +277,22 @@ try {
   for (let i = 0; i < 60; i++) { try { await fetch(`${base}/support`); break; } catch { await new Promise((r) => setTimeout(r, 1000)); } }
   if (lane.fast) await fastLaneChecks(wt, base, env);
   else try {
-    run('node', ['scripts/checks/mobile-audit.mjs', '--fast', '--base', base, '--out', path.join(os.tmpdir(), 'opengovt-audit-fast')], { cwd: wt, env });
-    run('node', ['scripts/checks/mobile-audit-deep.mjs', '--base', base, '--section', 'journeys', '--engines', 'chromium', '--journeys', 'e,g', '--out', path.join(os.tmpdir(), 'opengovt-audit-journeys')], { cwd: wt, env });
-    run('node', ['scripts/checks/sitemap-dates-check.mjs', '--base', base], { cwd: wt, env });
+    await step('page checks', 'node', ['scripts/checks/mobile-audit.mjs', '--fast', '--base', base, '--out', path.join(os.tmpdir(), 'opengovt-audit-fast')], { cwd: wt, env });
+    await step('journeys', 'node', ['scripts/checks/mobile-audit-deep.mjs', '--base', base, '--section', 'journeys', '--engines', 'chromium', '--journeys', 'e,g', '--out', path.join(os.tmpdir(), 'opengovt-audit-journeys')], { cwd: wt, env });
+    await step('sitemap dates', 'node', ['scripts/checks/sitemap-dates-check.mjs', '--base', base], { cwd: wt, env });
     // Hub coverage (owner approved 19 Nov 2026, Cowork ENTRY 363): every hub page in /directory and /sitemap.xml. WARNING ONLY
-    // until the list is clean, then failing (drop --warn).
-    try { run('node', ['scripts/checks/hub-coverage.mjs', '--base', base, '--warn', '--out', path.join(os.tmpdir(), 'opengovt-hub-coverage.md')], { cwd: wt, env }); } catch (e) { console.log(`hub coverage: could not run (warning only): ${String(e.message).split('\n')[0]}`); }
+    // until the list is clean, then failing (drop --warn). A timeout here is only printed, like any other failure of it.
+    try { await step('hub coverage', 'node', ['scripts/checks/hub-coverage.mjs', '--base', base, '--warn', '--out', path.join(os.tmpdir(), 'opengovt-hub-coverage.md')], { cwd: wt, env }); } catch (e) { console.log(`hub coverage: could not run (warning only): ${String(e.message).split('\n')[0]}`); }
     // QA1 (owner approved, 9 Nov 2026): A2 time words, A3 phone length 2,500px, A6 first screen, A9 only sources link outside (T1-5c); only new problems fail (A9 always).
-    run('node', ['scripts/checks/qa/rendered-checks.mjs', '--base', base, '--push'], { cwd: wt, env });
+    await step('QA1', 'node', ['scripts/checks/qa/rendered-checks.mjs', '--base', base, '--push'], { cwd: wt, env });
     // T1-VR: the pages the job names, from 'VR-pages:' lines in the pushed commits' messages.
     const from = fromOf.get(sha);
     const messages = from ? git('log', '--format=%B', `${from}..${sha}`) : git('log', '-1', '--format=%B', sha);
     const named = parseVrPages(messages).join(',');
     try {
-      run('node', ['scripts/checks/qa/visual-compare.mjs', '--base', base, '--sha', sha, ...(from ? ['--from', from] : []), '--job-pages', named], { cwd: wt, env });
-    } catch {
+      await step('visual compare', 'node', ['scripts/checks/qa/visual-compare.mjs', '--base', base, '--sha', sha, ...(from ? ['--from', from] : []), '--job-pages', named], { cwd: wt, env });
+    } catch (e) {
+      if (e.timedOut) throw e;   // a timeout is a refusal with its own message, not a stop for Cowork
       vrStopped = true;
       throw new Error('visual comparison');
     }
@@ -249,12 +301,13 @@ try {
     // comparison uses, qa/vr-pages.mjs); every page type when a shared file changes (any stylesheet, app/layout.tsx,
     // app/components/, lib/phone-enhance.ts, or anything outside app/ and lib/ on the full-check list above, or the rules
     // check itself) or when the changed files reach no page type; none when only other check scripts changed (T2, 03:28). It never stops the push, and a failure to run is only printed.
-    mobileRules(wt, base, env);
+    await mobileRules(wt, base, env);
     code = 0;
     fs.writeFileSync(passedFile, sha);
-  } catch {
+  } catch (e) {
     if (vrStopped) throw new Error('stopped for Cowork by the visual comparison (T1-VR): pages not named by the job look different, see the report above');
-    console.error('Push refused: the fast mobile audit (checks a, b, c or h), a reader journey (e, g), the sitemap dates check or the QA1 rendered checks (A2, A3, A4, A6) failed, above. Fix them, commit and push again.');
+    if (e.timedOut) console.error(`Push refused: ${e.message} (ENTRY 976 time limits). Nothing is left running; push again, or look at the server log below.`);
+    else console.error('Push refused: the fast mobile audit (checks a, b, c or h), a reader journey (e, g), the sitemap dates check or the QA1 rendered checks (A2, A3, A4, A6) failed, above. Fix them, commit and push again.');
     const lines = errorLines();
     console.error(`Server log: ${serverLog}${lines.length ? `; its error lines:\n  ${lines.join('\n  ')}` : ' (no error lines)'}`);
   }
@@ -266,6 +319,8 @@ try {
   if (server) { try { process.kill(-server.pid); } catch { /* already gone */ } }
   fs.rmSync(path.join(wt, '.env.local'), { force: true });
   try { execFileSync('git', ['worktree', 'remove', '--force', wt], { cwd: repo, stdio: 'ignore' }); execFileSync('git', ['worktree', 'prune'], { cwd: repo, stdio: 'ignore' }); } catch { /* left for git worktree prune */ }
+  // ENTRY 976 3: the temporary folder goes whatever happened (a stopped run left 2 GB opengovt-audit-* folders, 23 Nov).
+  try { fs.rmSync(wt, { recursive: true, force: true }); } catch { /* reported by the next run's disk check */ }
 }
 // One line for STATUS (RULE.md section 5) and the lane with its samples for the after-check.
 {
