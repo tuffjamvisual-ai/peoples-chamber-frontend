@@ -191,6 +191,7 @@ async function GET_impl(req: Request) {
       .from('editorials')
       .select('slug, headline, standfirst, published_at')
       .textSearch('search_vec', ftsQ, { type: 'websearch', config: 'english' })
+      .eq('unpublished', false) // ENTRY 967 ADDITION: a hidden piece (unpublished) is never linked to a programme
       .order('published_at', { ascending: false })
       .limit(20);
 
