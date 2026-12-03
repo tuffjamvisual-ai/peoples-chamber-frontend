@@ -12,6 +12,7 @@ const SITE_URL = 'https://www.opengovt.uk';
 // slug to file under public/og/editorials/.
 const CARDS: Record<string, string> = {
   ehzh5wwuff: '/og/editorials/ehzh5wwuff.jpg',
+  9wmh3qzk3i: '/og/editorials/9wmh3qzk3i.jpg',   // ENTRY 975 (owner, 3 Dec 2026): asylum contracts piece, card with the 972 headline
 };
 
 export function articleShareImage(slug: string): ArticleShareImage | null {
