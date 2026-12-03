@@ -200,7 +200,8 @@ function step(name, cmd, args, opts = {}) {
       clearTimeout(timer);
       if (current === child) current = null;
       const mins = ((Date.now() - t) / 60000).toFixed(1);
-      report(name, err ? (err.timedOut ? `TIMED OUT after ${mins} min (limit ${limit} min): stopped` : `FAILED after ${mins} min`) : `passed in ${mins} min`);
+      report(name, stopping ? `STOPPED after ${mins} min (the hook was stopped by a signal)` : err ? (err.timedOut ? `TIMED OUT after ${mins} min (limit ${limit} min): stopped` : `FAILED after ${mins} min`) : `passed in ${mins} min`);
+      if (err && stopping) err.stopped = true;
       if (err) reject(err); else resolve();
     };
     child.on('error', (e) => done(Object.assign(new Error(`${name}: ${e.message}`), { step: name })));
@@ -328,13 +329,15 @@ try {
     fs.writeFileSync(passedFile, sha);
   } catch (e) {
     if (vrStopped) throw new Error('stopped for Cowork by the visual comparison (T1-VR): pages not named by the job look different, see the report above');
-    if (e.timedOut) console.error(`Push refused: ${e.message} (ENTRY 976 time limits). Nothing is left running; push again, or look at the server log below.`);
+    if (stopping || e.stopped) console.error('Push refused: the push checks were stopped by a signal (nothing is left running).');
+    else if (e.timedOut) console.error(`Push refused: ${e.message} (ENTRY 976 time limits). Nothing is left running; push again, or look at the server log below.`);
     else console.error('Push refused: the fast mobile audit (checks a, b, c or h), a reader journey (e, g), the sitemap dates check or the QA1 rendered checks (A2, A3, A4, A6) failed, above. Fix them, commit and push again.');
     const lines = errorLines();
     console.error(`Server log: ${serverLog}${lines.length ? `; its error lines:\n  ${lines.join('\n  ')}` : ' (no error lines)'}`);
   }
 } catch (e) {
   if (DRY && e.message === 'dry run') { /* the dry run's planned stop */ }
+  else if (stopping || e.stopped) console.error('Push refused: the push checks were stopped by a signal (nothing is left running).');
   else if (vrStopped) console.error(`Push ${e.message}.`);
   else console.error(`Push refused: the mobile audit could not run: ${e.message.split('\n')[0]}`);
 } finally {
