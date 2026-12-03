@@ -37,6 +37,25 @@ export async function updatedDate(table: string, column: string, extraTags: stri
   }
 }
 
+// ENTRY 893 (owner, 30 Nov 2026; plan plans/updated-dates-893.md, T2 OK 3 Dec): an 'Updated' line shows when the data last
+// CHANGED, never when a feed last ran. A run that changes nothing must leave the page's text the same, so the lines read the
+// rows' own content dates (a division's date, a question's tabled or answered date) instead of synced_at or fetched_at.
+
+/** "3 November 2026" from the newest value of any of several date columns of one table (a question tabled or answered), or null. */
+export async function updatedDateOf(table: string, columns: string[], extraTags: string[] = [], key?: RowKey): Promise<string | null> {
+  try {
+    const values = await Promise.all(columns.map((c) => newestValue(table, c, extraTags, key)));
+    const newest = values.filter((v): v is string => !!v).map((v) => new Date(v)).filter((d) => !Number.isNaN(d.getTime()))
+      .reduce<Date | null>((a, d) => (!a || d > a ? d : a), null);
+    return newest ? longDay(newest) : null;
+  } catch (e) {
+    console.error('record date:', e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+
+export { newestPostDate } from './newest-post-date';
+
 /** The newest period in table.column as readers write it ("2024/25"), or null. */
 export async function latestPeriod(table: string, column: string, extraTags: string[] = [], key?: RowKey): Promise<string | null> {
   try {

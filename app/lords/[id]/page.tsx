@@ -13,7 +13,7 @@ import WrittenQuestionsSummary from '../../components/WrittenQuestionsSummary';
 import PhoneFolds, { type Fold } from '../../components/PhoneFolds';
 import RecordDate from '../../components/RecordDate';
 import StandardsCasesLine from '../../components/StandardsCasesLine';
-import { longDay, updatedDate } from '@/lib/record-dates';
+import { newestPostDate, updatedDate, updatedDateOf } from '@/lib/record-dates';
 import { getPeer, peerInterests, peerVoting, peerActivityCounts, lordsDivisionUrl, type Peer } from '@/lib/lords';
 import { peerHasPosts, peerNoActivity } from '@/lib/index-rules';
 import { peerHasPage, parliamentProfileUrl, parliamentRegisterUrl, type Post } from '@/lib/peers';
@@ -139,10 +139,13 @@ export default async function PeerPage({ params }: { params: Promise<{ id: strin
   const posts = [...allPosts.government, ...allPosts.opposition, ...allPosts.other];
   const committees = p.committee_memberships ?? [];
 
-  // Under each section: the peer's own posts check; the newest sync of the Lords votes and written questions tables.
+  // Under each section (ENTRY 893): when the data last changed, never a feed's run time. Posts: the newest start or end date in
+  // the peer's own posts; votes: the newest division's date; questions: the newest tabled or answered date; interests: when an
+  // entry was first seen (no date of Parliament's own is stored for peers' interests).
+  const postsUpdated = newestPostDate([posts, committees]);
   const [votesUpdated, questionsUpdated, interestsUpdated] = await Promise.all([
-    updatedDate('lords_divisions', 'synced_at'), updatedDate('parliament_written_questions', 'fetched_at'),
-    interests.length ? updatedDate('peer_registered_interests', 'last_seen_date') : null,
+    updatedDate('lords_divisions', 'division_date'), updatedDateOf('parliament_written_questions', ['date_tabled', 'date_answered']),
+    interests.length ? updatedDate('peer_registered_interests', 'first_seen_date') : null,
   ]);
   const countOf = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
   const currentPosts = posts.filter((x) => !x.endDate).length;
@@ -169,7 +172,7 @@ export default async function PeerPage({ params }: { params: Promise<{ id: strin
               <PostList posts={committees} current={false} />
             </details>
           )}
-          {p.posts_checked_at && <RecordDate text={`Updated ${longDay(p.posts_checked_at)}`} source="peers.posts_checked_at" />}
+          {postsUpdated && <RecordDate text={`Updated ${postsUpdated}`} source="peers posts: newest start or end date" />}
         </div>
     ),
   });
@@ -203,7 +206,7 @@ export default async function PeerPage({ params }: { params: Promise<{ id: strin
               </ul>
             </section>
           ))}
-          {interestsUpdated && <RecordDate text={`Updated ${interestsUpdated}`} source="peer_registered_interests.last_seen_date" />}
+          {interestsUpdated && <RecordDate text={`Updated ${interestsUpdated}`} source="peer_registered_interests.first_seen_date" />}
         </div>
     ),
   });
@@ -236,7 +239,7 @@ export default async function PeerPage({ params }: { params: Promise<{ id: strin
               </ul>
             </>
           )}
-          {votesUpdated && <RecordDate text={`Updated ${votesUpdated}`} source="lords_divisions.synced_at" />}
+          {votesUpdated && <RecordDate text={`Updated ${votesUpdated}`} source="lords_divisions.division_date" />}
         </div>
     ),
   });
@@ -248,7 +251,7 @@ export default async function PeerPage({ params }: { params: Promise<{ id: strin
         <div style={{ color: INK }}>
           <h2 id="peer-questions" style={h2}>Written questions</h2>
           <WrittenQuestionsSummary summary={questions} allHref={`/lords/${memberId}/questions`} />
-          {questionsUpdated && <RecordDate text={`Updated ${questionsUpdated}`} source="parliament_written_questions.fetched_at" />}
+          {questionsUpdated && <RecordDate text={`Updated ${questionsUpdated}`} source="parliament_written_questions.date_tabled or date_answered" />}
         </div>
     ),
   });
@@ -344,7 +347,7 @@ function FormerPeerProfile({ p, wasMp }: { p: Peer; wasMp: boolean }) {
             <PostList posts={committees} current />
           </>
         )}
-        <RecordDate text={`Updated ${longDay(p.posts_checked_at)}`} source="peers.posts_checked_at" />
+        {newestPostDate([posts, committees]) && <RecordDate text={`Updated ${newestPostDate([posts, committees])}`} source="peers posts: newest start or end date" />}
       </div>
     ),
   });

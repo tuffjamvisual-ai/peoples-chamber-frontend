@@ -2,7 +2,7 @@ import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 import { pmqsSet } from '@/lib/pmqs';
 import { memberArchiveCounts } from '@/lib/pmqs-archive';
 import { pmqsLinks, type PmqsCounts } from '@/lib/pmqs-counts';
-import { updatedDate } from '@/lib/record-dates';
+import { updatedDate, updatedDateOf } from '@/lib/record-dates';
 import { cache } from 'react';
 import { metaDescription, wholeSentences } from '@/lib/meta-description';
 import type { Metadata } from 'next';
@@ -559,7 +559,11 @@ export default async function MPMagazineProfile({ params }: PageProps) {
   // "Last updated" under each profile section whose table lib/data-freshness.ts tracks (owner, 1 Nov 2026): the newest
   // update time of each table, read together once, from the same source as the site's freshness lines. Cached with the
   // page like its other reads. On a read error or timeout no dates are shown and the page still renders.
-  const SECTION_SOURCES = { bills: 'bills', voting: 'division_votes', house: 'hansard_contributions', petitions: 'petitions', edms: 'early_day_motions', interests: 'registered_interests', expenses: 'mp_expenses' } as const;
+  // ENTRY 893: only the sections whose tracked stamp moves when the data changes stay on this shared read (bills: the Bills
+  // API's own last update; votes: the insert time of a new vote; petitions: written only when a petition changes). House, EDMs,
+  // interests and expenses read their rows' own dates below, so a feed run that changes nothing leaves the page's text the
+  // same. lib/data-freshness.ts itself is unchanged: the freshness monitor still reads run times.
+  const SECTION_SOURCES = { bills: 'bills', voting: 'division_votes', petitions: 'petitions' } as const;
   const sectionUpdated: Partial<Record<keyof typeof SECTION_SOURCES, string>> = {};
   try {
     const newest = await withTimeout(newestTimestamps(Object.values(SECTION_SOURCES)), 9000);
@@ -572,13 +576,22 @@ export default async function MPMagazineProfile({ params }: PageProps) {
   }
   // The other sections' tables, each read about four times a day across all pages (lib/record-dates.ts). The contact
   // details table holds no update date, so Contact has no line.
-  const [rolesUpdated, earningsUpdated, donationsUpdated, diaryUpdated] = await Promise.all([
-    updatedDate('mp_committee_memberships', 'synced_at'),
+  // ENTRY 893: content dates where the table's stamp is a run time: the sitting date (house), the date tabled (EDMs),
+  // Parliament's own received or accepted date (interests), a membership's start or end date (roles) and the government's
+  // publication date of the meetings return (diary), and when each expenses claim first appeared (first_seen_at: the IPSA
+  // yearly reload deletes and reloads a year, so its updated_at is the reload time, while first_seen_at is kept per claim). Earnings keeps its hand-load time until Cowork decides (plan M9);
+  // donations keep updated_at, which lib/ec-donations.ts sets only on a changed row.
+  const [houseUpdated, edmsUpdated, interestsUpdated, expensesUpdated, rolesUpdated, earningsUpdated, donationsUpdated, diaryUpdated] = await Promise.all([
+    updatedDate('mp_contributions', 'sitting_date'),
+    updatedDate('early_day_motions', 'date_tabled'),
+    updatedDateOf('mp_registered_interests', ['received_date', 'accepted_date']),
+    updatedDate('mp_expenses_detail', 'first_seen_at'),
+    updatedDateOf('mp_committee_memberships', ['start_date', 'end_date']),
     updatedDate('mp_outside_earnings_summary', 'updated_at'),
     updatedDate('political_donations', 'updated_at'),
-    updatedDate('ministers_meetings', 'updated_at'),
+    updatedDate('ministers_meetings', 'source_published_on'),
   ]);
-  const allSectionDates = { ...sectionUpdated, ...(rolesUpdated && { roles: rolesUpdated }), ...(earningsUpdated && { earnings: earningsUpdated }), ...(donationsUpdated && { donations: donationsUpdated }), ...(diaryUpdated && { diary: diaryUpdated }) };
+  const allSectionDates = { ...sectionUpdated, ...(houseUpdated && { house: houseUpdated }), ...(edmsUpdated && { edms: edmsUpdated }), ...(interestsUpdated && { interests: interestsUpdated }), ...(expensesUpdated && { expenses: expensesUpdated }), ...(rolesUpdated && { roles: rolesUpdated }), ...(earningsUpdated && { earnings: earningsUpdated }), ...(donationsUpdated && { donations: donationsUpdated }), ...(diaryUpdated && { diary: diaryUpdated }) };
   const edmEntry = (id: number, e: EdmJoined) => ({
     id,
     title: e.title,
