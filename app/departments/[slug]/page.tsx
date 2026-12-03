@@ -98,6 +98,7 @@ export default async function DepartmentPage({ params }: PageProps) {
           .from('editorials')
           .select('slug, headline, standfirst, summary, published_at, kicker, kind')
           .contains('related_dept_slugs', [slug])
+          .eq('unpublished', false) // ENTRY 967: a hidden piece (unpublished) is never listed, as in lib/editorials-source.ts
           .order('published_at', { ascending: false }),
         deptTopics.length
           ? tagDb().from('briefings').select('slug, headline, summary, body, published_at, created_at').eq('is_published', true).not('published_at', 'is', null)

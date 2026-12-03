@@ -95,6 +95,7 @@ async function queryEditorials(
     .from('editorials')
     .select('slug, headline, standfirst, summary, published_at, kicker')
     .textSearch('search_vec', q, { type: tsType, config: 'english' })
+    .eq('unpublished', false) // ENTRY 967: a hidden piece (unpublished) is never found, as in lib/editorials-source.ts
     .order('published_at', { ascending: false })
     .limit(limit);
 
