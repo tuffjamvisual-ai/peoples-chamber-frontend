@@ -11,7 +11,7 @@ import { titleWithin } from '@/lib/seo-title';
 import { notFound, permanentRedirect } from 'next/navigation';
 import EditorialArticle from '../../components/EditorialArticle';
 import { editorialRelated, namedMps } from '@/lib/related-links';
-import { getEditorial, editorialSlugsFor } from '@/lib/editorials-source';
+import { getEditorial, editorialSlugsFor, editorialVersion } from '@/lib/editorials-source';
 import type { EditorialEntry } from '@/lib/editorials/types';
 import JsonLd, { buildEditorialArticle, buildBreadcrumbs } from '@/lib/JsonLd';
 
@@ -39,7 +39,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const canonical = `/editorials/${slug}`;
   // Each piece's own share image (./opengraph-image.tsx, 23 Oct 2026). Next.js fills og:image from that file; the
   // same address is given here so twitter:image points to it as well.
-  const ogImage = `${SITE_URL}${canonical}/opengraph-image`;
+  // ENTRY 974: the address carries the piece's version (?v=<updated_at, epoch seconds>), so a changed headline gets a new
+  // address and Reddit, X and others fetch the card again; the image route ignores the query and draws the same card.
+  const version = await editorialVersion(slug);
+  const ogImage = `${SITE_URL}${canonical}/opengraph-image${version ? `?v=${version}` : ''}`;
   return {
     // Search title (owner's approval, 24 Oct 2026): a headline that would take the full title past 60 characters with
     // the " | opengovt" suffix is used on its own; shorter ones keep the suffix (lib/seo-title.ts).

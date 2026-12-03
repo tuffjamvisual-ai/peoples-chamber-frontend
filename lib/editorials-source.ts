@@ -143,6 +143,18 @@ export async function readEditorialAnyState(slug: string): Promise<(EditorialEnt
 const oneFromDatabase = cache((slug: string) =>
   unstable_cache(() => readOne(slug), ['editorials-source-one', slug], { tags: ['editorials', `editorial:${slug}`], revalidate: WEEK })());
 
+// ENTRY 974 (Cowork, 3 Dec 2026): a published piece's last change (updated_at) as whole epoch seconds, or null, for the share
+// image address (?v=), so Reddit, X and others fetch the card again after a correction or a new headline. Cached under the same
+// tags as the piece itself, so a publish refreshes both together. Only this one column is read.
+async function readVersion(slug: string): Promise<number | null> {
+  const { data, error } = await client().from('editorials').select('updated_at').eq('slug', slug).eq('unpublished', false).maybeSingle();
+  if (error) throw new Error(`editorials source: ${error.message}`);
+  const t = data ? Date.parse((data as { updated_at: string | null }).updated_at ?? '') : NaN;
+  return Number.isFinite(t) ? Math.floor(t / 1000) : null;
+}
+export const editorialVersion = cache((slug: string) =>
+  unstable_cache(() => readVersion(slug), ['editorials-source-version', slug], { tags: ['editorials', `editorial:${slug}`], revalidate: WEEK })());
+
 // Every published piece (index entries, no body), its lookup by slug, and the topics' lists.
 export async function editorialSet(): Promise<EditorialSet> {
   return fromDatabase();
