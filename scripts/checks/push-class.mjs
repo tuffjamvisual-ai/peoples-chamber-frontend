@@ -11,6 +11,7 @@
 //   - the diff cannot be read (then A, never B).
 // PUSH_CLASS=A asks for the full set. PUSH_CLASS=B is only a request: it is refused (the push is stopped) when the diff says A.
 //   node scripts/checks/push-class.mjs <base> <head>   prints the class and why, exit 0 (for a look without pushing)
+import fs from 'fs';
 import { execFileSync } from 'child_process';
 
 const git = (...a) => execFileSync('git', a, { encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -75,7 +76,9 @@ export function decide(found, asked = '') {
   return { cls: found.cls, note: found.cls === 'B' ? 'class B: no stylesheet, font, shared layout, config or markup change' : `class A: ${found.reasons.join('; ')}` };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run directly: compared by real path, since the hook's temporary folder is /var/... on the command line but /private/var/...
+// to Node (on 3 Dec the check skipped itself in the hook's dry run and printed nothing).
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(new URL(import.meta.url).pathname)) {
   const [base, head] = process.argv.slice(2);
   const r = classify({ base: base || 'origin/main', head: head || 'HEAD' });
   console.log(`push class ${r.cls} (${r.files.length} files)${r.reasons.length ? `:\n  ${r.reasons.join('\n  ')}` : ''}`);

@@ -24,7 +24,9 @@ export function lockMismatches(lock, installed) {
   return { mismatches: out, checked, leftOut };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Run directly: compared by real path, since the hook's temporary folder is /var/... on the command line but /private/var/...
+// to Node (on 3 Dec the check skipped itself in the hook's dry run and printed nothing).
+if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(new URL(import.meta.url).pathname)) {
   const [lockFile, installedFile] = process.argv.slice(2);
   let lock, installed;
   try { lock = JSON.parse(fs.readFileSync(lockFile, 'utf8')); installed = JSON.parse(fs.readFileSync(installedFile, 'utf8')); }
