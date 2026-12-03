@@ -113,6 +113,21 @@ else {
 const laneLine = lane.fast ? `FAST LANE: ${new Set(lane.files.map((f) => f.path)).size} files (${lane.kinds.join(', ')})` : `FULL: ${lane.reasons.join('; ')}`;
 console.log(laneLine);
 for (const n of lane.notes ?? []) console.log(`  fast lane note: ${n}`);
+// ENTRY 976 2 (owner, 3 Dec 2026): the push class, worked out from the diff (scripts/checks/push-class.mjs). Class B (no
+// stylesheet, font, shared layout, config or markup change, and no "Layout change approved") skips the visual compare and the
+// mobile rules: they already run every night against what is live (daily QA 05:17: visual-compare.mjs --nightly; mobile rules
+// 02:30 on origin/main) and report in STATUS without blocking. Class A keeps the full set. PUSH_CLASS=A or PUSH_FULL=1 asks for A;
+// PUSH_CLASS=B is refused when the diff says A. If the rule cannot run, the push is class A.
+let pushClass = { cls: 'A', note: 'class A' };
+if (!lane.fast) {
+  try {
+    const { classify, decide } = await import(path.join(HERE, 'push-class.mjs'));
+    const d = decide(classify({ base: fromOf.get(sha) ?? 'origin/main', head: sha }), process.env.PUSH_FULL === '1' ? 'A' : process.env.PUSH_CLASS);
+    if (d.refuse) { console.error(`Push refused: ${d.refuse}`); process.exit(1); }
+    pushClass = d;
+  } catch (e) { pushClass = { cls: 'A', note: `class A: the class rule could not run (${String(e.message).split('\n')[0]})` }; }
+  console.log(`push class: ${pushClass.note}`);
+}
 const t0 = Date.now();
 const wt = fs.mkdtempSync(path.join(os.tmpdir(), 'opengovt-audit-'));
 // ENTRY 167: where the last check build's .next/cache/fetch-cache is kept between pushes.
@@ -308,6 +323,10 @@ try {
     try { await step('hub coverage', 'node', ['scripts/checks/hub-coverage.mjs', '--base', base, '--warn', '--out', path.join(os.tmpdir(), 'opengovt-hub-coverage.md')], { cwd: wt, env }); } catch (e) { console.log(`hub coverage: could not run (warning only): ${String(e.message).split('\n')[0]}`); }
     // QA1 (owner approved, 9 Nov 2026): A2 time words, A3 phone length 2,500px, A6 first screen, A9 only sources link outside (T1-5c); only new problems fail (A9 always).
     await step('QA1', 'node', ['scripts/checks/qa/rendered-checks.mjs', '--base', base, '--push'], { cwd: wt, env });
+    if (pushClass.cls === 'B') {
+      console.log('push class B: the visual compare and the mobile rules are skipped; they run tonight against the live site (daily QA 05:17, mobile rules 02:30) and report in STATUS');
+      report('class B', 'checks passed; visual compare and mobile rules skipped (nightly against live)');
+    } else {
     // T1-VR: the pages the job names, from 'VR-pages:' lines in the pushed commits' messages.
     const from = fromOf.get(sha);
     const messages = from ? git('log', '--format=%B', `${from}..${sha}`) : git('log', '-1', '--format=%B', sha);
@@ -325,6 +344,7 @@ try {
     // app/components/, lib/phone-enhance.ts, or anything outside app/ and lib/ on the full-check list above, or the rules
     // check itself) or when the changed files reach no page type; none when only other check scripts changed (T2, 03:28). It never stops the push, and a failure to run is only printed.
     await mobileRules(wt, base, env);
+    }
     code = 0;
     fs.writeFileSync(passedFile, sha);
   } catch (e) {
@@ -350,12 +370,12 @@ try {
 // One line for STATUS (RULE.md section 5) and the lane with its samples for the after-check.
 {
   const mins = ((Date.now() - t0) / 60000).toFixed(1);
-  const result = DRY ? 'dry run, stopped before the build' : `${lane.fast ? 'fast' : 'full'} checks ${code === 0 ? 'passed' : vrStopped ? 'stopped for Cowork (visual comparison)' : 'failed'} in ${mins} min`;
+  const result = DRY ? 'dry run, stopped before the build' : `${lane.fast ? 'fast' : `class ${pushClass.cls}`} checks ${code === 0 ? 'passed' : vrStopped ? 'stopped for Cowork (visual comparison)' : 'failed'} in ${mins} min`;
   const line = `${laneLine.replace(/^(FAST LANE|FULL):/, `$1 ${sha.slice(0, 8)}:`)}; ${result}${lane.fast && code === 0 && !DRY ? '; full check to run against live (scripts/checks/fast-lane-after.mjs)' : ''}`;
   const summaryFile = path.join(logDir, `push-lane-${sha.slice(0, 8)}.txt`);
   try {
     fs.writeFileSync(summaryFile, `${line}\n`);
-    fs.writeFileSync(summaryFile.replace(/\.txt$/, '.json'), JSON.stringify({ sha, base: fromOf.get(sha) ?? null, at: new Date().toISOString(), code, dry: DRY, ...lane }, null, 1));
+    fs.writeFileSync(summaryFile.replace(/\.txt$/, '.json'), JSON.stringify({ sha, base: fromOf.get(sha) ?? null, at: new Date().toISOString(), code, dry: DRY, pushClass, ...lane }, null, 1));
     console.log(`push lane summary: ${summaryFile}\n  ${line}`);
   } catch (e) { console.log(`push lane summary: could not write ${summaryFile} (${e.message}); ${line}`); }
 }
