@@ -45,7 +45,9 @@ export async function updatedDate(table: string, column: string, extraTags: stri
 export async function updatedDateOf(table: string, columns: string[], extraTags: string[] = [], key?: RowKey): Promise<string | null> {
   try {
     const values = await Promise.all(columns.map((c) => newestValue(table, c, extraTags, key)));
-    const newest = values.filter((v): v is string => !!v).map((v) => new Date(v)).filter((d) => !Number.isNaN(d.getTime()))
+    // A date still to come (a membership's planned end, a mistyped year) is never shown as when the data changed (T2).
+    const now = new Date();
+    const newest = values.filter((v): v is string => !!v).map((v) => new Date(v)).filter((d) => !Number.isNaN(d.getTime()) && d <= now)
       .reduce<Date | null>((a, d) => (!a || d > a ? d : a), null);
     return newest ? longDay(newest) : null;
   } catch (e) {

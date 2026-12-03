@@ -18,6 +18,12 @@ DELETE FROM mp_expenses_detail WHERE year = '2025_26';
 INSERT INTO mp_expenses_detail (member_id, year, claim_number, amount) VALUES $1;
 UPDATE mp_expenses_detail d SET first_seen_at = k.first_seen_at FROM keep_first_seen k WHERE d.year = '2025_26' AND d.member_id = k.member_id AND d.claim_number = k.claim_number AND d.first_seen_at <> k.first_seen_at;
 COMMIT;"; }
+# T2: the pattern tested here must still be the script's own: these lines must be in scripts/sync-ipsa-expenses-detail.js.
+S="$(cd "$(dirname "$0")/../.." && pwd)/scripts/sync-ipsa-expenses-detail.js"
+for line in "CREATE TEMP TABLE keep_first_seen ON COMMIT DROP AS" "SELECT member_id, claim_number, min(first_seen_at) AS first_seen_at FROM mp_expenses_detail" "DELETE FROM mp_expenses_detail WHERE year = '\${year}';" "UPDATE mp_expenses_detail d SET first_seen_at = k.first_seen_at FROM keep_first_seen k"; do
+  grep -qF "$line" "$S" || { echo "FAIL the script no longer holds: $line"; exit 1; }
+done
+echo "ok   the script still holds the tested SQL (4 lines)"
 ok=0; bad=0; t(){ if [ "$2" = "$3" ]; then ok=$((ok+1)); echo "ok   $1"; else bad=$((bad+1)); echo "FAIL $1 (got '$2', want '$3')"; fi; }
 reload "(1,'2025_26','A1',10),(1,'2025_26','A2',20)"
 F1=$(q "SELECT max(first_seen_at) FROM mp_expenses_detail"); U1=$(q "SELECT max(updated_at) FROM mp_expenses_detail")
