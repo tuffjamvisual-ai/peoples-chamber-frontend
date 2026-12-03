@@ -92,6 +92,7 @@ export default async function EditorialPage({ params }: { params: Promise<{ slug
           // The same text as the meta description: the summary where the piece has one (owner's brief, 3 Nov 2026).
           description: piece.summary?.trim() ? piece.summary : (piece.standfirst ?? null),
           datePublished: piece.publishedAt ?? null,
+          publishedTime: piece.publishedTime ?? null,
           author: piece.authorByline ?? null,
           updateNote: piece.updateNote ?? null,
           mentions: mps,

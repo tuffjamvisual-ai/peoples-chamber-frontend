@@ -260,7 +260,8 @@ async function main() {
     console.log(`  new row: registry_order ${(db.max_order ?? -1) + 1} (after ${db.rows} rows, the ${(db.max_order ?? -1) + 2}th piece); topic positions ${JSON.stringify(positions)}`);
   }
 
-  // The write: one statement in its own transaction.
+  // The write: one statement in its own transaction. published_time (ENTRY 898) is the write time on INSERT only: it is not in
+  // the ON CONFLICT update list, so a later update or correction never moves it.
   const json = JSON.stringify([row]);
   const tag = dollarTag(json);
   const cols = Object.keys(row);
@@ -269,8 +270,8 @@ async function main() {
   const sql = `BEGIN;
 SET LOCAL statement_timeout = '60s';
 SET LOCAL lock_timeout = '5s';
-INSERT INTO public.editorials (${cols.join(', ')}, synced_at, updated_at)
-SELECT ${select.join(', ')}, now(), now() FROM jsonb_to_recordset($${tag}$${json}$${tag}$::jsonb) AS r(${cols.map((c) => `${c} ${SQL_TYPES[c]}`).join(', ')})
+INSERT INTO public.editorials (${cols.join(', ')}, synced_at, updated_at, published_time)
+SELECT ${select.join(', ')}, now(), now(), now() FROM jsonb_to_recordset($${tag}$${json}$${tag}$::jsonb) AS r(${cols.map((c) => `${c} ${SQL_TYPES[c]}`).join(', ')})
 ON CONFLICT (slug) DO UPDATE SET ${[...cols.filter((c) => c !== 'slug'), 'synced_at', 'updated_at'].map((c) => `${c} = EXCLUDED.${c}`).join(', ')}
 RETURNING json_build_object('slug', slug, 'inserted', xmax = 0, 'registry_order', registry_order, 'topic_positions', topic_positions)::text;
 ${apply ? 'COMMIT' : 'ROLLBACK'};

@@ -10,6 +10,7 @@ export type EditorialEntry = {
   // the article page always shows the full standfirst.
   summary?: string;
   publishedAt: string;          // ISO date
+  publishedTime?: string;       // ENTRY 898: when it was first published (timestamptz); absent for articles before 3 Dec 2026
   authorByline: string;
   // 'briefing' = daily news analysis (lives only in the Briefings section);
   // undefined = long-form Investigation (lives only in the Investigations list).

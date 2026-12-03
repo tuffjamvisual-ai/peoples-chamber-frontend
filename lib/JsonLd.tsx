@@ -141,13 +141,17 @@ export function buildEditorialArticle(opts: {
   headline: string;
   description?: string | null;
   datePublished?: string | null;
+  /** ENTRY 898: the stored publish time (editorials.published_time); used for datePublished when present. */
+  publishedTime?: string | null;
   author?: string | null;
   /** The report's stored updates (update_note); dateModified is the latest, or datePublished (editorialModifiedIso). */
   updateNote?: { date: string }[] | null;
   /** The MPs the piece names (relatedMemberIds), each with their opengovt page (owner's brief, 3 Nov 2026). */
   mentions?: { memberId: number; name: string }[];
 }) {
-  const published = opts.datePublished ? editorialDateIso(opts.datePublished) : null;
+  // ENTRY 898: datePublished is the stored publish time when there is one, else the date as before (midnight UTC);
+  // dateModified is unchanged (the latest update note, or the publish date).
+  const published = opts.publishedTime ? editorialDateIso(opts.publishedTime) : opts.datePublished ? editorialDateIso(opts.datePublished) : null;
   const modified = editorialModifiedIso(opts.updateNote, opts.datePublished);
   return {
     '@context': 'https://schema.org',
