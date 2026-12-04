@@ -9,6 +9,7 @@
 //   "was asked—"    -> "was asked:"     (a dash that ends a heading or line)
 //   "— word" at the start of a value    -> "word"
 // &mdash; and &#8212; in HTML bodies are treated the same as the character.
+import { skipAwareInit } from './data-cache-skip';
 
 const DASH = '(?:\\u2014|&mdash;|&#8212;|&#x2014;)';
 const RANGE = new RegExp(`(\\d)\\s*${DASH}\\s*(\\d)`, 'g');
@@ -186,7 +187,9 @@ export function applyDashRule(body: string, table: string | null): string {
 
 // A fetch for Supabase clients that applies the rule to every read (GET/HEAD) response, except the exact columns.
 // Writes are passed through untouched, so nothing altered is ever written back.
-export const fetchWithoutEmDashes: typeof fetch = async (input, init) => {
+export const fetchWithoutEmDashes: typeof fetch = async (input, rawInit) => {
+  // ENTRY 1046 C2/C3: in a request marked by noVercelSave()/skipDataCache(), the read is not kept in Vercel's data cache.
+  const init = skipAwareInit(rawInit);
   const method = (init?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
   const res = await fetchRetryingReadsInBuild(input, init, method);
   if (method !== 'GET' && method !== 'HEAD') return res;

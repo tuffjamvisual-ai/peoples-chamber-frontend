@@ -26,6 +26,20 @@ export function dataCacheSkipped(): boolean {
   }
 }
 
+/** ENTRY 1046 C2/C3 (owner approved 22:44, 4 Dec 2026): the fetch options for a database read. In a marked request (a page
+ *  R2 serves, rendered per request on Vercel) the read is never kept: cache 'no-store' and no next.revalidate or tags,
+ *  which also overrides fetchCache = 'default-cache' on the five pages that set it (an explicit cache option is allowed
+ *  there). Everywhere else, including the Mac's render for R2 and route handlers, the options are returned unchanged. */
+export function skipAwareInit(init?: RequestInit): RequestInit | undefined {
+  if (!dataCacheSkipped()) return init;
+  const rest = { ...(init ?? {}) } as RequestInit & { next?: unknown };
+  delete rest.next;
+  return { ...rest, cache: 'no-store' };
+}
+
+/** fetch with skipAwareInit applied, for clients that do not go through fetchWithoutEmDashes. */
+export const skipAwareFetch: typeof fetch = (input, init) => fetch(input, skipAwareInit(init));
+
 /** unstable_cache, except that a call with arguments (a per record read) in a marked request runs directly. Calls with no
  *  arguments are shared entries (lists, registries) written once per deploy or tag change, so they stay cached. */
 export function cacheUnlessSkipped<A extends unknown[], R>(

@@ -8,6 +8,7 @@
 // bill pages the piece names, before or after the change. Nothing here reads cookies, headers or no-store.
 // If the database cannot be read, a read throws: a page already built keeps being served, and any other shows
 // app/error.tsx.
+import { skipAwareFetch } from './data-cache-skip';
 import 'server-only';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
@@ -51,7 +52,9 @@ const COLUMNS = 'slug, headline, standfirst, summary, published_at, published_ti
 function client() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
     auth: { persistSession: false },
-    // Plain fetch: rows are used as written (quoted official titles keep their dashes).
+    // Plain fetch: rows are used as written (quoted official titles keep their dashes). ENTRY 1046 C2: not kept in Vercel's
+    // data cache in a marked request.
+    global: { fetch: skipAwareFetch },
   });
 }
 
