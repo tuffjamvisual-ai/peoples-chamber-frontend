@@ -11,7 +11,7 @@ import { londonDay } from '@/lib/london-date';
 import { stageWithHouse, startedIn } from '@/lib/bill-stage';
 import { skipDataCache } from '@/lib/data-cache-skip';
 import { supabase } from '@/lib/supabase'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import { billStageLine, NO_SUMMARY_TEXT } from '@/lib/bill-summary'
 import BillVotingClient from './BillVotingClient'
 import { NoJsFold } from '@/app/components/NoJsPager'
@@ -73,6 +73,8 @@ export async function generateMetadata(
   skipDataCache(); // ENTRY 487: this request's per record reads are not written to the data cache
   const { id } = await params
   const billId = parseInt(id, 10)
+  // ENTRY 1050: /bills/0223 or /bills/223abc answered 200 as a copy of /bills/223; they now go to the one address.
+  if (Number.isFinite(billId) && String(billId) !== id) permanentRedirect(`/bills/${billId}`)
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
   if (!Number.isFinite(billId)) notFound()
 
@@ -116,6 +118,8 @@ export default async function BillDetailPage({ params }: { params: Promise<{ id:
   skipDataCache(); // ENTRY 487: this request's per record reads are not written to the data cache
   const { id } = await params
   const billId = parseInt(id, 10)
+  // ENTRY 1050: /bills/0223 or /bills/223abc answered 200 as a copy of /bills/223; they now go to the one address.
+  if (Number.isFinite(billId) && String(billId) !== id) permanentRedirect(`/bills/${billId}`)
   if (!Number.isFinite(billId)) notFound()
   const [billPieces, { progressed }] = await Promise.all([editorialsForBill(billId), progressFacts(billId)])
 

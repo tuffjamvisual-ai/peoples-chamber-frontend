@@ -1,5 +1,6 @@
 'use client';
 
+import { secretariatNameToSlug } from '@/lib/secretariat-slug';
 import PageSources from '../../components/PageSources';
 import { companiesHouseUrl, companyNumberAsFiled } from '@/lib/companies-house';
 import { shortDayMonthYear, shortMonthYear } from '@/lib/short-date';
@@ -1912,13 +1913,9 @@ export default function MagazineProfileSections({
                         )}
                       </div>
                       {a.secretariat && (() => {
-                        // Same slug rule as /secretariats/[slug]/page.tsx
-                        const secSlug = a.secretariat.toLowerCase()
-                          .replace(/&/g, ' and ')
-                          .replace(/'/g, '')
-                          .replace(/[^a-z0-9]+/g, '-')
-                          .replace(/^-+|-+$/g, '')
-                          .slice(0, 100);
+                        // The shared slug rule (ENTRY 1050: this copy dropped only straight apostrophes, so a name with a
+                        // curly one linked to a 404, e.g. 'Showmen’s Guild').
+                        const secSlug = secretariatNameToSlug(a.secretariat);
                         return (
                           <div style={{ fontSize: '15px', marginTop: '4px' }}>
                             <span >Secretariat:</span>{' '}

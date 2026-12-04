@@ -227,6 +227,13 @@ const nextConfig: NextConfig = {
       // The science department was disbanded in July 2026 and its science and innovation work moved to the Department for Business,
       // Innovation, Science and Trade, whose page this is (GOV.UK; owner approved 25 Nov 2026, ENTRY 649 (1)).
       { source: '/departments/science-tech', destination: '/departments/business-trade', permanent: true },
+      // Search Console 404s and duplicates (owner 'so lets sort google out', 4 Dec 2026, Cowork ENTRY 1050 (B); audit/1048/FINDINGS.md):
+      // Sellafield is a contract buyer, not a department; its organisation page is /lobbying/sellafield.
+      { source: '/departments/sellafield-limited', destination: '/lobbying/sellafield', statusCode: 301 as const },
+      // MP pages linked this from a secretariat name with a curly apostrophe (fixed in MagazineProfileSections.tsx).
+      { source: '/secretariats/the-showmen-s-guild-of-great-britain', destination: '/secretariats/the-showmens-guild-of-great-britain', statusCode: 301 as const },
+      // One organisation written three ways in the APPG register: the short form goes to the long one (T2, 4 Dec).
+      { source: '/secretariats/caabu', destination: '/secretariats/council-for-arab-british-understanding-caabu', statusCode: 301 as const },
       { source: '/departments/secretary-of-state-for-health-and-social-care-acting-as-part-of-the-crown-through-uk-health-security-agency', destination: '/agencies/uk-health-security-agency', permanent: true },
     ];
     // /bills?page=N moved to /bills/page/N so every page is cached (owner's approval, 21 Oct 2026).

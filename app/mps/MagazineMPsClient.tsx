@@ -249,11 +249,12 @@ function SearchInput({
   );
 }
 
-function MPCard({ mp, fromParty, idx }: { mp: MP; fromParty: string; idx: number }) {
+// ENTRY 1050: the card links to the plain MP page; '?from=<party>' made a noindex copy of every MP page for Google.
+function MPCard({ mp, idx }: { mp: MP; idx: number }) {
   const tilt = ((idx % 5) - 2) * 1.5 - 0.5;
   return (
     <Link
-      href={`/mps/${mp.member_id}?from=${encodeURIComponent(fromParty)}`}
+      href={`/mps/${mp.member_id}`}
       style={{ display: 'flex', gap: '16px', alignItems: 'flex-start', textDecoration: 'none', color: 'inherit' }}
     >
       <div
@@ -471,7 +472,7 @@ function SinglePartyView({
       >
         {/* The tilt follows the card's place in its page of 21, as when only the page was in the grid. */}
         {partyMPs.map((mp, idx) => (
-          <MPCard key={mp.member_id} mp={mp} fromParty={partyName} idx={idx % MPS_PER_PAGE} />
+          <MPCard key={mp.member_id} mp={mp} idx={idx % MPS_PER_PAGE} />
         ))}
       </div>
       <PartyFold
@@ -588,7 +589,7 @@ function AllPartiesView({
               }}
             >
               {shownMatches.map((mp, idx) => (
-                <MPCard key={mp.member_id} mp={mp} fromParty={normaliseParty(mp.party)} idx={idx} />
+                <MPCard key={mp.member_id} mp={mp} idx={idx} />
               ))}
             </div>
             {pages > 1 && (

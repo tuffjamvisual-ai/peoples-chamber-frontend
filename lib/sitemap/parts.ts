@@ -73,7 +73,9 @@ export const PARTS: Record<string, Part> = {
     build: async () => {
       const rows = await readAll<{ secretariat: string | null; register_edition: string | null; scraped_at: string | null }>(() => supabase.from('appgs'), { columns: 'slug, secretariat, register_edition, scraped_at', orderBy: 'slug', label: 'sitemap secretariats', filter: (q) => q.not('secretariat', 'is', null) });
       const slugOf = (r: { secretariat: string | null }) => secretariatNameToSlug(String(r.secretariat ?? ''));
-      return datedEntries('/secretariats', collect(rows.flatMap((r) => [[slugOf(r), r.register_edition], [slugOf(r), r.scraped_at]] as [string, string | null][])), 'monthly', 0.4);
+      // ENTRY 1050: a slug that 301s to another spelling (next.config.ts) is left out, so only the kept address is listed.
+      const redirected = new Set(['caabu']);
+      return datedEntries('/secretariats', collect(rows.flatMap((r) => [[slugOf(r), r.register_edition], [slugOf(r), r.scraped_at]] as [string, string | null][]).filter(([slug]) => !redirected.has(slug))), 'monthly', 0.4);
     },
   },
   people: {

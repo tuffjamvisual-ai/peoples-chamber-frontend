@@ -6,6 +6,18 @@ import { usePagePath } from '@/lib/use-page-path';
 // which page the reader was on. On the feedback page itself it links to /feedback with no page.
 export default function FeedbackFooterLink({ style, className }: { style?: React.CSSProperties; className?: string }) {
   const path = usePagePath(); // the page's own path, never '/index' (T1-HL)
-  const href = path && path !== '/feedback' && path.length <= 200 ? `/feedback?from=${encodeURIComponent(path)}` : '/feedback';
-  return <a href={href} rel="nofollow" style={style} className={className}>Feedback</a>;
+  // ENTRY 1050: the link itself is plain /feedback, so Google no longer collects a /feedback?from=<page> address for every
+  // page; the page is added at the click (the browser follows the address as it is when the click is handled).
+  const from = path && path !== '/feedback' && path.length <= 200 ? path : '';
+  return (
+    <a
+      href="/feedback"
+      rel="nofollow"
+      style={style}
+      className={className}
+      onClick={(e) => { if (from) e.currentTarget.href = `/feedback?from=${encodeURIComponent(from)}`; }}
+    >
+      Feedback
+    </a>
+  );
 }
