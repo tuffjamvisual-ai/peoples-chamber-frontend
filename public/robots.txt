@@ -84,4 +84,5 @@ Disallow: /_vercel/
 # The sitemap index (13 Nov 2026) lists /sitemap.xml and one sitemap per added page type.
 Sitemap: https://www.opengovt.uk/sitemap-index.xml
 Sitemap: https://www.opengovt.uk/sitemap.xml
+Sitemap: https://www.opengovt.uk/news-sitemap.xml
 Sitemap: https://www.opengovt.uk/feed.xml

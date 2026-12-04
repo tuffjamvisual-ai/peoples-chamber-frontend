@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import OpenGovShell from '../components/OpenGovShell';
 import BackLink from '../components/BackLink';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -56,6 +57,10 @@ export default function AboutPage() {
             return (
               <p key={idx} style={{ marginBottom: '20px', transform: `rotate(${rot})` }}>
                 {para}
+                {/* ENTRY 1012 (owner, 4 Dec 2026): one sentence at the end of the method paragraph, linking the editorial standards page. */}
+                {para.startsWith('Our reporting is grounded in public records') && (
+                  <> <Link href="/editorial-standards" style={{ color: 'inherit', textDecoration: 'underline' }}>Read our editorial standards.</Link></>
+                )}
               </p>
             );
           })}

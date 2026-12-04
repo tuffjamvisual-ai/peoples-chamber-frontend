@@ -6,5 +6,6 @@ import { SITE, indexXml, xmlResponse } from '@/lib/sitemap/xml';
 export const dynamic = 'force-dynamic';
 
 export function GET() {
-  return xmlResponse(indexXml([`${SITE}/sitemap.xml`, ...TYPE_PARTS.map((t) => `${SITE}/sitemaps/${t}.xml`)]));
+  // ENTRY 1011 (1): the Google News sitemap is listed too.
+  return xmlResponse(indexXml([`${SITE}/sitemap.xml`, ...TYPE_PARTS.map((t) => `${SITE}/sitemaps/${t}.xml`), `${SITE}/news-sitemap.xml`]));
 }

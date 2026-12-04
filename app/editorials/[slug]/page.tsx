@@ -13,7 +13,7 @@ import EditorialArticle from '../../components/EditorialArticle';
 import { editorialRelated, namedMps } from '@/lib/related-links';
 import { getEditorial, editorialSlugsFor, editorialVersion } from '@/lib/editorials-source';
 import type { EditorialEntry } from '@/lib/editorials/types';
-import JsonLd, { buildEditorialArticle, buildBreadcrumbs } from '@/lib/JsonLd';
+import JsonLd, { buildEditorialArticle, buildBreadcrumbs, editorialArticleDates } from '@/lib/JsonLd';
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 // Every investigation is built at build time (25 Oct 2026, report 43), so visitors no longer wait for a render after each deploy (the first visit
@@ -43,6 +43,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // address and Reddit, X and others fetch the card again; the image route ignores the query and draws the same card.
   const version = await editorialVersion(slug);
   const ogImage = `${SITE_URL}${canonical}/opengraph-image${version ? `?v=${version}` : ''}`;
+  // ENTRY 1011 (3): article:published_time and article:modified_time, the same values as the NewsArticle's dates.
+  const dates = editorialArticleDates({ datePublished: piece.publishedAt ?? null, publishedTime: piece.publishedTime ?? null, updateNote: piece.updateNote ?? null });
   return {
     // Search title (owner's approval, 24 Oct 2026): a headline that would take the full title past 60 characters with
     // the " | opengovt" suffix is used on its own; shorter ones keep the suffix (lib/seo-title.ts).
@@ -58,6 +60,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       description,
       url: `${SITE_URL}${canonical}`,
       locale: 'en_GB',
+      ...(dates.published ? { publishedTime: dates.published } : {}),
+      ...(dates.modified ? { modifiedTime: dates.modified } : {}),
       // A piece with its own photo card (lib/og/article-share-images.ts, ENTRY 934) uses it; the rest as before.
       images: [articleShareImage(slug) ?? { url: ogImage, width: 1200, height: 630, type: 'image/png' }],
     },
@@ -83,11 +87,15 @@ export default async function EditorialPage({ params }: { params: Promise<{ slug
     return [];
   });
   const related = await editorialRelated(piece, mps);
+  // ENTRY 1011 (2): the NewsArticle's image is the same versioned share card address as og:image (ENTRY 974).
+  const version = await editorialVersion(slug);
+  const imageUrl = `https://www.opengovt.uk/editorials/${slug}/opengraph-image${version ? `?v=${version}` : ''}`;
   return (
     <>
       <JsonLd
         data={buildEditorialArticle({
           slug,
+          imageUrl,
           headline: piece.headline,
           // The same text as the meta description: the summary where the piece has one (owner's brief, 3 Nov 2026).
           description: piece.summary?.trim() ? piece.summary : (piece.standfirst ?? null),

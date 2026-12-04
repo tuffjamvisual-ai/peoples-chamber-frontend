@@ -136,8 +136,19 @@ export function shownUpdateIso(updateNote: { date: string }[] | null | undefined
 
 // NewsArticle for editorial/investigation pages — the content most likely to
 // earn rich results. headline + datePublished are the load-bearing fields.
+// ENTRY 1011 (3): the article's published and modified times, shared by the NewsArticle below and the page's openGraph
+// article:published_time / article:modified_time, so the two always agree. Rules as ENTRY 898 (see buildEditorialArticle).
+export function editorialArticleDates(opts: { datePublished?: string | null; publishedTime?: string | null; updateNote?: { date: string }[] | null }): { published: string | null; modified: string | null } {
+  const published = opts.publishedTime ? editorialDateIso(opts.publishedTime) : opts.datePublished ? editorialDateIso(opts.datePublished) : null;
+  const modifiedRaw = editorialModifiedIso(opts.updateNote, opts.datePublished);
+  const modified = opts.publishedTime && published && modifiedRaw && new Date(modifiedRaw).getTime() < new Date(published).getTime() ? published : modifiedRaw;
+  return { published, modified };
+}
+
 export function buildEditorialArticle(opts: {
   slug: string;
+  /** ENTRY 1011 (2): the share image address the page gives og:image (with ?v=, ENTRY 974); the unversioned one if absent. */
+  imageUrl?: string | null;
   headline: string;
   description?: string | null;
   datePublished?: string | null;
@@ -151,11 +162,9 @@ export function buildEditorialArticle(opts: {
 }) {
   // ENTRY 898: datePublished is the stored publish time when there is one, else the date as before (midnight UTC);
   // dateModified is unchanged (the latest update note, or the publish date).
-  const published = opts.publishedTime ? editorialDateIso(opts.publishedTime) : opts.datePublished ? editorialDateIso(opts.datePublished) : null;
   // With a stored publish time, dateModified is never earlier than datePublished (T2 on cf8ff7e9: the date alone gives
-  // midnight, before a 19:57 publish); without one, exactly as before.
-  const modifiedRaw = editorialModifiedIso(opts.updateNote, opts.datePublished);
-  const modified = opts.publishedTime && published && modifiedRaw && new Date(modifiedRaw).getTime() < new Date(published).getTime() ? published : modifiedRaw;
+  // midnight, before a 19:57 publish); without one, exactly as before (editorialArticleDates).
+  const { published, modified } = editorialArticleDates(opts);
   return {
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
@@ -164,8 +173,9 @@ export function buildEditorialArticle(opts: {
     ...(published ? { datePublished: published } : {}),
     // dateModified (T1-UPDATED, 13 Nov 2026): the piece's latest stored update date, or its publish date.
     ...(modified ? { dateModified: modified } : {}),
-    // The piece's own share image (app/editorials/[slug]/opengraph-image.tsx).
-    image: { '@type': 'ImageObject', url: `${SITE}/editorials/${opts.slug}/opengraph-image`, width: 1200, height: 630 },
+    // The piece's own share image (app/editorials/[slug]/opengraph-image.tsx). ENTRY 1011 (2): an array (Google's form), at
+    // the versioned address og:image uses (ENTRY 974). Only this 1200 x 630 card: the site has no other ratios to list.
+    image: [{ '@type': 'ImageObject', url: opts.imageUrl || `${SITE}/editorials/${opts.slug}/opengraph-image`, width: 1200, height: 630 }],
     author: { '@type': 'Organization', name: opts.author || 'opengovt', url: `${SITE}/` },
     publisher: {
       '@type': 'Organization',
