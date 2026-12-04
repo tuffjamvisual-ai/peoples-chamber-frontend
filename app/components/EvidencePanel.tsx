@@ -92,11 +92,17 @@ export default function EvidencePanel({
       {response && <Row label="Response">{response}</Row>}
       {lastChecked && !dateOnly && <Row label="Facts last checked">{formatLastChecked(lastChecked)}</Row>}
       <Row label="Corrections" first={!hasChecks}>
-        Spotted an error? <a href={`mailto:${correctionsEmail}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{correctionsEmail}</a>. Corrections are logged.{' '}
-        {/* ENTRY 1012 (owner, 4 Dec 2026): the editorial standards page, a plain link styled as the email link on this line. */}
-        <a href="/editorial-standards" style={{ color: ACCENT, textDecoration: 'underline' }}>Editorial standards</a>{' '}
-        {/* ENTRY 1013 (owner, 4 Dec 2026): beside it, styled the same. */}
-        <a href="/corrections" style={{ color: ACCENT, textDecoration: 'underline' }}>Corrections</a>
+        {/* ENTRY 1033 (owner 'fix' 17:41, 4 Dec 2026; standing rule 1034): one paragraph of running text, so on phones and tablets its
+            links stay inline (the site's touch rule, app/globals.css 'Phones and tablets', leaves links in running paragraph text
+            alone; in a <div> each link became a 44px box and the lines looked double spaced). The two page links are separated
+            by ' · '. Same words, colours and place. */}
+        <p style={{ margin: 0 }}>
+          Spotted an error? <a href={`mailto:${correctionsEmail}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{correctionsEmail}</a>. Corrections are logged.{' '}
+          {/* ENTRY 1012 (owner, 4 Dec 2026): the editorial standards page, a plain link styled as the email link on this line. */}
+          <a href="/editorial-standards" style={{ color: ACCENT, textDecoration: 'underline' }}>Editorial standards</a>{' · '}
+          {/* ENTRY 1013 (owner, 4 Dec 2026): beside it, styled the same. */}
+          <a href="/corrections" style={{ color: ACCENT, textDecoration: 'underline' }}>Corrections</a>
+        </p>
       </Row>
       {/* AI-use row temporarily removed from rendering (pending a disclosure decision):
       <Row label="AI use">{aiDisclosure}</Row> */}
