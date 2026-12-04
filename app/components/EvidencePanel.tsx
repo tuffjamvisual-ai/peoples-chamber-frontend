@@ -94,8 +94,8 @@ export default function EvidencePanel({
       <Row label="Corrections" first={!hasChecks}>
         {/* ENTRY 1033 (owner 'fix' 17:41, 4 Dec 2026; standing rule 1034): on phones and tablets the site's touch rule (app/globals.css
             'Phones and tablets') made each link on this line a 44px inline-block box, so the lines looked double spaced. The
-            .ev-inline override (app/globals.css, after that layer) keeps these links inline with a 44px tall tap area from
-            vertical padding, which does not change the line spacing. Kept in this <div> so the row keeps its typewriter font
+            .ev-inline override (app/globals.css, after that layer) keeps these links inline, as links in running text are
+            (no padding: 44px tap areas would overlap the lines above and below, T2). Kept in this <div> so the row keeps its typewriter font
             (a <p> took the phone reading serif, T2). ' · ' between the two page links. Same words, colours, place. */}
         <span className="ev-inline">
           Spotted an error? <a href={`mailto:${correctionsEmail}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{correctionsEmail}</a>. Corrections are logged.{' '}
