@@ -16,6 +16,7 @@ import DataBlock from './DataBlock';
 import type { Block, EditorialEntry } from '@/lib/editorials/types';
 import ContentBadge from './ContentBadge';
 import SourcesFold from './SourcesFold';
+import { isCorrection } from '@/lib/corrections';
 import BodyFold, { foldHref } from './BodyFold';
 import { SourcesList } from './SourcesList';
 import EvidencePanel from './EvidencePanel';
@@ -57,7 +58,9 @@ export default function EditorialArticle({ piece, stamp, backHref, basePath, rea
               >
               {piece.updateNote.map((u) => (
                 <p key={u.date + u.text.slice(0, 20)} style={{ fontSize: '15px', lineHeight: 1.6, color: INK, margin: '0 0 10px', overflowWrap: 'break-word' }}>
-                  Updated {new Date(u.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}: {u.text}
+                  {/* ENTRY 1018 (owner, 4 Dec 2026): a correction note ('Correction, <date>: ...', ENTRY 1015) shows as its own text,
+                      without the 'Updated <date>: ' prefix (the date is in the note); every other note as before. */}
+                  {isCorrection(u.text) ? u.text : <>Updated {new Date(u.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}: {u.text}</>}
                 </p>
               ))}
               </SectionFold>

@@ -26,3 +26,9 @@ test('only notes beginning Correction, within 12 months, newest first', () => {
   assert.equal(isCorrection('Added ...'), false);
   assert.deepEqual(correctionsFrom([], now), []);
 });
+
+test('ENTRY 1018: correction notes are recognised by their own text (display drops the Updated prefix for these only)', () => {
+  assert.equal(isCorrection('Correction, 25 November 2026: this article\'s figures have been recalculated.'), true);
+  assert.equal(isCorrection('Added that the council did not reply.'), false);
+  assert.equal(isCorrection('this article has been rewritten around MPs\' declared tickets.'), false);
+});
