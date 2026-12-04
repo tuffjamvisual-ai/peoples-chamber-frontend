@@ -13,10 +13,10 @@ const ACCENT = '#7a1612';
 const FONT = "var(--font-special-elite), monospace";
 
 export const MESSAGES: Record<string, { head: string; body: string }> = {
-  confirmed: { head: 'You are subscribed.', body: 'Thank you. You will get the first issue of opengovt Weekly. Every email has a link to unsubscribe in one click.' },
-  unsubscribed: { head: 'You have been unsubscribed.', body: 'You will not receive any more newsletters. You can sign up again below at any time.' },
+  confirmed: { head: 'You are subscribed.', body: 'Your request has been considered and, unusually, granted in full. The first issue of opengovt Weekly will follow. Every email has a one click unsubscribe link.' },
+  unsubscribed: { head: 'You have been unsubscribed.', body: 'Your decision has been noted, respected and acted upon, a sequence we appreciate you may find unfamiliar. You can sign up again below at any time.' },
   invalid: { head: 'That link did not work.', body: 'It may have been copied incompletely. Enter your email below and we will send a new one.' },
-  error: { head: 'Something went wrong.', body: 'Please try the link again in a few minutes.' },
+  error: { head: 'Something went wrong.', body: 'A thorough internal review has been commissioned, and is expected to conclude that the link should be tried again in a few minutes.' },
 };
 
 export default function NewsletterView({ status }: { status?: string }) {

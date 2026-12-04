@@ -34,7 +34,7 @@ export default function NotFound() {
           Page not found
         </h1>
         <p style={{ fontSize: '16px', lineHeight: 1.7, maxWidth: '46em', margin: '0 0 20px' }}>
-          There is no page at this address. It may have moved, or the link may be mistyped. Search the site, or start from one of the sections below.
+          It would be premature to conclude that this page does not exist. It may simply be that, at this stage, its existence cannot be confirmed. Officials are reviewing the position. Search the site, or start from one of the sections below.
         </p>
         <form action="/search" method="get" role="search" style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', margin: '0 0 24px', maxWidth: '36em' }}>
           <label htmlFor="nf-q" style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }}>Search the site</label>

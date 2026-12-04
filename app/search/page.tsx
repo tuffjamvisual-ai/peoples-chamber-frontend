@@ -538,7 +538,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
 
       {q.length >= 2 && isEmpty && (
         <div style={{ padding: '40px 0', textAlign: 'center' }}>
-          <p style={{ fontSize: '17px', color: INK, marginBottom: '6px' }}>No results for &ldquo;{q}&rdquo;</p>
+          <p style={{ fontSize: '17px', color: INK, marginBottom: '6px' }}>No results for &ldquo;{q}&rdquo;. This should in no sense be taken to imply that there is nothing to find. Try a different word.</p>
           {didYouMeanLine && <p style={{ fontSize: '17px', color: INK, margin: '0 0 10px' }}>{didYouMeanLine}</p>}
           {otherNames.length > 0 && (
             <p style={{ fontSize: '15px', color: INK, margin: '0 0 10px', lineHeight: 1.8 }}>

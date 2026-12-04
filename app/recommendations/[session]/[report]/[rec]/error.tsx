@@ -21,7 +21,7 @@ export default function RecommendationError({ error, retry }: { error: unknown; 
     <main style={{ maxWidth: '46em', margin: '0 auto', padding: '48px 20px', color: INK, fontFamily: MONO }}>
       <h1 style={{ fontSize: '26px', fontWeight: 'bold', marginBottom: '14px' }}>Recommendation</h1>
       <p style={{ fontSize: '17px', lineHeight: 1.7, marginBottom: '20px' }}>
-        This page could not load just now. Please try again in a minute.
+        This recommendation could not be loaded at present. It has, however, been carefully noted, which is the customary treatment for recommendations. Please try again in a minute.
       </p>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px 20px', alignItems: 'center' }}>
         <button

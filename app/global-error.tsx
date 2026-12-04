@@ -21,7 +21,7 @@ export default function GlobalError() {
           <h1 style={{ fontSize: 'clamp(26px, 3.2vw, 40px)', fontWeight: 'bold', margin: '0 0 12px' }}>
             This page could not be loaded
           </h1>
-          <p style={{ fontSize: '16px', lineHeight: 1.7, margin: '0 0 20px' }}>Please try again shortly.</p>
+          <p style={{ fontSize: '16px', lineHeight: 1.7, margin: '0 0 20px' }}>Certain difficulties have arisen. It would be inappropriate to say by whom. Please try again shortly.</p>
           <p style={{ fontSize: '16px', margin: 0 }}>
             {/* A plain link, not next/link: the app has failed, so this loads the homepage afresh. */}
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

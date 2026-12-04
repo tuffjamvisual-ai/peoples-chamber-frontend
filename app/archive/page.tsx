@@ -60,7 +60,7 @@ export default async function ArchiveSearch({ searchParams }: { searchParams: Pr
       )}
       {result?.ok && (
         <p style={{ fontSize: '15px', margin: '0 0 14px', color: INK }}>
-          {hits.length === 0 ? 'Nothing found.' : `Results ${pageNo * 20 + 1} to ${pageNo * 20 + hits.length}, most relevant first.`}
+          {hits.length === 0 ? 'Nothing found. The relevant papers may have been filed with a thoroughness that makes them difficult to locate. Try another search.' : `Results ${pageNo * 20 + 1} to ${pageNo * 20 + hits.length}, most relevant first.`}
         </p>
       )}
       <ol style={{ listStyle: 'none', padding: 0, margin: 0, maxWidth: '52em' }}>

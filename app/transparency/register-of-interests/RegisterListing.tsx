@@ -242,7 +242,7 @@ export default async function RegisterListing({ sp, strict = false }: { sp: SP; 
       </div>
 
       {error && (
-        <p style={{ fontSize: '15px', color: ACCENT }}>Something went wrong loading the register. Please try again.</p>
+        <p style={{ fontSize: '15px', color: ACCENT }}>The register could not be loaded. We wish to make clear that this is entirely unconnected with anything it might contain. Please try again.</p>
       )}
 
       {/* Empty states: distinguish a nil-return MP from a no-match search. */}
