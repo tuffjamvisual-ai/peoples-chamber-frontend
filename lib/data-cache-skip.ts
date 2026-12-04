@@ -29,9 +29,12 @@ export function dataCacheSkipped(): boolean {
 /** ENTRY 1046 C2/C3 (owner approved 22:44, 4 Dec 2026): the fetch options for a database read. In a marked request (a page
  *  R2 serves, rendered per request on Vercel) the read is never kept: cache 'no-store' and no next.revalidate or tags,
  *  which also overrides fetchCache = 'default-cache' on the five pages that set it (an explicit cache option is allowed
- *  there). Everywhere else, including the Mac's render for R2 and route handlers, the options are returned unchanged. */
+ *  there). Everywhere else, including the Mac's render for R2 (even of pages that call skipDataCache()) and route handlers, the
+ *  options are returned unchanged. */
 export function skipAwareInit(init?: RequestInit): RequestInit | undefined {
-  if (!dataCacheSkipped()) return init;
+  // Vercel only (T2 review, 4 Dec 2026): the 12 long tail pages call skipDataCache() directly on the Mac too, and their R2
+  // re-saves must keep reading through the data cache as before (no extra database load).
+  if (process.env.VERCEL !== '1' || !dataCacheSkipped()) return init;
   const rest = { ...(init ?? {}) } as RequestInit & { next?: unknown };
   delete rest.next;
   return { ...rest, cache: 'no-store' };
