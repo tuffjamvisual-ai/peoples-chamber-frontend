@@ -177,6 +177,10 @@ html.og-cookies-set .og-cookie-banner[data-state="initial"] { display: none; }
     .ng-page a:not(p a, blockquote a, figcaption a, footer a):not(:has(> div, > article, > section, > h1, > h2, > h3, > h4, > ul, > ol, > table, > figure)) { display: inline-block; }
   }
 }
+/* ENTRY 1033 (owner 17:41, 4 Dec 2026; rule 1034): the facts box's Corrections line (app/components/EvidencePanel.tsx). Outside
+   the base layer, so it wins over the touch rule above: its links stay inline (no 44px boxes stretching the lines); the
+   vertical padding keeps a 44px tall tap area without changing the line height. */
+@media (max-width: 1023.98px), (pointer: coarse) { .ng-page .ev-inline a { display: inline; min-height: 0; min-width: 0; padding: 14.5px 0; } }
 .og-phone-more { display: none; }
 /* The count beside a list's Show 10 more (ENTRY 239 A4, MOB-LISTS): '3 of 241'; shown with the buttons only (with JavaScript,
    at every width: the D5 block below). */
