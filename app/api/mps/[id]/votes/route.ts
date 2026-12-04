@@ -6,7 +6,9 @@ import { mpVotesPage, VOTES_PER_PAGE } from '@/lib/mp-votes';
 // statically (ISR) instead of dynamically on every request. Page 1 (no
 // query) comes from /api/mps/[id]/votes/first; page 2+ and searches come
 // from here on demand.
-export const revalidate = 3600;
+// ENTRY 1046 C1 (owner approved 22:44, 4 Dec 2026): no saved copy on Vercel (no ISR write). The response is rendered per request
+// and Vercel's CDN holds it for 3600 s instead (next.config.ts API_CDN), the same freshness as the old revalidate.
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

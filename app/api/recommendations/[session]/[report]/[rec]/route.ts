@@ -3,8 +3,9 @@ import { RECOMMENDATIONS_PUBLIC, recommendationDetail, wording, effectiveStatus,
 
 // One recommendation's history (owner, 4 Nov 2026), loaded when its card is opened on a phone: its status and the
 // government's statements in date order, as on its own page. Cached for a day like that page; a failed read throws.
-export const dynamic = 'force-static';
-export const revalidate = 86400;
+// ENTRY 1046 C1 (owner approved 22:44, 4 Dec 2026): no saved copy on Vercel (no ISR write). The response is rendered per request
+// and Vercel's CDN holds it for 86400 s instead (next.config.ts API_CDN), the same freshness as the old revalidate.
+export const dynamic = 'force-dynamic';
 
 const RESPONSE: Record<string, string> = { agree: 'Agreed', partly: 'Partly agreed', disagree: 'Disagreed', notes: 'Noted' };
 const target = (label: string, text: string | null, month: string | null) => (text ? `${label}: “${text}”${targetPassed(month) ? '. Target passed' : ''}` : null);

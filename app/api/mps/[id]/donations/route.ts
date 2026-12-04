@@ -12,8 +12,9 @@ import { whoTheyAreLine } from '@/lib/donor-profile';
 // Donations tab opens at once, and the answer is kept for 6 hours (revalidate below) instead of being worked out for
 // every visitor (about 0.8 s warm, 4 s cold). A failed read throws, so a database error is never cached as an empty
 // list: the last good answer stays up. The params are read; search params are not used.
-export const dynamic = 'force-static';
-export const revalidate = 21600;
+// ENTRY 1046 C1 (owner approved 22:44, 4 Dec 2026): no saved copy on Vercel (no ISR write). The response is rendered per request
+// and Vercel's CDN holds it for 21600 s instead (next.config.ts API_CDN), the same freshness as the old revalidate.
+export const dynamic = 'force-dynamic';
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

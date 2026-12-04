@@ -137,6 +137,26 @@ const LONG_TAIL_CDN: [string, string[]][] = [
   ['/edms/filter/:path*', ['table:early_day_motions', 'table:early_day_motion_signatures', 'edms-list']],
 ];
 
+// ENTRY 1046 C1 (owner approved 22:44, 4 Dec 2026): the API routes the browser calls on R2-served pages keep no saved
+// copy on Vercel (each is 'force-dynamic', so no ISR write). Vercel's CDN holds each response instead for the period its
+// old revalidate gave, then serves it stale for the same again while it fetches a fresh one (headers() below). The CDN
+// keys on the full address, query included. Tag 'api-cdn' purges them all (revalidateTag('api-cdn', 'max')).
+const API_CDN: [string, number][] = [
+  ['/api/mps/:id/expenses', 3600],
+  ['/api/mps/:id/donations', 21600],
+  ['/api/mps/:id/petitions', 86400],
+  ['/api/mps/:id/votes', 3600],
+  ['/api/mps/:id/questions', 3600],
+  ['/api/lords/:id/questions', 3600],
+  ['/api/mp-interests', 3600],
+  ['/api/person', 3600],
+  ['/api/department-context', 3600],
+  ['/api/govuk-dept', 3600],
+  ['/api/govuk-agency', 3600],
+  ['/api/major-projects/:key', 86400],
+  ['/api/recommendations/:session/:report/:rec', 86400],
+];
+
 const nextConfig: NextConfig = {
   // The recommendations tracker's switch (lib/feature-flags.ts), set at build time so the server and the browser (the
   // menu's current section in HeaderNav) read the same value. Not a secret; a change needs a new deploy.
@@ -365,6 +385,11 @@ const nextConfig: NextConfig = {
       // Next.js sets 'private, no-store' as the Cache-Control of a dynamic page, so browsers and other caches keep nothing.
       // A data change shows after the next sync: each response carries Vercel-Cache-Tag (LONG_TAIL_CDN above), which the syncs' revalidateTag purges; a deploy starts empty.
       // Sibling list and search pages are left out by name.
+      // ENTRY 1046 C1: the API routes above, held by Vercel's CDN instead of saved copies.
+      ...API_CDN.map(([source, seconds]) => ({ source, headers: [
+        { key: 'Vercel-CDN-Cache-Control', value: `max-age=${seconds}, stale-while-revalidate=${seconds}` },
+        { key: 'Vercel-Cache-Tag', value: 'api-cdn' },
+      ] })),
       ...LONG_TAIL_CDN.map(([source, tags]) => ({ source, headers: [
         { key: 'Vercel-CDN-Cache-Control', value: 'max-age=86400, stale-while-revalidate=604800' },
         { key: 'Vercel-Cache-Tag', value: [...tags, 'long-tail'].join(',') },

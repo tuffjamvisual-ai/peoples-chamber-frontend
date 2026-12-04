@@ -9,8 +9,9 @@ import { readAll } from '@/lib/read-all';
 // Cached for an hour (25 Oct 2026, report 43): revalidate alone did not cache this handler (it ran for every request),
 // so it is now force-static, like a page; the profile fetches it as soon as the page is idle, so the Expenses tab
 // opens at once. A failed read throws, so an error is never cached: the last good answer stays up.
-export const dynamic = 'force-static';
-export const revalidate = 3600;
+// ENTRY 1046 C1 (owner approved 22:44, 4 Dec 2026): no saved copy on Vercel (no ISR write). The response is rendered per request
+// and Vercel's CDN holds it for 3600 s instead (next.config.ts API_CDN), the same freshness as the old revalidate.
+export const dynamic = 'force-dynamic';
 
 const COLS = 'id, claim_number, year, claim_date, category, cost_type, short_description, details, amount_claimed, amount_paid, amount_not_paid, amount_repaid, status, reason_if_not_paid, journey_from, journey_to, mileage, nights';
 

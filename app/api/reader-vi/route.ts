@@ -24,7 +24,10 @@ export const dynamic = 'force-dynamic';
 // shared cache is fine and takes the per-request full-table read off the hot
 // path. Voters still see their choice immediately via the live userVote lookup;
 // POST recomputes fresh so the returned totals include the just-cast vote.
-const cachedAggregate = unstable_cache(computeReaderViAggregate, ['reader-vi-aggregate'], { revalidate: 45 });
+// ENTRY 1046 C1 (owner approved 22:44, 4 Dec 2026): kept for an hour, not 45 s: each refresh of this entry is an ISR write
+// on Vercel (up to about 1,900 a day at 45 s, 24 at an hour). It cannot be held by the CDN instead, because the response
+// also carries the caller's own vote. A new vote still shows at once to its voter (the POST recomputes fresh).
+const cachedAggregate = unstable_cache(computeReaderViAggregate, ['reader-vi-aggregate'], { revalidate: 3600 });
 
 // The caller's own vote — a single indexed row on (user_id, poll_id).
 async function readUserVote(userId: number | null) {

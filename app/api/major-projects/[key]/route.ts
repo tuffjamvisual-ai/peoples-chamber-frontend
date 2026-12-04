@@ -3,8 +3,9 @@ import { fetchMajorProject, ratingText, dateText, costText } from '@/lib/major-p
 
 // One major project's years and the department's commentary (owner, 4 Nov 2026), loaded when its card is opened on a phone,
 // so the list page stays small. Cached for a day like the list; a failed read throws, so an error is never cached.
-export const dynamic = 'force-static';
-export const revalidate = 86400;
+// ENTRY 1046 C1 (owner approved 22:44, 4 Dec 2026): no saved copy on Vercel (no ISR write). The response is rendered per request
+// and Vercel's CDN holds it for 86400 s instead (next.config.ts API_CDN), the same freshness as the old revalidate.
+export const dynamic = 'force-dynamic';
 
 export async function GET(_request: Request, { params }: { params: Promise<{ key: string }> }) {
   const { key } = await params;
