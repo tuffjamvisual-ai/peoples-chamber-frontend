@@ -5,6 +5,7 @@
 // deploys), so the hourly rebuild of / kept showing the list as it was first stored. Inside unstable_cache the read is
 // not also kept in the fetch cache.
 import { unstable_cache } from 'next/cache';
+import { cacheUnlessSkipped } from '@/lib/data-cache-skip';
 import { supabase } from '@/lib/supabase';
 
 export const PRESS_RELEASES_LATEST_TAG = 'press-releases-latest';
@@ -33,7 +34,7 @@ export async function loadLatestWhitehall(): Promise<LatestRelease[]> {
 }
 
 // The 20 newest releases under any of a department's organisation names (handles renames like BEIS to DBT).
-const readDept = unstable_cache(async (orgNames: string[]): Promise<LatestRelease[]> => {
+const readDept = cacheUnlessSkipped(async (orgNames: string[]): Promise<LatestRelease[]> => {
   const { data, error } = await supabase
     .from('press_releases')
     .select('title, organisation, published_at, gov_url')

@@ -2,6 +2,7 @@
 // Source: petition.parliament.uk, stored by /api/sync-petitions. Petitions are as written: see EXACT_COLUMNS in lib/no-em-dash.ts.
 import 'server-only';
 import { unstable_cache } from 'next/cache';
+import { cacheUnlessSkipped } from '@/lib/data-cache-skip';
 import { supabaseAdminRead as db } from '@/lib/supabase-admin';
 import { PETITIONS_TAG } from '@/lib/petition-tags';
 import { tagged } from '@/lib/tagged-read';
@@ -28,7 +29,7 @@ export const allPetitions = unstable_cache(async (): Promise<PetitionListRow[]> 
 export type ConstituencyCounts = { name: string | null; counts: Record<number, number> };
 
 // One constituency's signatures on each petition, for /petitions?constituency=<code>, from the MP page's link.
-export const petitionsInConstituency = unstable_cache(async (gss: string): Promise<ConstituencyCounts> => {
+export const petitionsInConstituency = cacheUnlessSkipped(async (gss: string): Promise<ConstituencyCounts> => {
   const { data, error } = await cachedQuery(['q:lib/petition-pages.ts:ee682d17d7', JSON.stringify([gss])], tableTags('petition_constituency_signatures'), () => db.from('petition_constituency_signatures').select('petition_id, signature_count, constituency_name').eq('constituency_gss_code', gss).limit(5000));
   if (error) throw new Error(`petitions in ${gss}: ${error.message}`);
   const rows = (data ?? []) as { petition_id: number; signature_count: number; constituency_name: string }[];

@@ -5,6 +5,7 @@
 // which is also what edm.parliament.uk's addresses use, and show the number.
 import 'server-only';
 import { unstable_cache } from 'next/cache';
+import { cacheUnlessSkipped } from '@/lib/data-cache-skip';
 import { supabaseAdminRead as db } from '@/lib/supabase-admin';
 import { EDMS_TAG } from '@/lib/edm-tags';
 import { cachedQuery } from '@/lib/tagged-read';
@@ -36,7 +37,7 @@ export const allEdms = unstable_cache(async (): Promise<{ rows: EdmListRow[]; se
 }, ['edms-list'], { tags: [EDMS_TAG], revalidate: false }); // F04 batch 1 (A16): no timer; refreshed by its tag
 
 // The motions an MP tabled and signed, for /edms?member=<id>. Signed leaves out signatures they withdrew.
-export const memberEdmIds = unstable_cache(async (memberId: number): Promise<{ tabled: number[]; signed: number[] }> => {
+export const memberEdmIds = cacheUnlessSkipped(async (memberId: number): Promise<{ tabled: number[]; signed: number[] }> => {
   const [tabled, signed] = await Promise.all([
     pages<{ id: number }>((f, t) => db.from('early_day_motions').select('id').eq('primary_sponsor_id', memberId).order('id').range(f, t), 'motions tabled'),
     pages<{ edm_id: number }>((f, t) => db.from('early_day_motion_signatures').select('edm_id').eq('member_id', memberId).eq('is_withdrawn', false).order('edm_id').range(f, t), 'motions signed'),

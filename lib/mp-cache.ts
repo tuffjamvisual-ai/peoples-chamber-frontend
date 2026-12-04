@@ -3,7 +3,8 @@
 // under mpTag(memberId), which the MP page refresh after a sync (lib/mp-refresh.ts) and /api/revalidate expire at once, so a
 // sync still shows new figures straight away. Extra tags join it where a sync refreshes by tag (the donations tag).
 import 'server-only';
-import { revalidateTag, unstable_cache } from 'next/cache';
+import { revalidateTag } from 'next/cache';
+import { cachedOrDirect } from './data-cache-skip';
 
 export const mpTag = (memberId: number) => `mp:${memberId}`;
 // Every MP's cached reads at once, for a refresh of every MP page (/mps/[id]).
@@ -17,7 +18,7 @@ export const mpActivityTag = (memberId: number) => `mp-activity:${memberId}`;
 export function mpCached<T>(name: string, memberId: number, read: () => Promise<T>, extraTags: string[] = []): Promise<T> {
   // No timer (F03, A16): kept until a sync that changes the MP expires mpTag(memberId), or an extra tag's table changes.
   // An hourly timer here made the hour the MP page's own rebuild interval (up to 24 renders a day).
-  return unstable_cache(read, [`mp-cache-v1:${name}`, String(memberId)], { revalidate: false, tags: [mpTag(memberId), MP_PAGES_TAG, ...extraTags] })();
+  return cachedOrDirect(read, [`mp-cache-v1:${name}`, String(memberId)], { revalidate: false, tags: [mpTag(memberId), MP_PAGES_TAG, ...extraTags] })();
 }
 
 // A head count with the { count, error } shape of the read it replaces; a failed read is not kept.

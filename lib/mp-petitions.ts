@@ -2,7 +2,7 @@
 // petitions most signed in the MP's constituency, kept for a day under MP_PETITIONS_TAG, which /api/sync-petitions
 // refreshes when it changes a count.
 import 'server-only';
-import { unstable_cache } from 'next/cache';
+import { cacheUnlessSkipped } from '@/lib/data-cache-skip';
 import { supabaseAdminRead as supabase } from '@/lib/supabase-admin';
 
 export const MP_PETITIONS_TAG = 'mp-petitions';
@@ -23,7 +23,7 @@ type Row = {
   petitions: { action: string; state: string; signature_count: number; constituency_count: number | null; opened_at: string | null; closed_at: string | null; government_response_at: string | null; debated_on: string | null; url: string } | null;
 };
 
-export const loadMpPetitions = unstable_cache(async (memberId: number): Promise<MpPetitionsAnswer | null> => {
+export const loadMpPetitions = cacheUnlessSkipped(async (memberId: number): Promise<MpPetitionsAnswer | null> => {
   // Read in the same cached read, so the sync's daily refresh of MP_PETITIONS_TAG also moves the date (owner, 30 Oct 2026).
   const { data: hb, error: hbErr } = await supabase.from('sync_heartbeat').select('last_ran_at, last_status, last_nonzero_at').eq('route', '/api/sync-petitions').maybeSingle();
   if (hbErr) throw new Error(`/api/mps/${memberId}/petitions sync_heartbeat: ${hbErr.message}`);

@@ -7,6 +7,7 @@
 import 'server-only';
 import { cache } from 'react';
 import { revalidateTag, unstable_cache } from 'next/cache';
+import { cachedOrDirect } from '@/lib/data-cache-skip';
 import { supabase } from '@/lib/supabase';
 import { mpVotesTag } from '@/lib/mp-cache';
 
@@ -18,7 +19,7 @@ export type VoteCounts = { all_votes: number; aye_no: number; aye_no_since: numb
 
 // Per member, no timer (F03, ENTRY 134): refreshed by the member's votes tag when a division they voted in is added
 // (refreshMpVotes), or by VOTE_COUNTS_TAG for a whole-site refresh (/api/revalidate). Was one hour under one site-wide tag.
-const voteCountsCached = (memberId: number) => unstable_cache(async (): Promise<VoteCounts | null> => {
+const voteCountsCached = (memberId: number) => cachedOrDirect(async (): Promise<VoteCounts | null> => {
   const { data, error } = await supabase.rpc('mp_vote_counts', { p_member_id: memberId, p_since: PARL_START });
   if (error) throw new Error(error.message);
   return (data as VoteCounts | null) ?? null;

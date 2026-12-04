@@ -15,7 +15,7 @@
 // subsections, paragraphs, schedules, quoted text, tables) in a few classes of our own and drops the rest, including any
 // script, style, link or form.
 import { parse, type HTMLElement, NodeType, type Node } from 'node-html-parser';
-import { unstable_cache } from 'next/cache';
+import { cachedOrDirect } from '@/lib/data-cache-skip';
 import { billTag } from '@/lib/bill-refresh';
 
 const WEEK = 604800;
@@ -214,7 +214,7 @@ const EMPTY = 'empty answer, kept for an hour';
 async function keepGoodLong<T>(key: string[], longSeconds: number, load: () => Promise<T | null>, tags: string[] = []): Promise<T | null> {
   let empty: { v: T | null } | null = null;
   try {
-    return await unstable_cache(async () => {
+    return await cachedOrDirect(async () => {
       const v = await load();
       if (v == null) { empty = { v }; throw new Error(EMPTY); }
       return v;
@@ -222,7 +222,7 @@ async function keepGoodLong<T>(key: string[], longSeconds: number, load: () => P
   } catch (e) {
     if ((e as Error)?.message !== EMPTY) throw e;
   }
-  return unstable_cache(async () => (empty ? empty.v : await load()), [...key, 'empty'], { revalidate: 3600, tags })();
+  return cachedOrDirect(async () => (empty ? empty.v : await load()), [...key, 'empty'], { revalidate: 3600, tags })();
 }
 
 // Every publication of a bill, kept for a week under the tag bill:<id> (owner, 30 Oct 2026, cache Stage 2a part 2;

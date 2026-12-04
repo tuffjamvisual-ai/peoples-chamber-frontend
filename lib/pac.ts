@@ -24,6 +24,7 @@
 // changes. See recommendationDetail for why it is not itself wrapped in unstable_cache.
 import 'server-only';
 import { unstable_cache } from 'next/cache';
+import { cacheUnlessSkipped } from '@/lib/data-cache-skip';
 import { londonDay, monthPassed } from '@/lib/london-date';
 import type { Dated } from '@/lib/pac-dated';
 import { createClient } from '@supabase/supabase-js';
@@ -159,7 +160,7 @@ export type RecommendationDetail = {
 
 // One recommendation's own records: its text, its events and the evidence of delivery, cached for a day by id.
 type DetailRecords = Pick<RecommendationDetail, 'conclusion' | 'recommendation' | 'events' | 'evidence'>;
-const detailRecords = unstable_cache(async (id: number): Promise<DetailRecords> => {
+const detailRecords = cacheUnlessSkipped(async (id: number): Promise<DetailRecords> => {
   const docs = new Map((await allDocuments()).map((d) => [d.id, d]));
   const client = db();
   const [text, events, evidence] = await Promise.all([

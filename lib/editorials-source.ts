@@ -8,7 +8,7 @@
 // bill pages the piece names, before or after the change. Nothing here reads cookies, headers or no-store.
 // If the database cannot be read, a read throws: a page already built keeps being served, and any other shows
 // app/error.tsx.
-import { skipAwareFetch } from './data-cache-skip';
+import { skipAwareFetch, cachedOrDirect } from './data-cache-skip';
 import 'server-only';
 import { cache } from 'react';
 import { unstable_cache } from 'next/cache';
@@ -144,7 +144,7 @@ export async function readEditorialAnyState(slug: string): Promise<(EditorialEnt
 }
 
 const oneFromDatabase = cache((slug: string) =>
-  unstable_cache(() => readOne(slug), ['editorials-source-one', slug], { tags: ['editorials', `editorial:${slug}`], revalidate: WEEK })());
+  cachedOrDirect(() => readOne(slug), ['editorials-source-one', slug], { tags: ['editorials', `editorial:${slug}`], revalidate: WEEK })());
 
 // ENTRY 974 (Cowork, 3 Dec 2026): a published piece's last change (updated_at) as whole epoch seconds, or null, for the share
 // image address (?v=), so Reddit, X and others fetch the card again after a correction or a new headline. Cached under the same
@@ -156,7 +156,7 @@ async function readVersion(slug: string): Promise<number | null> {
   return Number.isFinite(t) ? Math.floor(t / 1000) : null;
 }
 export const editorialVersion = cache((slug: string) =>
-  unstable_cache(() => readVersion(slug), ['editorials-source-version', slug], { tags: ['editorials', `editorial:${slug}`], revalidate: WEEK })());
+  cachedOrDirect(() => readVersion(slug), ['editorials-source-version', slug], { tags: ['editorials', `editorial:${slug}`], revalidate: WEEK })());
 
 // Every published piece (index entries, no body), its lookup by slug, and the topics' lists.
 export async function editorialSet(): Promise<EditorialSet> {
@@ -225,7 +225,7 @@ async function readLinked(kind: 'mp' | 'bill', id: number): Promise<EditorialEnt
 export const editorialLinksTag = (kind: 'mp' | 'bill', id: number) => `editorial-links:${kind}:${id}`;
 
 const linkedFromDatabase = cache((kind: 'mp' | 'bill', id: number) =>
-  unstable_cache(() => readLinked(kind, id), ['editorials-source-links', kind, String(id)], { tags: [editorialLinksTag(kind, id)], revalidate: WEEK })());
+  cachedOrDirect(() => readLinked(kind, id), ['editorials-source-links', kind, String(id)], { tags: [editorialLinksTag(kind, id)], revalidate: WEEK })());
 
 export async function editorialsForMember(memberId: number): Promise<EditorialEntry[]> {
   return linkedFromDatabase('mp', memberId);
