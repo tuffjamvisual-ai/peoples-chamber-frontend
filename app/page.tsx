@@ -91,6 +91,12 @@ const HOMEPAGE_LEAD_PAGE: FeaturedItem = {
   summary: `Every council area scored the same way on ${LOWEST_SCORES_MEASURES} official measures, from crime and poverty to health, schools and broadband. Not a ranking of how well councils are run.`, // ENTRY 493 addendum: the count from the data (11)
   lede: null,
 };
+// A report held as the lead for a while (owner, Cowork ENTRY 1041 (2), 4 Dec 2026: la7lf85ays for 48 hours, then back to
+// rotation). Until HELD_REPORT_UNTIL it takes the lead slot in place of the council areas page; after it, the lead is the
+// council areas page again. The pre-rendered homepage changes only when / is next rendered and saved, so removing the hold
+// needs a re-save of / after this time, not a deploy. To end it early or change it, edit these two lines.
+const HELD_REPORT_SLUG = 'la7lf85ays';
+const HELD_REPORT_UNTIL = Date.parse('2026-12-06T19:00:00Z');
 // Reports kept off the homepage (ENTRY 432 item 2: the Burnham GMCA report stays published at its address; only the
 // homepage link goes).
 const HOMEPAGE_EXCLUDE = new Set(['q1yfr4lome']);
@@ -116,7 +122,10 @@ export default async function HomePage() {
   // picks today's (app/components/HomeFeatured.tsx); the server sends only these candidates and renders its own day.
   const asItem = (e: (typeof investigations)[number]): FeaturedItem => ({ slug: e.slug, headline: e.headline, label: listReadingLabel(e), summary: listSummary(e), lede: e.lede ?? null });
   const featuredPool = investigations.slice(0, Math.min(16, investigations.length)).map(asItem);
-  const heldLead = HOMEPAGE_LEAD_PAGE;
+  // ENTRY 1041 (2): the held report leads while its hold lasts and it is in the pool; rotate() moves it to the first slot.
+  const heldReport = Date.now() < HELD_REPORT_UNTIL ? featuredPool.find((e) => e.slug === HELD_REPORT_SLUG) ?? null : null;
+  const heldLead = heldReport ?? HOMEPAGE_LEAD_PAGE;
+  const leadSlug = heldReport ? HELD_REPORT_SLUG : HOMEPAGE_LEAD_SLUG;
   const renderedOn = londonDay();
 
   // Each item links only to its press release (owner, 30 Oct 2026), so the department or agency name is plain text and
@@ -139,7 +148,7 @@ export default async function HomePage() {
   return (
     <>
       <OpenGovShell pageStamp="Front Page" brandAsHeading>
-      <HomeFeaturedProvider pool={featuredPool} lead={heldLead} leadSlug={HOMEPAGE_LEAD_SLUG} renderedOn={renderedOn}>
+      <HomeFeaturedProvider pool={featuredPool} lead={heldLead} leadSlug={leadSlug} renderedOn={renderedOn}>
               {/* Phones and tablets, up to 1,023.98px (ENTRY 233 MOB-HOME, owner approved 17 Nov 2026): the two finders, the
                   lead story, the State of the nation strip, This week in Parliament, the archive ("The record, going back
                   decades"), the other reports, From Whitehall, then the rest of the rail. This is the order of the HTML
