@@ -179,6 +179,8 @@ export async function buildMainEntries(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE}/about`, changeFrequency: 'monthly', priority: 0.8 },
     // ENTRY 1012 (owner, 4 Dec 2026): the editorial standards page.
     { url: `${SITE}/editorial-standards`, changeFrequency: 'monthly', priority: 0.6 },
+    // ENTRY 1013 (owner, 4 Dec 2026): the corrections page.
+    { url: `${SITE}/corrections`, changeFrequency: 'weekly', priority: 0.6 },
     // Cookies and cookie settings (29 Oct 2026).
     { url: `${SITE}/cookies`, changeFrequency: 'yearly', priority: 0.3 },
     { url: `${SITE}/cookies/details`, changeFrequency: 'yearly', priority: 0.3 },

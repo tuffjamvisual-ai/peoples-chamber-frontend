@@ -94,7 +94,9 @@ export default function EvidencePanel({
       <Row label="Corrections" first={!hasChecks}>
         Spotted an error? <a href={`mailto:${correctionsEmail}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{correctionsEmail}</a>. Corrections are logged.{' '}
         {/* ENTRY 1012 (owner, 4 Dec 2026): the editorial standards page, a plain link styled as the email link on this line. */}
-        <a href="/editorial-standards" style={{ color: ACCENT, textDecoration: 'underline' }}>Editorial standards</a>
+        <a href="/editorial-standards" style={{ color: ACCENT, textDecoration: 'underline' }}>Editorial standards</a>{' '}
+        {/* ENTRY 1013 (owner, 4 Dec 2026): beside it, styled the same. */}
+        <a href="/corrections" style={{ color: ACCENT, textDecoration: 'underline' }}>Corrections</a>
       </Row>
       {/* AI-use row temporarily removed from rendering (pending a disclosure decision):
       <Row label="AI use">{aiDisclosure}</Row> */}

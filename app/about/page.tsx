@@ -59,7 +59,9 @@ export default function AboutPage() {
                 {para}
                 {/* ENTRY 1012 (owner, 4 Dec 2026): one sentence at the end of the method paragraph, linking the editorial standards page. */}
                 {para.startsWith('Our reporting is grounded in public records') && (
-                  <> <Link href="/editorial-standards" style={{ color: 'inherit', textDecoration: 'underline' }}>Read our editorial standards.</Link></>
+                  <> <Link href="/editorial-standards" style={{ color: 'inherit', textDecoration: 'underline' }}>Read our editorial standards.</Link>{' '}
+                    {/* ENTRY 1013: after the standards sentence. */}
+                    <Link href="/corrections" style={{ color: 'inherit', textDecoration: 'underline' }}>See our corrections.</Link></>
                 )}
               </p>
             );
