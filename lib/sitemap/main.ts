@@ -658,7 +658,9 @@ export async function buildMainEntries(): Promise<MetadataRoute.Sitemap> {
 
   // The bill archive: /bills/sessions and one page per session that has bills. The current session changes daily;
   // past sessions rarely. A failed read leaves the session pages out rather than failing the sitemap.
-  const billSessionIds = await fetchAllRows<{ session_id: number; is_current: boolean }>('parliament_session_bill_counts', 'session_id, is_current', (q) => q.order('session_id', { ascending: true })).catch(() => []);
+  // ENTRY 1084 C7: the stored copy, as the session pages read it (lib/parliament-sessions.ts); the view is security invoker over
+  // bill_in_session, which the Mac's render role cannot read, so the Mac's sitemap left all 20 session pages out.
+  const billSessionIds = await fetchAllRows<{ session_id: number; is_current: boolean }>('parliament_session_bill_counts_stored', 'session_id, is_current', (q) => q.order('session_id', { ascending: true })).catch(() => []);
   const billSessionEntries: MetadataRoute.Sitemap = [
     { url: `${SITE}/bills/sessions`, changeFrequency: 'weekly', priority: 0.6 },
     ...billSessionIds.map((r) => ({
