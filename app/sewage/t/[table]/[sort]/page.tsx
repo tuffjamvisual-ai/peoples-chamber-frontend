@@ -8,7 +8,8 @@ import { SEWAGE_TABLE_IDS, SORT_KEYS, type SortKey } from '../../../table-ids';
 
 import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
-export const dynamicParams = false;
+// ENTRY 1084 C5 (T2): no dynamicParams = false: on Vercel macOnlyParams drops the list, which would make every address 404;
+// an unknown address is refused by the notFound() guard in the page instead.
 
 function staticParams() {
   return SEWAGE_TABLE_IDS.flatMap((table) => SORT_KEYS.map((sort) => ({ table, sort })));

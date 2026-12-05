@@ -20,7 +20,8 @@ import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 // the "In this section" rows, so they cannot drift. Each link's line comes from its destination's meta description.
 // Static: every section is rendered at build time and the page has no client code of its own.
 
-export const dynamicParams = false;
+// ENTRY 1084 C5 (T2): no dynamicParams = false: on Vercel macOnlyParams drops the list, which would make every address 404;
+// an unknown address is refused by the notFound() guard in the page instead.
 
 function staticParams() {
   return SECTION_PAGES.map((s) => ({ slug: s.slug }));

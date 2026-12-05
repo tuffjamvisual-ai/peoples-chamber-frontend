@@ -21,7 +21,8 @@ import { ALL_MEASURES_ID, OpenFoldOnHash } from '../AllMeasuresLink';
 
 import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: static data, rebuilt only on a deploy
-export const dynamicParams = false;
+// ENTRY 1084 C5 (T2): no dynamicParams = false: on Vercel macOnlyParams drops the list, which would make every address 404;
+// an unknown address is refused by the notFound() guard in the page instead.
 
 function staticParams() {
   return AREAS.map((a) => ({ slug: a.slug }));

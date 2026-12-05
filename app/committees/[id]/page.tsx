@@ -17,7 +17,8 @@ import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 // dynamicParams = false: any committee ID not in generateStaticParams returns a
 // clean Next.js 404 without hitting the database. mp_committee_memberships holds
 // 309 distinct committee IDs; only the 29 in COMMITTEE_IDS get pages.
-export const dynamicParams = false;
+// ENTRY 1084 C5 (T2): no dynamicParams = false: on Vercel macOnlyParams drops the list, which would make every address 404;
+// an unknown address is refused by the notFound() guard in the page instead.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
 async function staticParams() {
@@ -74,6 +75,7 @@ interface Props {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   await noVercelSave();
   const { id } = await params;
+  if (!(COMMITTEE_IDS as readonly number[]).includes(Number(id))) notFound();
   const [{ data, error: dataErr2 }, current] = await Promise.all([
     cachedQuery(['q:app/committees/[id]/page.tsx:meta-v2', JSON.stringify([id])], tableTags('committees'), () => supabase
       .from('committees')
@@ -111,6 +113,7 @@ export default async function CommitteeProfilePage({ params }: Props) {
   await noVercelSave();
   const { id } = await params;
   const idNum = Number(id);
+  if (!(COMMITTEE_IDS as readonly number[]).includes(idNum)) notFound(); // only the 29 listed committees have pages
 
   const [committeeRes, membershipsRes] = await Promise.all([
     cachedQuery(['q:app/committees/[id]/page.tsx:7d5069ec34', JSON.stringify([idNum])], tableTags('committees'), () => supabase.from('committees').select('*').eq('id', idNum).single()),
