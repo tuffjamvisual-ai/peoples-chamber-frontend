@@ -12,7 +12,9 @@ import { allEditorials } from '@/lib/editorials-source';
 import { withoutLeadingLabel } from '@/lib/bio-labels';
 import { isLaw } from '@/lib/bill-status';
 
-export const revalidate = 1800;
+// ENTRY 1084: no saved copy on Vercel (force-dynamic); the bucket's copy answers readers (C7 put-files) and Vercel's CDN holds this
+// answer for 30 minutes when the bucket has none, purged by the 'editorials' tag a publish refreshes (Vercel-Cache-Tag).
+export const dynamic = 'force-dynamic';
 
 const SITE = 'https://www.opengovt.uk';
 
@@ -202,6 +204,8 @@ ${itemsXml}
     headers: {
       'Content-Type': 'application/rss+xml; charset=utf-8',
       'Cache-Control': 'public, s-maxage=1800, stale-while-revalidate=86400',
+      'Vercel-CDN-Cache-Control': 'max-age=1800, stale-while-revalidate=86400',
+      'Vercel-Cache-Tag': 'editorials',
     },
   });
 }

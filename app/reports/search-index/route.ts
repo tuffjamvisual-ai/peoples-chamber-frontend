@@ -8,8 +8,9 @@ import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
 import { wordsOf } from '@/lib/search/words';
 
-export const revalidate = false;
-export const dynamic = 'force-static';
+// ENTRY 1084: no saved copy on Vercel (force-dynamic); Vercel's CDN holds the answer for a week instead, purged by the tags a publish or
+// a briefings change refreshes (Vercel-Cache-Tag). The words read itself stays in the data cache (editorialSearchWords).
+export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const words = await editorialSearchWords();
@@ -20,5 +21,9 @@ export async function GET() {
     .not('published_at', 'is', null));
   if (error && error.code !== 'PGRST116') throw new Error(`/reports/search-index briefings: ${error.message}`);
   for (const r of (rows ?? []) as { slug: string; body: string | null }[]) words[`/briefings/${r.slug}`] = [...new Set(wordsOf(r.body ?? ''))].join(' ');
-  return Response.json(words, { headers: { 'Cache-Control': 'public, max-age=300, stale-while-revalidate=86400' } });
+  return Response.json(words, { headers: {
+    'Cache-Control': 'public, max-age=300, stale-while-revalidate=86400',
+    'Vercel-CDN-Cache-Control': 'max-age=604800, stale-while-revalidate=86400',
+    'Vercel-Cache-Tag': ['editorials', 'editorials-search-words', ...tableTags('briefings')].join(','),
+  } });
 }
