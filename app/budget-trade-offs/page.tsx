@@ -21,6 +21,7 @@ import BackLink from '../components/BackLink';
 import { notFound } from 'next/navigation';
 import { SHOW_BUDGET_CHOICES, HIDDEN_PAGE_METADATA } from '@/lib/feature-flags';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
 const PAGE_METADATA: Metadata = {
@@ -31,6 +32,7 @@ const PAGE_METADATA: Metadata = {
 };
 // While hidden, the page says what a missing page says (not-found title, noindex), not its own title.
 export async function generateMetadata(): Promise<Metadata> {
+  await noVercelSave();
   return SHOW_BUDGET_CHOICES ? PAGE_METADATA : HIDDEN_PAGE_METADATA;
 }
 
@@ -162,7 +164,8 @@ The institutional reports show the detail. This document shows the landscape.
 
 The problem is not departmental failure. The problem is budgetary reality meeting political denial.`;
 
-export default function BudgetTradeOffsPage() {
+export default async function BudgetTradeOffsPage() {
+  await noVercelSave();
   if (!SHOW_BUDGET_CHOICES) notFound(); // hidden (lib/feature-flags.ts)
   const paragraphs = BODY.split(/\n\n+/).map((p) => p.trim()).filter(Boolean);
 

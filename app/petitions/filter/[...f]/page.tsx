@@ -4,11 +4,12 @@ import PetitionsListing from '../../PetitionsListing';
 import { listChoices, listPath } from '@/lib/list-path';
 import { petitionsInConstituency } from '@/lib/petition-pages';
 
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 // /petitions by state, responded, debated and constituency (F04 batch 3, pattern P+): each variant static, built on its first
 // visit and rebuilt only when the petitions tags are refreshed or on a deploy. Every value is checked so the cache stays
 // bounded: state open|closed, responded and debated 1, a constituency we hold signatures for; anything else 404. Not indexed.
 export const revalidate = false;
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 export const metadata: Metadata = {
   title: 'Petitions that reached 10,000 signatures',
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default async function PetitionsFiltered({ params }: { params: Promise<{ f: string[] }> }) {
+  await noVercelSave();
   const { f } = await params;
   const c = listChoices('/petitions', f);
   if (!c) notFound();
@@ -28,3 +30,6 @@ export default async function PetitionsFiltered({ params }: { params: Promise<{ 
   if (canon !== `/petitions/filter/${f.join('/')}`) permanentRedirect(canon);
   return <PetitionsListing s={c} />;
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

@@ -8,6 +8,7 @@ import { DIRECTORY, LETTERS, directoryLetter } from '@/lib/directory';
 import { PAGE_DESCRIPTIONS } from '@/lib/page-descriptions';
 import DirectoryList, { DirectoryHeader, type DirectoryGroup } from '../components/DirectoryList';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const metadata: Metadata = {
   title: { absolute: 'Directory: everything on opengovt, A to Z' },
   description: PAGE_DESCRIPTIONS['/directory'],
@@ -18,7 +19,8 @@ const INK = '#14100d';
 
 // The list itself (letters, 'Filter this list', the entries, the phone folds) is app/components/DirectoryList.tsx, shared
 // with the Parliament section page since T1-SECT (12 Nov 2026).
-export default function DirectoryPage() {
+export default async function DirectoryPage() {
+  await noVercelSave();
   const groups = new Map<string, typeof DIRECTORY>();
   for (const e of DIRECTORY) {
     const l = directoryLetter(e.name);

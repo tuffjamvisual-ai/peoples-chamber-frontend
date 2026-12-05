@@ -14,6 +14,7 @@ import { TWO_COLUMN_GRID_CSS } from '@/lib/balance-columns';
 import { ShowAll } from '@/app/components/NoJsPager';
 import { SubFold } from '@/app/components/PhoneFolds';
 
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 // Section pages (owner's design, 25 Oct 2026, report 60): a top level menu item opens its own page listing every link in
 // that section, instead of a hover dropdown. Built from lib/site-nav.ts, the same list as the header, the phone panel and
 // the "In this section" rows, so they cannot drift. Each link's line comes from its destination's meta description.
@@ -21,7 +22,7 @@ import { SubFold } from '@/app/components/PhoneFolds';
 
 export const dynamicParams = false;
 
-export function generateStaticParams() {
+function staticParams() {
   return SECTION_PAGES.map((s) => ({ slug: s.slug }));
 }
 
@@ -45,6 +46,7 @@ function sectionDescription(label: string, all: (string | null)[]): string {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { slug } = await params;
   const s = find(slug);
   if (!s) return {};
@@ -122,6 +124,7 @@ function ParliamentPage({ slug, label, links }: { slug: string; label: string; l
 }
 
 export default async function SectionPage({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const s = find(slug);
   if (!s) notFound();
@@ -195,3 +198,6 @@ export default async function SectionPage({ params }: { params: Promise<{ slug: 
     </OpenGovShell>
   );
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

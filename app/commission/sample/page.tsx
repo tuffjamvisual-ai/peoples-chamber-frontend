@@ -4,6 +4,7 @@ import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
 import { ShowAll } from '@/app/components/NoJsPager';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 // A sample commissioned report (owner's brief and approval, 8 Nov 2026, HP1), linked from /commission so a client can see
 // what they would receive. The wording is the owner's, word for word, from "Claude outputs/commission/sample-report-
 // draft.md"; the spreadsheet is public/commission/sample-thamesmead-pride-in-place.csv. ENTRY 919 (owner, 1 Dec 2026): the Sources
@@ -63,7 +64,8 @@ const DATA_MORE = '... 2030/31 to 2035/36 continue at 767 | 1,455 | 2,222, indic
 const DATA_SPENT = 'Spent or committed to September 2026: £48,421.87 (capacity building; mostly staff time)';
 const CSV = '/commission/sample-thamesmead-pride-in-place.csv';
 
-export default function CommissionSamplePage() {
+export default async function CommissionSamplePage() {
+  await noVercelSave();
   return (
     <OpenGovShell pageStamp="Commission">
       <BackLink

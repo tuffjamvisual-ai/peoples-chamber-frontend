@@ -6,10 +6,11 @@ import { notFound } from 'next/navigation';
 import SewageView from '../../../SewageView';
 import { SEWAGE_TABLE_IDS, SORT_KEYS, type SortKey } from '../../../table-ids';
 
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 export const dynamicParams = false;
 
-export function generateStaticParams() {
+function staticParams() {
   return SEWAGE_TABLE_IDS.flatMap((table) => SORT_KEYS.map((sort) => ({ table, sort })));
 }
 
@@ -22,7 +23,11 @@ export const metadata: Metadata = {
 };
 
 export default async function SewageTablePage({ params }: { params: Promise<{ table: string; sort: string }> }) {
+  await noVercelSave();
   const { table, sort } = await params;
   if (!SEWAGE_TABLE_IDS.includes(table) || !(SORT_KEYS as string[]).includes(sort)) notFound();
   return <SewageView initialTable={table} initialSort={sort as SortKey} />;
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

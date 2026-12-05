@@ -6,6 +6,7 @@ import NoJsPager from '@/app/components/NoJsPager';
 import RegisterCredit from '@/app/components/RegisterCredit';
 import MEMBERS from '@/lib/register-history-members.json';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 // Who has a register history (owner, 6 Nov 2026): the homepage's link to the Register of Members' Financial Interests back to 2000. The entries themselves are
 // on each member's page. The list is generated from register_archive_entries, which does not change: reading it here would scan the table on every render.
 export const metadata: Metadata = {
@@ -20,7 +21,8 @@ const HAIRLINE = 'rgba(20,16,13,0.25)';
 const NO_PAGE = new Set([614]);
 const initial = (name: string) => (name.trim().split(/\s+/).pop() ?? '').charAt(0).toUpperCase();
 
-export default function RegisterHistoryPage() {
+export default async function RegisterHistoryPage() {
+  await noVercelSave();
   const rows = MEMBERS as [number, string, number][];
   const letters = new Map<string, [number, string, number][]>();
   for (const r of rows) letters.set(initial(r[1]), [...(letters.get(initial(r[1])) ?? []), r]);

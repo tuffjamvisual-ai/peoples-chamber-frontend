@@ -1,3 +1,4 @@
+import { noVercelSave } from '@/lib/vercel-no-save';
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import OpenGovShell from '../../components/OpenGovShell'
@@ -41,7 +42,8 @@ function CookieTable({ caption, rows }: { caption: string; rows: [string, string
   )
 }
 
-export default function CookieDetailsPage() {
+export default async function CookieDetailsPage() {
+  await noVercelSave();
   return (
     <OpenGovShell>
       <BackLink

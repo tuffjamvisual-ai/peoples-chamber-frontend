@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import OpenGovShell from '../components/OpenGovShell'
 import BackLink from '../components/BackLink'
 import { SectionFold } from '../components/ReadOn'
+import { noVercelSave } from '@/lib/vercel-no-save';
 
 export const metadata: Metadata = {
   title: 'Terms and Conditions',
@@ -13,7 +14,8 @@ const INK = '#14100d'
 const h2: React.CSSProperties = { fontSize: '20px', fontWeight: 'bold', marginTop: '30px', marginBottom: '10px', color: INK }
 const p: React.CSSProperties = { fontSize: '16px', lineHeight: 1.75, color: INK, marginBottom: '14px' }
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  await noVercelSave();
   return (
     <OpenGovShell>
       <BackLink

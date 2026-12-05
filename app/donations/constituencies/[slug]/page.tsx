@@ -21,8 +21,9 @@ import { displayMpName } from '@/lib/mp-name';
 import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
 
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 const INK = '#14100d';
 const INK_HAIRLINE = 'rgba(20,16,13,0.25)';
@@ -34,6 +35,7 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  await noVercelSave();
   const { slug } = await params;
   const view = await resolveAssociation(slug);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -61,6 +63,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function AssociationPage({ params }: PageProps) {
+  await noVercelSave();
   const { slug } = await params;
   // Every donation to this association, largest first (24 Oct 2026, report 36: all rows, not the 1,000 largest).
   const view = await resolveAssociation(slug);
@@ -255,3 +258,6 @@ const sectionH2: React.CSSProperties = {
   marginBottom: '14px',
 };
 const tableStyle: React.CSSProperties = { width: '100%', borderCollapse: 'collapse', fontSize: '15px', fontFamily: 'var(--font-special-elite), monospace' };
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

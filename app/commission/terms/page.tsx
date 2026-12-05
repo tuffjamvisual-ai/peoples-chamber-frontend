@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
+import { noVercelSave } from '@/lib/vercel-no-save';
 import { SectionFold } from '../../components/ReadOn'
 
 // Terms for commissioned research (owner's brief, 24 Oct 2026; launched the same day with /commission). "question" became
@@ -20,7 +21,8 @@ const h2: React.CSSProperties = { fontSize: '20px', fontWeight: 'bold', marginTo
 const p: React.CSSProperties = { fontSize: '16px', lineHeight: 1.8, margin: '0 0 10px', maxWidth: '720px' };
 const link: React.CSSProperties = { color: ACCENT, textDecoration: 'underline', textUnderlineOffset: '3px' };
 
-export default function CommissionTermsPage() {
+export default async function CommissionTermsPage() {
+  await noVercelSave();
   return (
     <OpenGovShell pageStamp="Commission">
       <BackLink

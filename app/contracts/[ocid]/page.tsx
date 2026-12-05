@@ -28,6 +28,7 @@ import BackLink from '../../components/BackLink';
 import PageSources, { type PageSource } from '../../components/PageSources';
 import { findTenderUrl, findTenderNoticeNumber } from '@/lib/organisations';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const dynamic = 'force-dynamic'; // ENTRY 487 (owner approved 21 Nov 2026): no saved copy (no ISR write); rendered on demand and held by Vercel's CDN for a day (next.config.ts headers)
 
 // Built on first visit and cached (no pages at build time), like the news and council pages.
@@ -97,6 +98,7 @@ const noticeNo = (url: string) => findTenderNoticeNumber(url);
 const short = (s: string) => (s.length > 400 ? `${s.slice(0, 400).replace(/\s+\S*$/, '')}… (full reason on the notice)` : s);
 
 export async function generateMetadata({ params }: { params: Promise<{ ocid: string }> }): Promise<Metadata> {
+  await noVercelSave();
   skipDataCache(); // ENTRY 487: this request's per record reads are not written to the data cache
   const { ocid } = await params;
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -108,6 +110,7 @@ export async function generateMetadata({ params }: { params: Promise<{ ocid: str
 }
 
 export default async function ContractHistoryPage({ params }: { params: Promise<{ ocid: string }> }) {
+  await noVercelSave();
   skipDataCache(); // ENTRY 487: this request's per record reads are not written to the data cache
   const { ocid } = await params;
   if (!OCID_RE.test(ocid)) notFound();

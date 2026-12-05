@@ -3,6 +3,7 @@ import { Suspense } from 'react'
 import OpenGovShell from '../../../components/OpenGovShell'
 import BackLink from '../../../components/BackLink'
 import WelfareSearchResults from '../../../components/WelfareSearchResults'
+import { noVercelSave } from '@/lib/vercel-no-save';
 
 export const metadata: Metadata = {
   title: 'Welfare Explorer Search Results',
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
 
 const INK = '#14100d'
 
-export default function WelfareSearchPage() {
+export default async function WelfareSearchPage() {
+  await noVercelSave();
   return (
     <OpenGovShell pageStamp="Welfare Explorer">
       <BackLink

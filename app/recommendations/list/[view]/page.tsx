@@ -14,6 +14,7 @@ import {
   STATUS_ORDER, STATUS_LABELS, datePart, datedStatus, BODY_NOTES,
 } from '@/lib/pac';
 
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 // /recommendations (owner's approval, 29 Oct 2026, "go stage 4"): the Committee of Public Accounts recommendations
 // tracker. Only exists when RECOMMENDATIONS_PUBLIC=1; then it and every recommendation page are in the sitemap, and
 // the menu links to it under Departments (30 Oct 2026, "go public").
@@ -25,7 +26,7 @@ export const revalidate = false;
 // while other pages loaded the database, failing the deployment. As a route with no paths built in advance it renders on
 // its first request and is then cached exactly as before (revalidate a day; the data under the 'pac' tag), like the
 // recommendation pages. Only "all" exists; /recommendations/list/<anything> redirects to /recommendations.
-export function generateStaticParams() {
+function staticParams() {
   return [];
 }
 
@@ -40,6 +41,7 @@ const h2: React.CSSProperties = { fontSize: '20px', fontWeight: 'bold', marginTo
 const p: React.CSSProperties = { fontSize: '16px', lineHeight: 1.75, color: INK, marginBottom: '14px', maxWidth: '46em' };
 
 export default async function RecommendationsPage({ params }: { params: Promise<{ view: string }> }) {
+  await noVercelSave();
   if (!RECOMMENDATIONS_PUBLIC || (await params).view !== 'all') notFound();
   const [rows, w, latestMinutes] = await Promise.all([allStatus(), wording(), latestMinutesUsed()]);
   // The total and every box come from the same rows, so the boxes add up to the total.
@@ -168,3 +170,6 @@ export default async function RecommendationsPage({ params }: { params: Promise<
     </OpenGovShell>
   );
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

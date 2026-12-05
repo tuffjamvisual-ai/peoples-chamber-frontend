@@ -4,6 +4,7 @@ import BackLink from '../../components/BackLink'
 import WelfareSearch from '../../components/WelfareSearch'
 import { phoneUpTo } from '@/lib/breakpoints';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const metadata: Metadata = {
   title: 'Welfare Spending Explorer',
   description: "Enter your postcode, or search by constituency, council or county, to see Universal Credit, Housing Benefit, PIP, DLA, Carer’s Allowance and ESA spending and caseloads in your area.",
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
 
 const INK = '#14100d'
 
-export default function WelfareExplorerPage() {
+export default async function WelfareExplorerPage() {
+  await noVercelSave();
   return (
     <OpenGovShell>
       <BackLink

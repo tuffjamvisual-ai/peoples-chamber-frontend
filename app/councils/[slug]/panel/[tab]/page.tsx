@@ -8,16 +8,18 @@ import PageSources from '../../../../components/PageSources';
 import FoldNotes from '../../../../components/FoldNotes';
 import { loadPanelContext, panelParts } from '../../panels';
 
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 // One detail tab of a council page, read by CouncilTabs when the tab is opened (owner, 4 Nov 2026). Kept and refreshed
 // like the council page itself (lib/council-refresh.ts). Only the #council-panel-body part is used. Not for search
 // engines: the council page is the page to find.
 export const revalidate = false; // A16: rebuilt only when council data changes (council-data and table tags), or on a deploy
 export const fetchCache = 'default-cache';
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 export const metadata: Metadata = { title: 'Council figures', robots: { index: false, follow: true } };
 
 export default async function CouncilPanel({ params }: { params: Promise<{ slug: string; tab: string }> }) {
+  await noVercelSave();
   const { slug, tab } = await params;
   if (!isCouncilLazyTab(tab)) notFound();
   const ctx = await loadPanelContext(slug);
@@ -41,3 +43,6 @@ export default async function CouncilPanel({ params }: { params: Promise<{ slug:
     </div>
   );
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

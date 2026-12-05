@@ -4,6 +4,7 @@ import OpenGovShell from '../components/OpenGovShell';
 import BackLink from '../components/BackLink';
 import ResetPasswordClient from './ResetPasswordClient';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const metadata: Metadata = {
   title: 'Reset password',
   robots: { index: false, follow: false },
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
 // (it sends by fetch), so it is no longer in the server-rendered page.
 export const revalidate = false;
 
-export default function ResetPasswordPage() {
+export default async function ResetPasswordPage() {
+  await noVercelSave();
   return (
     <OpenGovShell pageStamp="Account">
       <BackLink

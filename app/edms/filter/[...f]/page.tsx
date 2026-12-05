@@ -8,6 +8,7 @@ import { supabaseAdminRead } from '@/lib/supabase-admin';
 import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 // /edms by state, prayer, sort, member, role and Show more (F04 batch 3, pattern P+): each variant static, built on its first
 // visit and rebuilt only when the EDM tag is refreshed or on a deploy. Every value is checked, so the cache stays bounded:
 // unknown keys or values 404; a member must be an MP we hold; role only with a member; show a multiple of 25 over 25 and at most
@@ -22,6 +23,7 @@ export const metadata: Metadata = {
 };
 
 export default async function EdmsFiltered({ params }: { params: Promise<{ f: string[] }> }) {
+  await noVercelSave();
   skipDataCache(); // ENTRY 487: this request's per record reads are not written to the data cache
   const { f } = await params;
   const c = listChoices('/edms', f);

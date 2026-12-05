@@ -3,6 +3,7 @@ import OpenGovShell from '../components/OpenGovShell';
 import BackLink from '../components/BackLink';
 import DonateForm from './DonateForm';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const metadata: Metadata = {
   title: 'Support this project',
   description: 'Make a single donation to help keep opengovt free and independent.',
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 
 const INK = '#14100d';
 
-export default function DonatePage() {
+export default async function DonatePage() {
+  await noVercelSave();
   return (
     <OpenGovShell pageStamp="Donate">
       <BackLink

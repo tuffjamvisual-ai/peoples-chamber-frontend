@@ -4,6 +4,7 @@ import { SHOW_DEMO_PAGES, HIDDEN_PAGE_METADATA } from '@/lib/feature-flags';
 import OpenGovShell from '../components/OpenGovShell';
 import './newspaper.css';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 // Code-based rebuild of the homepage (preview at /homepage-v2). Reproduces
 // the 10 functional cards of the current pca-art.webp overlay layout in real
 // HTML/CSS grid, placed INSIDE the dossier folder (same shell as
@@ -18,6 +19,7 @@ const PAGE_METADATA: Metadata = {
 };
 // While hidden, the page says what a missing page says (not-found title, noindex), not its own title.
 export async function generateMetadata(): Promise<Metadata> {
+  await noVercelSave();
   return SHOW_DEMO_PAGES ? PAGE_METADATA : HIDDEN_PAGE_METADATA;
 }
 
@@ -78,7 +80,8 @@ const NAV: NavItem[] = [
   { label: 'Login/Signup', href: '/login' },
 ];
 
-export default function HomepageV2() {
+export default async function HomepageV2() {
+  await noVercelSave();
   if (!SHOW_DEMO_PAGES) notFound(); // hidden (lib/feature-flags.ts)
   return (
     <OpenGovShell pageStamp="Front Page">

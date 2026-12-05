@@ -8,6 +8,7 @@ import { COMMISSION_PRICE, COMMISSION_QUOTE } from '@/lib/commission';
 import { phoneUpTo } from '@/lib/breakpoints';
 import { SubFold } from '../components/PhoneFolds';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 // Commission research (owner's brief, 24 Oct 2026; launched the same day): in the menu, the footer, the contact page
 // and the sitemap. From 3 Nov 2026 (owner) a research enquiry: the client says what they want investigated and why,
 // opengovt decides how to investigate, and research starts from £295 with a fixed quote for each enquiry.
@@ -43,7 +44,8 @@ const STEPS = [
 
 const h2: React.CSSProperties = { fontSize: 'clamp(20px, 2.4vw, 26px)', fontWeight: 'bold', margin: '0 0 14px', lineHeight: 1.15 };
 
-export default function CommissionPage() {
+export default async function CommissionPage() {
+  await noVercelSave();
   return (
     <OpenGovShell pageStamp="Commission">
       {/* The one service card: centred at a readable width on wide screens, the full width on phones. */}

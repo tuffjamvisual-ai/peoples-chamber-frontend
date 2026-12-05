@@ -4,6 +4,7 @@ import OpenGovShell from '../components/OpenGovShell';
 import BackLink from '../components/BackLink';
 import { EDITORIAL_STANDARDS as BLOCKS } from '@/lib/editorial-standards';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 // ENTRY 1012 (owner "go" 12:56, 4 Dec 2026): the editorial standards page, word for word from "Claude outputs/drafts/
 // editorial-standards-OWNER.txt" (md5 91a86f5e2cea38ffb301357c1c1e8760): its six headings and paragraphs in order (the
 // TITLE line is the page heading). "contact@opengovt.uk" is a mailto link and "legal pages" links to /terms; "Our view"
@@ -29,7 +30,8 @@ function rich(text: string) {
         : s);
 }
 
-export default function EditorialStandardsPage() {
+export default async function EditorialStandardsPage() {
+  await noVercelSave();
   return (
     <OpenGovShell>
       <BackLink

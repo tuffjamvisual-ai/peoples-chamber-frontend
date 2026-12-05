@@ -13,12 +13,13 @@ import { displayMpName } from '@/lib/mp-name';
 import BackLink from '@/app/components/BackLink';
 import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 // Every report that names an MP (owner's approval, 24 Oct 2026), the full list behind the profile's "Reports mentioning
 // this MP", newest first, from the editorial registry at build time (lib/mp-reports.ts). Rendered on first request and
 // cached like the profile; no searchParams. Not in the sitemap, and noindex, follow.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy  // a week (owner, 30 Oct 2026, cache Stage 2a part 3): the syncs refresh an MP's page when its data changes (lib/mp-refresh.ts)
 
-export function generateStaticParams() {
+function staticParams() {
   return [];
 }
 
@@ -32,6 +33,7 @@ const getMpName = cache(async (memberId: number): Promise<string | null> => {
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { id } = await params;
   const memberId = Number(id);
   const name = Number.isInteger(memberId) ? await getMpName(memberId) : null;
@@ -45,6 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function MpReportsPage({ params }: { params: Promise<{ id: string }> }) {
+  await noVercelSave();
   const { id } = await params;
   const memberId = Number(id);
   if (!Number.isInteger(memberId) || memberId <= 0) notFound();
@@ -65,3 +68,6 @@ export default async function MpReportsPage({ params }: { params: Promise<{ id: 
     </OpenGovShell>
   );
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

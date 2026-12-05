@@ -3,6 +3,7 @@ import OpenGovShell from '../components/OpenGovShell'
 import BackLink from '../components/BackLink'
 import Link from 'next/link'
 import { SectionFold } from '../components/ReadOn'
+import { noVercelSave } from '@/lib/vercel-no-save';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -14,7 +15,8 @@ const INK = '#14100d'
 const h2: React.CSSProperties = { fontSize: '20px', fontWeight: 'bold', marginTop: '30px', marginBottom: '10px', color: INK }
 const p: React.CSSProperties = { fontSize: '16px', lineHeight: 1.75, color: INK, marginBottom: '14px' }
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  await noVercelSave();
   return (
     <OpenGovShell>
       <BackLink

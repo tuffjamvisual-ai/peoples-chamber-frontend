@@ -23,9 +23,10 @@ import { redirect } from 'next/navigation';
 import { partyVerdictShown } from '@/lib/party-verdict';
 import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export async function generateStaticParams() {
+async function staticParams() {
   const { data, error } = await cachedQuery(['q:app/parties/[slug]/bio/page.tsx:8dd3758443'], tableTags('parties'), () => supabase
     .from('parties')
     .select('slug')
@@ -59,6 +60,7 @@ async function getPartyBio(slug: string): Promise<Party | null> {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const { data: party, error: partyErr } = await cachedQuery(['q:app/parties/[slug]/bio/page.tsx:f1f49ceae1', JSON.stringify([slug])], tableTags('parties'), () => supabase.from('parties').select('name, critique').eq('slug', slug).maybeSingle());
   if (partyErr && partyErr.code !== 'PGRST116') throw new Error(`/parties/[slug]/bio parties: ${partyErr.message}`);
@@ -76,6 +78,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function PartyBio({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   // The verdict is hidden (T1-VERD, owner 12 Nov 2026), its text still stored: the page opens on the party's first page,
   // Manifesto vs Record. A temporary redirect, so the page can come back.
@@ -180,3 +183,6 @@ export default async function PartyBio({ params }: { params: Promise<{ slug: str
     </OpenGovShell>
   );
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

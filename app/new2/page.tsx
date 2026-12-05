@@ -19,6 +19,7 @@ import { SHOW_DEMO_PAGES, HIDDEN_PAGE_METADATA } from '@/lib/feature-flags';
 import type { Metadata } from 'next';
 import { Oswald, Roboto_Condensed } from 'next/font/google';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 // Source loads these via a Google CSS @import (Oswald 500;700 + Roboto Condensed 700).
 // We load them through next/font instead: self-hosted, reliable, and it avoids the name
 // clash with the app's own next/font "Oswald" (which only registers 400;600 and made the
@@ -33,6 +34,7 @@ const PAGE_METADATA: Metadata = {
 };
 // While hidden, the page says what a missing page says (not-found title, noindex), not its own title.
 export async function generateMetadata(): Promise<Metadata> {
+  await noVercelSave();
   return SHOW_DEMO_PAGES ? PAGE_METADATA : HIDDEN_PAGE_METADATA;
 }
 
@@ -94,7 +96,8 @@ function IconLinkedin() {
 // removed, so the page reads nothing from its address.
 export const revalidate = false;
 
-export default function New2Page() {
+export default async function New2Page() {
+  await noVercelSave();
   if (!SHOW_DEMO_PAGES) notFound(); // hidden (lib/feature-flags.ts)
 
   return (

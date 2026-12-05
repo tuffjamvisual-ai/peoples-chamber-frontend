@@ -8,6 +8,7 @@ import WelfareConstituencyDetail from '../../../../components/WelfareConstituenc
 import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
 const INK = '#14100d'
@@ -23,6 +24,7 @@ async function areaName(gssCode: string): Promise<string | null> {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ gss: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { gss } = await params
   const gssCode = (gss || '').toUpperCase()
   const name = await areaName(gssCode)
@@ -36,6 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ gss: stri
 }
 
 export default async function WelfareConstituencyPage({ params }: { params: Promise<{ gss: string }> }) {
+  await noVercelSave();
   const { gss } = await params
   const gssCode = (gss || '').toUpperCase()
   // The same check as the metadata, here too: a page's metadata can arrive after its status is sent (ENTRY 364).

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import OpenGovShell from '../components/OpenGovShell'
 import BackLink from '../components/BackLink'
 import CookieSettingsForm from './CookieSettingsForm'
+import { noVercelSave } from '@/lib/vercel-no-save';
 
 // /cookies (owner's approval, 29 Oct 2026), modelled on gov.uk/help/cookies: plain English and the cookie settings.
 // Every cookie's name, purpose and lifetime is on /cookies/details, as on gov.uk/help/cookie-details.
@@ -16,7 +17,8 @@ const INK = '#14100d'
 const h2: React.CSSProperties = { fontSize: '20px', fontWeight: 'bold', marginTop: '30px', marginBottom: '10px', color: INK }
 const p: React.CSSProperties = { fontSize: '16px', lineHeight: 1.75, color: INK, marginBottom: '14px', maxWidth: '46em' }
 
-export default function CookiesPage() {
+export default async function CookiesPage() {
+  await noVercelSave();
   return (
     <OpenGovShell>
       <BackLink

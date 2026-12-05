@@ -3,6 +3,7 @@ import Link from 'next/link'
 import OpenGovShell from '../components/OpenGovShell'
 import BackLink from '../components/BackLink';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const metadata: Metadata = {
   title: 'Support',
   description: 'Get help with opengovt, contact us, report a data issue, or suggest a feature.',
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 
 const INK = '#14100d'
 
-export default function SupportPage() {
+export default async function SupportPage() {
+  await noVercelSave();
   return (
     <OpenGovShell>
       <BackLink

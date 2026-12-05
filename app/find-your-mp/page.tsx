@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import OpenGovShell from '../components/OpenGovShell'
 import BackLink from '../components/BackLink'
 import PostcodeLookup from '../components/PostcodeLookup'
+import { noVercelSave } from '@/lib/vercel-no-save';
 
 export const metadata: Metadata = {
   title: 'Find Your MP',
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 
 const INK = '#14100d'
 
-export default function FindYourMpPage() {
+export default async function FindYourMpPage() {
+  await noVercelSave();
   return (
     <OpenGovShell>
       <BackLink

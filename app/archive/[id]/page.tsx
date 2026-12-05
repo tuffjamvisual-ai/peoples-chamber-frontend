@@ -9,6 +9,7 @@ import OpenGovShell from '../../components/OpenGovShell';
 import PageSources from '../../components/PageSources';
 import { archiveRecord, archiveEnabled, archiveLimited, archiveUserId, ID_RE, licenceFor, longDate, OFFLINE } from '../archive';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const metadata: Metadata = {
   title: 'Archive record | opengovt',
   robots: { index: false, follow: false, nocache: true },
@@ -18,6 +19,7 @@ const INK = '#14100d';
 const back = <Link href="/archive" prefetch={false} style={{ display: 'inline-block', marginBottom: '12px', color: INK, fontSize: '16px' }}>← Archive search</Link>;
 
 export default async function ArchiveRecordPage({ params }: { params: Promise<{ id: string }> }) {
+  await noVercelSave();
   if (!(await archiveEnabled())) notFound();
   const { id } = await params;
   if (!ID_RE.test(id)) notFound();

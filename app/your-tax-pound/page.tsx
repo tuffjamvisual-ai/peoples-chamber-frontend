@@ -16,6 +16,7 @@ import BackLink from '../components/BackLink';
 import { notFound } from 'next/navigation';
 import { SHOW_YOUR_TAX_POUND, HIDDEN_PAGE_METADATA } from '@/lib/feature-flags';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
 const PAGE_METADATA: Metadata = {
@@ -26,6 +27,7 @@ const PAGE_METADATA: Metadata = {
 };
 // While hidden, the page says what a missing page says (not-found title, noindex), not its own title.
 export async function generateMetadata(): Promise<Metadata> {
+  await noVercelSave();
   return SHOW_YOUR_TAX_POUND ? PAGE_METADATA : HIDDEN_PAGE_METADATA;
 }
 
@@ -136,7 +138,8 @@ const BUCKETS: Bucket[] = [
   },
 ];
 
-export default function YourTaxPoundPage() {
+export default async function YourTaxPoundPage() {
+  await noVercelSave();
   if (!SHOW_YOUR_TAX_POUND) notFound(); // hidden (lib/feature-flags.ts)
   const totalPct = BUCKETS.reduce((s, b) => s + b.sharePct, 0);
   const totalPence = BUCKETS.reduce((s, b) => s + b.pence, 0);

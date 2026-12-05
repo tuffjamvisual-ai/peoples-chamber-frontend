@@ -13,13 +13,14 @@ import { displayMpName } from '@/lib/mp-name';
 import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
 
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 // dynamicParams = false: any committee ID not in generateStaticParams returns a
 // clean Next.js 404 without hitting the database. mp_committee_memberships holds
 // 309 distinct committee IDs; only the 29 in COMMITTEE_IDS get pages.
 export const dynamicParams = false;
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export async function generateStaticParams() {
+async function staticParams() {
   return COMMITTEE_IDS.map((id) => ({ id: String(id) }));
 }
 
@@ -71,6 +72,7 @@ interface Props {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  await noVercelSave();
   const { id } = await params;
   const [{ data, error: dataErr2 }, current] = await Promise.all([
     cachedQuery(['q:app/committees/[id]/page.tsx:meta-v2', JSON.stringify([id])], tableTags('committees'), () => supabase
@@ -106,6 +108,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CommitteeProfilePage({ params }: Props) {
+  await noVercelSave();
   const { id } = await params;
   const idNum = Number(id);
 
@@ -262,3 +265,6 @@ export default async function CommitteeProfilePage({ params }: Props) {
     </OpenGovShell>
   );
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

@@ -5,8 +5,9 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { expensesYears } from '@/lib/expenses-year';
 import { ExpensesView, expensesMetadata } from '../../ExpensesView';
 
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 type Params = { params: Promise<{ year: string }> };
 
@@ -19,11 +20,16 @@ async function pick(params: Params['params']) {
 }
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  await noVercelSave();
   const { year } = await pick(params);
   return expensesMetadata(year, `/expenses/year/${year}`);
 }
 
 export default async function ExpensesYearPage({ params }: Params) {
+  await noVercelSave();
   const { year, years } = await pick(params);
   return <ExpensesView year={year} years={years} />;
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

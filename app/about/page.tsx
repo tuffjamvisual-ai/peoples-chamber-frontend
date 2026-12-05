@@ -3,6 +3,7 @@ import OpenGovShell from '../components/OpenGovShell';
 import BackLink from '../components/BackLink';
 import Link from 'next/link';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const metadata: Metadata = {
   title: 'About',
   description:
@@ -30,7 +31,8 @@ const paragraphs = [
 // Moved here from the homepage About block (audit reassessment, 16 Oct 2026), which is now one line.
 const NAME_NOTE = `We changed our name to opengovt in 2026 as a courtesy, to avoid confusion with another organisation.`;
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  await noVercelSave();
   return (
     <OpenGovShell>
       <BackLink

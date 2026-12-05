@@ -12,12 +12,13 @@ import { questionsPage, questionDepartments } from '@/lib/mp-written-questions';
 import QuestionsList from '../../../mps/[id]/questions/QuestionsList';
 
 import BackLink from '@/app/components/BackLink';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 // Every written question a peer has asked in the House of Lords (owner, 3 Nov 2026), newest first: the MP questions
 // list with the House set to Lords. Page 1 and the departments are cached for a day; other pages and the filter come
 // from /api/lords/[id]/questions. Not in the sitemap.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export function generateStaticParams() {
+function staticParams() {
   return [];
 }
 
@@ -25,6 +26,7 @@ const INK = '#14100d';
 const peer = cache((memberId: number) => getPeer(supabase, memberId));
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { id } = await params;
   const memberId = Number(id);
   const p = Number.isInteger(memberId) && memberId > 0 ? await peer(memberId) : null;
@@ -37,6 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function PeerQuestionsPage({ params }: { params: Promise<{ id: string }> }) {
+  await noVercelSave();
   const { id } = await params;
   const memberId = Number(id);
   if (!Number.isInteger(memberId) || memberId <= 0) notFound();
@@ -58,3 +61,6 @@ export default async function PeerQuestionsPage({ params }: { params: Promise<{ 
     </OpenGovShell>
   );
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

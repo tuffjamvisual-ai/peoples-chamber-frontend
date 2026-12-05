@@ -6,6 +6,7 @@ import { pmqsModel } from '../../EverySession';
 import { pmqsSet } from '@/lib/pmqs';
 import { listChoices, listPath } from '@/lib/list-path';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 // /pmqs by Prime Minister, year and page (F04 batch 3, pattern P+): each variant static, built on its first visit and rebuilt
 // only when its tags are refreshed or on a deploy. A Prime Minister or year the list does not know, or a page past the end,
 // is 404 (the page itself ignores them), so the cache holds a bounded set of pages. Not indexed.
@@ -14,6 +15,7 @@ export const dynamic = 'force-dynamic'; // ENTRY 487 (owner approved 21 Nov 2026
 export const metadata: Metadata = { ...PMQS_META, robots: { index: false, follow: true } };
 
 export default async function PmqsFiltered({ params }: { params: Promise<{ f: string[] }> }) {
+  await noVercelSave();
   skipDataCache(); // ENTRY 487: this request's per record reads are not written to the data cache
   const { f } = await params;
   const c = listChoices('/pmqs', f);

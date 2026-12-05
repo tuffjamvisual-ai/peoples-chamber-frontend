@@ -16,8 +16,9 @@ import {
   DATASETS, getOrganisation, getOrgDonations, getOrgContracts, getOrgGrants, GRANTNAV_HOME, FIND_TENDER_HOME, findTenderNoticeNumber, ocidsWithContractPages, money, fmtDay, buyerLabel,
   type Dataset, getOrgNameBasisNotices, companiesHouseUrl } from '@/lib/organisations';
 
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 const INK = '#14100d';
 const HAIRLINE = 'rgba(20,16,13,0.22)';
@@ -28,6 +29,7 @@ const TITLES: Record<Dataset, string> = { donations: 'Political donations', cont
 const isDataset = (d: string): d is Dataset => (DATASETS as readonly string[]).includes(d);
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string; dataset: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { slug, dataset } = await params;
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
   if (!isDataset(dataset)) notFound();
@@ -46,6 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function OrganisationDatasetPage({ params }: { params: Promise<{ slug: string; dataset: string }> }) {
+  await noVercelSave();
   const { slug, dataset } = await params;
   if (!isDataset(dataset)) notFound();
   const org = await getOrganisation(slug);
@@ -134,3 +137,6 @@ export default async function OrganisationDatasetPage({ params }: { params: Prom
 const para: React.CSSProperties = { fontFamily: FONT, fontSize: '15px', lineHeight: 1.7, color: INK, maxWidth: '46em', margin: 0 };
 const item: React.CSSProperties = { padding: '9px 0', borderBottom: `1px solid ${HAIRLINE}`, fontSize: '15px', lineHeight: 1.5, overflowWrap: 'anywhere' };
 const sub: React.CSSProperties = { fontSize: '15px', marginTop: '2px' };
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

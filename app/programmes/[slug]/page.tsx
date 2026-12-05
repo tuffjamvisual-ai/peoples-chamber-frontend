@@ -15,6 +15,7 @@ import { notFound } from 'next/navigation';
 import { getProgramme, getTimeline, type ProgrammeRow, type TimelineRow } from '@/lib/programmes';
 import ProgrammeArticle from './ProgrammeArticle';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
 
@@ -23,6 +24,7 @@ export const revalidate = false; // A16: rebuilt only when its data changes (tag
 export async function generateMetadata(
   { params }: { params: Promise<{ slug: string }> },
 ): Promise<Metadata> {
+  await noVercelSave();
   const { slug } = await params;
   const prog = await getProgramme(slug);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
@@ -40,6 +42,7 @@ export async function generateMetadata(
 export default async function ProgrammePage(
   { params }: { params: Promise<{ slug: string }> },
 ) {
+  await noVercelSave();
   const { slug } = await params;
   const prog: ProgrammeRow | null = await getProgramme(slug);
   if (!prog || !prog.is_live) notFound();

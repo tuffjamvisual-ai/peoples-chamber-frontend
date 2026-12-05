@@ -13,13 +13,14 @@ import QuestionsList from './QuestionsList';
 import BackLink from '@/app/components/BackLink';
 import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 // Every Commons written question an MP has asked (owner, 3 Nov 2026), newest first, from parliament_written_questions
 // (lib/mp-written-questions.ts). Page 1 and the department list are rendered on first request and cached for a day; no
 // searchParams, so the page stays cached like /mps/[id]/reports. Other pages and the department filter come from
 // /api/mps/[id]/questions. Not in the sitemap.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export function generateStaticParams() {
+function staticParams() {
   return [];
 }
 
@@ -33,6 +34,7 @@ const getMpName = cache(async (memberId: number): Promise<string | null> => {
 });
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { id } = await params;
   const memberId = Number(id);
   const name = Number.isInteger(memberId) ? await getMpName(memberId) : null;
@@ -45,6 +47,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function MpQuestionsPage({ params }: { params: Promise<{ id: string }> }) {
+  await noVercelSave();
   const { id } = await params;
   const memberId = Number(id);
   if (!Number.isInteger(memberId) || memberId <= 0) notFound();
@@ -66,3 +69,6 @@ export default async function MpQuestionsPage({ params }: { params: Promise<{ id
     </OpenGovShell>
   );
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

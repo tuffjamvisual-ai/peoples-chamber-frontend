@@ -14,7 +14,8 @@ import { displayMpName } from '@/lib/mp-name';
 import { ShowAll } from '@/app/components/NoJsPager';
 import { SubFold } from '../../components/PhoneFolds';
 
-export function generateStaticParams() { return []; }
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
+function staticParams() { return []; }
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
 const INK = '#14100d';
@@ -25,6 +26,7 @@ const SERIF = 'var(--font-special-elite), monospace';
 const MONO = 'var(--font-special-elite), monospace';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { slug } = await params;
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
   const items = (await loadAll()).bySlug.get(slug);
@@ -38,6 +40,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function PartySecondJobsList({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const { bySlug } = await loadAll();
   const items = bySlug.get(slug);
@@ -213,3 +216,6 @@ function Stat({ label, value }: { label: string; value: string }) {
     </div>
   );
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

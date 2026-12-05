@@ -17,13 +17,14 @@ import NoJsPager, { NoJsPagerLinks, njpItem } from '../../../components/NoJsPage
 import BackLink from '@/app/components/BackLink';
 import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 // Every question an MP has asked at Prime Minister's Questions since July 2024 (owner, 5 Nov 2026), newest first, then
 // their questions and answers in the archive, 1961 to 2024, by year. A former MP's page too (owner, 6 Nov 2026): the name comes from Parliament's record when they
 // are not in the mps table. On a day someone answered the session their words are answers, listed apart by session rather than as questions they asked.
 // Not in the sitemap, like /mps/[id]/questions.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
-export function generateStaticParams() {
+function staticParams() {
   return [];
 }
 
@@ -80,6 +81,7 @@ function AnswerSection({ id, title, days }: { id: string; title: string; days: A
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { id } = await params;
   const memberId = Number(id);
   const name = Number.isInteger(memberId) ? await getMpName(memberId) : null;
@@ -92,6 +94,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 }
 
 export default async function MpPmqsPage({ params }: { params: Promise<{ id: string }> }) {
+  await noVercelSave();
   const { id } = await params;
   const memberId = Number(id);
   if (!Number.isInteger(memberId) || memberId <= 0) notFound();
@@ -168,3 +171,6 @@ export default async function MpPmqsPage({ params }: { params: Promise<{ id: str
     </OpenGovShell>
   );
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

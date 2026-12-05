@@ -4,6 +4,7 @@ import MagazineLoginClient from './MagazineLoginClient';
 import OpenGovShell from '../components/OpenGovShell';
 import BackLink from '../components/BackLink';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 export const metadata: Metadata = {
   title: 'Sign in',
   description: 'Sign in or create an account on opengovt.',
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  await noVercelSave();
   return (
     <OpenGovShell pageStamp="Account">
       <BackLink

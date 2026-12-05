@@ -11,12 +11,14 @@ import FoldNotes from '../../../components/FoldNotes';
 import { panelNotes, panelSources } from '@/lib/panel-sources';
 import { getSubpageCouncil } from '@/lib/council-subpage';
 
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: rebuilt only when council data changes (council-data and table tags), or on a deploy  // a week (owner, 30 Oct 2026, cache Stage 2a part 4): the council syncs refresh the council routes on a real new release
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 const INK = '#14100d';
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { slug } = await params;
   const d = await getSubpageCouncil(slug);
   if (!d) return { title: 'Schools' };
@@ -28,6 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function CouncilSchoolsPage({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const d = await getSubpageCouncil(slug);
   // Ofsted figures are for education authorities in England; a district's schools are on its county's page.
@@ -49,3 +52,6 @@ export default async function CouncilSchoolsPage({ params }: { params: Promise<{
     </OpenGovShell>
   );
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

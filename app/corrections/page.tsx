@@ -5,6 +5,7 @@ import BackLink from '../components/BackLink';
 import { allEditorials, getEditorial } from '@/lib/editorials-source';
 import { CORRECTIONS_PARAGRAPHS, NO_CORRECTIONS, correctionsFrom } from '@/lib/corrections';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 // ENTRY 1013 (owner approved 13:39, 4 Dec 2026): the corrections page, the owner's text word for word (lib/corrections.ts),
 // then every piece corrected in the last 12 months, newest first: date, the headline linked to the piece, and the dated
 // correction note's own text. The layout of /editorial-standards and /about (no new design). In the sitemap; linked from
@@ -26,6 +27,7 @@ function withEmail(text: string) {
 }
 
 export default async function CorrectionsPage() {
+  await noVercelSave();
   // A failed read shows the text without the list rather than failing the page, and says nothing about corrections.
   // The cached list keeps the notes' dates only (lib/editorials-source.ts), so each piece with a note is read in full
   // (its own cached read) for the notes' text: about ten pieces.

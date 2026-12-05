@@ -6,16 +6,19 @@ import { notFound } from 'next/navigation';
 import { SHOW_DEMO_PAGES, HIDDEN_PAGE_METADATA } from '@/lib/feature-flags';
 import type { Metadata } from 'next';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 const PAGE_METADATA: Metadata = {
   title: "opengovt",
   robots: { index: false, follow: false },
 };
 // While hidden, the page says what a missing page says (not-found title, noindex), not its own title.
 export async function generateMetadata(): Promise<Metadata> {
+  await noVercelSave();
   return SHOW_DEMO_PAGES ? PAGE_METADATA : HIDDEN_PAGE_METADATA;
 }
 
-export default function FolderBgPage() {
+export default async function FolderBgPage() {
+  await noVercelSave();
   if (!SHOW_DEMO_PAGES) notFound(); // hidden (lib/feature-flags.ts)
   return (
     <div

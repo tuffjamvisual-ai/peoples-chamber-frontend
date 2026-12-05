@@ -4,12 +4,17 @@
 import type { Metadata } from 'next';
 import { permanentRedirect } from 'next/navigation';
 
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: static; the redirect does not depend on data
-export function generateStaticParams() { return []; }
+function staticParams() { return []; }
 
 export const metadata: Metadata = { title: 'Sources', robots: { index: false, follow: true } };
 
 export default async function BriefingSourcesPage({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   permanentRedirect(`/briefings/${slug}#sources`);
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

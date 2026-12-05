@@ -19,14 +19,16 @@ import { whySentence } from '../why';
 import WhyFold from '../WhyFold';
 import { ALL_MEASURES_ID, OpenFoldOnHash } from '../AllMeasuresLink';
 
+import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
 export const revalidate = false; // A16: static data, rebuilt only on a deploy
 export const dynamicParams = false;
 
-export function generateStaticParams() {
+function staticParams() {
   return AREAS.map((a) => ({ slug: a.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { slug } = await params;
   const a = bySlug.get(slug);
   if (!a) return {};
@@ -44,6 +46,7 @@ function MeasureLine({ m, a, mark }: { m: Measure; a: Area; mark: string }) {
 }
 
 export default async function AreaScorePage({ params }: { params: Promise<{ slug: string }> }) {
+  await noVercelSave();
   const { slug } = await params;
   const a = bySlug.get(slug);
   if (!a) notFound();
@@ -124,3 +127,6 @@ export default async function AreaScorePage({ params }: { params: Promise<{ slug
     </OpenGovShell>
   );
 }
+
+// ENTRY 1084 C5: no generateStaticParams on Vercel (lib/vercel-no-save.ts macOnlyParams), so the page renders per request there.
+export const generateStaticParams = macOnlyParams(staticParams);

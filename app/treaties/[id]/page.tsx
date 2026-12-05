@@ -9,10 +9,12 @@ import BackLink from '../../components/BackLink';
 import { getTreaty, isApiId, fmtDate, scrutinyLabel } from '@/lib/si-treaties-data';
 import ParliamentSourceCredit from '../../components/ParliamentSourceCredit';
 
+import { noVercelSave } from '@/lib/vercel-no-save';
 // One treaty laid before Parliament under CRaG, with its timeline (report 81), from the treaties table.
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  await noVercelSave();
   const { id } = await params;
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
   if (!isApiId(id)) notFound();
@@ -33,6 +35,7 @@ const HAIRLINE = 'rgba(20,16,13,0.25)';
 const MONO = 'var(--font-special-elite), monospace';
 
 export default async function TreatyPage({ params }: { params: Promise<{ id: string }> }) {
+  await noVercelSave();
   const { id } = await params;
   if (!isApiId(id)) notFound();
   const t = await getTreaty(id);
