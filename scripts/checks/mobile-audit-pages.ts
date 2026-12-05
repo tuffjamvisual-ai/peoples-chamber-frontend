@@ -16,9 +16,7 @@ const arg = (n: string) => { const i = process.argv.indexOf(`--${n}`); return i 
 const BASE = arg('base') ?? 'http://localhost:3100';
 
 const EXCLUDED: Record<string, string> = {
-  '/admin/users': 'admin',
-  '/folder-bg': 'test', '/homepage-v2': 'test',   '/new2': 'test', '/preview-2': 'test', '/preview-4': 'test', '/preview-5': 'test',
-  '/preview-footer': 'test', '/template': 'test', '/unite-kingdom': 'test',
+  '/admin/users': 'admin', '/unite-kingdom': 'test',
   '/preview/briefings/[slug]': 'private', '/preview/briefings/[slug]/sources': 'private', '/preview/editorials/[slug]': 'private', '/preview/editorials/[slug]/sources': 'private', '/preview/programmes/[slug]': 'private',
   '/login': 'noindex', '/reset-password': 'noindex', '/preferences': 'noindex', '/feedback': 'noindex', '/tools/welfare/search': 'noindex',
   '/councils/league-table': 'noindex', '/your-tax-pound': 'noindex (hidden)', '/budget-trade-offs': 'noindex (hidden)', '/news/[slug]': 'noindex',

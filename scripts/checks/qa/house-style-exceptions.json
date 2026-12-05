@@ -15,11 +15,7 @@
   "A - Z Directory"
  ],
  "skip_files": [
-  "app/internal/",
-  "app/preview-2/",
-  "app/preview-4/",
-  "app/preview-5/",
-  "app/preview-footer/"
+  "app/internal/"
  ],
  "time_words_allow": [
   "Present Value",
