@@ -142,15 +142,15 @@ const LONG_TAIL_CDN: [string, string[]][] = [
 // old revalidate gave, then serves it stale for the same again while it fetches a fresh one (headers() below). The CDN
 // keys on the full address, query included. Tag 'api-cdn' purges them all (revalidateTag('api-cdn', 'max')).
 // ENTRY 1084 C6 (owner, 5 Dec 2026 12:51): the share images keep no saved copy on Vercel either (each route is 'force-dynamic');
-// the CDN holds each one for the period its old revalidate gave (static ones a day; 'false' a week). The address carries ?v=
+// the CDN holds each one for the same period the Worker keeps it at Cloudflare (optd pages.mjs OG_HOLD, ENTRY T3-6). The address carries ?v=
 // (the piece's update time), so a changed piece gets a new image address. Tag 'og-cdn' purges them all.
 const OG_CDN: [string, number][] = [
   ['/opengraph-image', 86400],
   ['/this-week/opengraph-image', 600],
   ['/editorials/:slug/opengraph-image', 86400],
-  ['/briefings/:slug/opengraph-image', 604800],
+  ['/briefings/:slug/opengraph-image', 86400],
   ['/councils/:slug/opengraph-image', 604800],
-  ['/council-areas/lowest-scores/opengraph-image', 86400],
+  ['/council-areas/lowest-scores/opengraph-image', 604800],
   ['/organisations/:slug/opengraph-image', 86400],
   ['/bills/:id/opengraph-image', 604800],
 ];
