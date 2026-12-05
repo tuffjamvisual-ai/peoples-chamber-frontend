@@ -1,9 +1,9 @@
 // The single way the site gets editorials (owner's approval, 29 Oct 2026, "go stage B"). The editorials table is the
 // only copy (Stage D, owner, 5 Nov 2026): read with the server key (server only), rebuilt into EditorialEntry objects,
 // unpublished rows left out, in registry_order; topic lists from topic_positions. Reads go through unstable_cache for a
-// week under the 'editorials' tag (one piece by slug also under 'editorial:<slug>'), deduplicated within a render by
-// React cache, and refreshed by node scripts/revalidate.js --tag editorials after a publish (scripts/publish-editorial.ts
-// does it). MP and bill pages read only the pieces linked to them (cache Stage 2a, owner, 30 Oct 2026), under
+// week: the index and lists under 'editorials', one piece by slug under 'editorial:<slug>' and 'editorial-pieces' (ENTRY 1080),
+// deduplicated within a render by React cache. scripts/publish-editorial.ts refreshes them after a write; after a hand
+// database change run node scripts/revalidate.js --tag editorials --tag editorial-pieces. MP and bill pages read only the pieces linked to them (cache Stage 2a, owner, 30 Oct 2026), under
 // 'editorial-links:mp:<id>' and 'editorial-links:bill:<id>' and not 'editorials', so a publish rebuilds only the MP and
 // bill pages the piece names, before or after the change. Nothing here reads cookies, headers or no-store.
 // If the database cannot be read, a read throws: a page already built keeps being served, and any other shows

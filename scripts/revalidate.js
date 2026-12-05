@@ -11,7 +11,8 @@
 // On a GitHub runner there is no .env.local: CRON_SECRET comes from the environment, and dotenv may not be installed.
 //
 // The site is NEXT_PUBLIC_SITE_URL or SITE_URL from .env.local if set, else https://www.opengovt.uk.
-// After any editorial database sync, run: node scripts/revalidate.js --tag editorials
+// After any editorial database sync, run: node scripts/revalidate.js --tag editorials --tag editorial-pieces
+// (ENTRY 1080: 'editorials' is the lists only; 'editorial-pieces' is every piece's own body read.)
 
 'use strict';
 try {
