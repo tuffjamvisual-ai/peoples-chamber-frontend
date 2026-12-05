@@ -23,7 +23,7 @@ const paragraphs = [
   `We apply the same standards to every political party, government department and public body, regardless of who is in power.`,
   `Our reporting is grounded in public records, with sources available for readers to examine for themselves. Where the evidence establishes failure, we say so. Where it does not, we do not pretend otherwise.`,
   `Readers can cast their own votes on the same Commons divisions faced by MPs and compare their choices with those of their elected representative.`,
-  `MP profiles use caricatures instead of official portraits because politics already comes with enough image management. We are not here to add to it.`,
+  `MP profiles use caricatures instead of official portraits because politics already comes with enough image management.`,
   `Our articles are published under the opengovt name, without individual bylines. The work should stand or fall on its accuracy. Every investigation is checked against the public record before publication. Errors are corrected. The editor, John Sanders, is responsible for everything we publish.`,
   `opengovt is independent and self funded, with optional reader donations. It is not part of Parliament, GOV.UK or any government body. It receives no government funding and has no political party affiliation.`,
 ];
