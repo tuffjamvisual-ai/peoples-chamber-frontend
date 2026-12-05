@@ -34,6 +34,7 @@ import { departments } from '../lib/departments/index';
 import { strayDash } from './style-dash';
 import { bodyLinks } from './body-links';
 import { rowFor, canon, SQL_TYPES, dollarTag, type Placement } from './editorial-row';
+import { indexEntryOf } from '../lib/editorials/list-entry';
 
 config({ path: '.env.local', quiet: true });
 
@@ -292,11 +293,20 @@ ${apply ? 'COMMIT' : 'ROLLBACK'};
   const oldDepts = ((existing?.related_dept_slugs as string[] | null) ?? []);
   const allMembers = [...new Set([...oldMembers, ...memberIds])].sort((a, b) => a - b);
   const allBills = [...new Set([...oldBills, ...billIds])].sort((a, b) => a - b);
-  const tags = ['editorials', `editorial:${piece.slug}`, ...allMembers.map((m) => `editorial-links:mp:${m}`), ...allBills.map((b) => `editorial-links:bill:${b}`)];
+  // ENTRY 1080 (T1, 5 Dec 2026): 'editorials' (the index every list, the site search index, read next, feeds and sitemaps
+  // are built from) and the list pages are refreshed ONLY when this write changes what the index keeps for the piece
+  // (lib/editorials/list-entry.ts: headline, summary, standfirst, kicker, lede, word count, links, topics...), or its
+  // order or visibility, or it is new. A body edit that leaves those alone refreshes only the piece's own tag and pages.
+  const merged = existing ? { ...existing, ...(row as Record<string, unknown>) } : null;
+  const listChanged = !existing || canon(indexEntryOf(existing)) !== canon(indexEntryOf(merged!))
+    || ['unpublished', 'registry_order', 'topic_slugs', 'topic_positions'].some((k) => changed.includes(k));
+  console.log(`  index entry ${listChanged ? 'CHANGES: the lists (tag editorials) are refreshed' : 'unchanged: the lists are not refreshed'}`);
+  const bodyChanged = !existing || changed.includes('body_text');
+  const tags = [...(listChanged ? ['editorials'] : bodyChanged ? ['editorials-search-words'] : []), `editorial:${piece.slug}`, ...allMembers.map((m) => `editorial-links:mp:${m}`), ...allBills.map((b) => `editorial-links:bill:${b}`)];
   const paths = [
-    `/${kind}/${piece.slug}`, `/${kind}/${piece.slug}/sources`, '/reports', '/', '/feed.xml', '/sitemap.xml',
-    ...[...new Set([...storedTopics, ...wanted])].map((t) => `/topics/${t}`),
-    ...[...new Set([...oldDepts, ...(piece.relatedDeptSlugs ?? [])])].map((d) => `/departments/${d}`),
+    `/${kind}/${piece.slug}`, `/${kind}/${piece.slug}/sources`, ...(listChanged ? ['/reports', '/', '/feed.xml', '/sitemap.xml'] : []),
+    ...(listChanged ? [...new Set([...storedTopics, ...wanted])].map((t) => `/topics/${t}`) : []),
+    ...(listChanged ? [...new Set([...oldDepts, ...(piece.relatedDeptSlugs ?? [])])].map((d) => `/departments/${d}`) : []),
     ...allMembers.flatMap((m) => [`/mps/${m}`, `/mps/${m}/reports`]),
     ...allBills.map((b) => `/bills/${b}`),
     // Council pages list the reports that name them (Related, 3 Nov 2026): before and after the change.

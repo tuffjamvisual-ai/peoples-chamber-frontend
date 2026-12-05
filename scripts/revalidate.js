@@ -3,6 +3,7 @@
 // POSTs {"paths": [...], "tags": [...]} to /api/revalidate with the CRON_SECRET from .env.local (never printed).
 //
 //   node scripts/revalidate.js --tag editorials
+//   node scripts/revalidate.js --tag editorial-pieces                         (ENTRY 1080: every piece's own body; 'editorials' is the lists only)
 //   node scripts/revalidate.js --path /mps/4527 --path /bills/2937
 //   node scripts/revalidate.js --base http://127.0.0.1:3001 --tag editorials     (a local server, for tests)
 //   node scripts/revalidate.js --paths-file lib/nightly-refresh-pages.json       (the "paths" list in a JSON file)

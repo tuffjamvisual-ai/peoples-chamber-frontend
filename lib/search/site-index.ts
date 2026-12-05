@@ -53,6 +53,8 @@ async function build(): Promise<SiteEntry[]> {
 }
 
 // Shared by every server instance; a day, and refreshed when any of these tables is written.
+// ENTRY 1080: 'editorials' here is refreshed by scripts/publish-editorial.ts only when a piece's index entry changes (a new
+// piece, a headline, summary or order change), no longer on every body edit, so /search rebuilds this far less often.
 const siteIndex = unstable_cache(build, ['site-suggest-index-v2'], {
   revalidate: 86400,
   tags: [...tableTags('mps', 'constituencies', 'councils', 'peers', 'bill'), 'editorials'],
