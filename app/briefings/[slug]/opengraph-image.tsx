@@ -12,6 +12,8 @@ import { tableTags } from '@/lib/source-tags';
 export const alt = 'Briefing headline from opengovt';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
+// ENTRY 1084 C6: no saved copy on Vercel (force-dynamic, no ISR write); Vercel's CDN holds the image instead (next.config.ts OG_CDN).
+export const dynamic = 'force-dynamic';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {

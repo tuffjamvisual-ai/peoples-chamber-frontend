@@ -141,6 +141,19 @@ const LONG_TAIL_CDN: [string, string[]][] = [
 // copy on Vercel (each is 'force-dynamic', so no ISR write). Vercel's CDN holds each response instead for the period its
 // old revalidate gave, then serves it stale for the same again while it fetches a fresh one (headers() below). The CDN
 // keys on the full address, query included. Tag 'api-cdn' purges them all (revalidateTag('api-cdn', 'max')).
+// ENTRY 1084 C6 (owner, 5 Dec 2026 12:51): the share images keep no saved copy on Vercel either (each route is 'force-dynamic');
+// the CDN holds each one for the period its old revalidate gave (static ones a day; 'false' a week). The address carries ?v=
+// (the piece's update time), so a changed piece gets a new image address. Tag 'og-cdn' purges them all.
+const OG_CDN: [string, number][] = [
+  ['/opengraph-image', 86400],
+  ['/this-week/opengraph-image', 600],
+  ['/editorials/:slug/opengraph-image', 86400],
+  ['/briefings/:slug/opengraph-image', 604800],
+  ['/councils/:slug/opengraph-image', 604800],
+  ['/council-areas/lowest-scores/opengraph-image', 86400],
+  ['/organisations/:slug/opengraph-image', 86400],
+  ['/bills/:id/opengraph-image', 604800],
+];
 const API_CDN: [string, number][] = [
   ['/api/mps/:id/expenses', 3600],
   ['/api/mps/:id/donations', 21600],
@@ -392,6 +405,11 @@ const nextConfig: NextConfig = {
       // Next.js sets 'private, no-store' as the Cache-Control of a dynamic page, so browsers and other caches keep nothing.
       // A data change shows after the next sync: each response carries Vercel-Cache-Tag (LONG_TAIL_CDN above), which the syncs' revalidateTag purges; a deploy starts empty.
       // Sibling list and search pages are left out by name.
+      // ENTRY 1084 C6: the share images, held by Vercel's CDN instead of saved copies.
+      ...OG_CDN.map(([source, seconds]) => ({ source, headers: [
+        { key: 'Vercel-CDN-Cache-Control', value: `max-age=${seconds}, stale-while-revalidate=${seconds}` },
+        { key: 'Vercel-Cache-Tag', value: 'og-cdn' },
+      ] })),
       // ENTRY 1046 C1: the API routes above, held by Vercel's CDN instead of saved copies.
       ...API_CDN.map(([source, seconds]) => ({ source, headers: [
         { key: 'Vercel-CDN-Cache-Control', value: `max-age=${seconds}, stale-while-revalidate=${seconds}` },

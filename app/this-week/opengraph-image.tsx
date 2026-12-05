@@ -7,7 +7,8 @@ import { ogCard } from '@/lib/og-card';
 export const alt = 'This week in Parliament, from opengovt';
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
-export const revalidate = 600;
+// ENTRY 1084 C6: no saved copy on Vercel (force-dynamic, no ISR write); Vercel's CDN holds the image instead (next.config.ts OG_CDN).
+export const dynamic = 'force-dynamic';
 
 const londonYmd = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
 
