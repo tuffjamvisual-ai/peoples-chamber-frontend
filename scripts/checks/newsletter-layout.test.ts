@@ -3,8 +3,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseIssue, emailFor, unsubscribeUrl } from '../../lib/newsletter-issue';
-import { PHOTO_VERSION } from '../../lib/newsletter-layout';
+import { parseIssue, emailFor, unsubscribeUrl, UNSUBSCRIBE_PLACEHOLDER, type Issue } from '../../lib/newsletter-issue';
+import { PHOTO_VERSION, layoutHtml } from '../../lib/newsletter-layout';
+import { withOverdue } from '../../lib/newsletter-template';
+import type { Person } from '../../lib/newsletter-template';
 
 const issue = [
   'Subject: Tag, you’re not it',
@@ -58,8 +60,14 @@ const issue = [
 
 const tok = 'abc';
 const people = [{ name: 'Alex Norris', id: 4641 }];
-const e = emailFor(parseIssue(issue), tok, '', '2026-11-29', people);
-const h = e.html;
+// ENTRY 1123: the email is the folder layout again (issueHtmlFolder); these tests keep checking the magazine layout itself, built with
+// emailFor()'s own steps (overdue days, the subscriber's unsubscribe link) but through layoutHtml.
+const magazine = (raw: string, who: Person[] = []) => {
+  const dated: Issue = withOverdue(parseIssue(raw), '2026-11-29');
+  return layoutHtml({ ...dated, body: dated.body.split(UNSUBSCRIBE_PLACEHOLDER).join(unsubscribeUrl(tok)) }, who);
+};
+const h = magazine(issue, people);
+const e = emailFor(parseIssue(issue), tok, '', '2026-11-29', people); // headers and plain text: the same in either layout
 
 test('email safe: tables and inline styles, 600px, no flex or grid, phone rules, light scheme', () => {
   assert.ok(h.includes('max-width:600px') && h.includes('<!--[if mso]><table role="presentation" width="600"'));
@@ -86,7 +94,7 @@ test('caricatures: polaroid with a fresh picture address, alt text, title captio
   assert.ok(h.includes('src="https://www.opengovt.uk/newsletter/mps/4641.jpg?v=2026-11-29"'));
   assert.ok(h.includes('alt="Alex Norris"') && h.includes('Alex Norris, Justice Secretary'));
   assert.ok(h.includes('max-width:168px;height:auto') && h.includes('td.ogw-pol{width:50%!important'));
-  assert.ok(!emailFor(parseIssue(issue), tok, '', '2026-11-29').html.includes('newsletter/mps/'), 'no people, no pictures');
+  assert.ok(!magazine(issue).includes('newsletter/mps/'), 'no people, no pictures');
 });
 
 test('still waiting: the big day count; failings as cards with arrow links', () => {

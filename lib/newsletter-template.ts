@@ -105,10 +105,10 @@ type Section = { heading: string; blocks: string[] };
 // checked that the page exists. web: render that web copy itself (no link to itself, noindex, and the footer's
 // unsubscribe link goes to the newsletter page, as a web copy belongs to no subscriber).
 export type HtmlOptions = { webUrl?: string; web?: boolean };
-// ENTRY 865: the magazine layout (lib/newsletter-layout.ts) is the email from 6 Dec 2026; the folder layout below is
-// kept as issueHtmlFolder (the way back: point issueHtml at it again).
+// ENTRY 1123 (owner 6 Dec 2026, "i want to use the old layout from then"): the email is the folder layout again (issueHtmlFolder,
+// as sent 15 to 29 Nov). The ENTRY 865 magazine layout stays in lib/newsletter-layout.ts, unused (layoutHtml), so either can be chosen here.
 export function issueHtml(issue: Issue, people: Person[] = [], opts: HtmlOptions = {}): string {
-  return layoutHtml(issue, people, opts);
+  return issueHtmlFolder(issue, people, opts);
 }
 export function issueHtmlFolder(issue: Issue, people: Person[] = [], opts: HtmlOptions = {}): string {
   let signoff = '';
