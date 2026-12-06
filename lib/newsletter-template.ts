@@ -44,7 +44,8 @@ export const LOGO_URL = 'https://www.opengovt.uk/newsletter/logo.png';
 
 // Tighter text (T1-NLTIGHT, owner approved 14 Nov 2026, COWORK-TO-T1 ENTRY 95): line height 1.45 (was 1.6), 10px between
 // paragraphs (was 14px), letters -0.2px closer.
-const BODY = `font-family:${TYPE};font-size:16px;line-height:1.45;letter-spacing:-0.2px;color:${INK};margin:0 0 10px`;
+// ENTRY 1132 (owner 6 Dec 2026, 'tighten the gap between words'): the body text takes the lead-in lines' word-spacing (-2px), inline.
+const BODY = `font-family:${TYPE};font-size:16px;line-height:1.45;letter-spacing:-0.2px;word-spacing:-2px;color:${INK};margin:0 0 10px`;
 // Section headings: red typewriter capitals, not bold (T1-NLHEAD, owner approved 14 Nov 2026, COWORK-TO-T1 ENTRY 88; they
 // were Bebas Neue 24px). 20px on every screen (there is no phone style for headings).
 // ENTRY 95: bold, letter spacing 1px (was 2px), 22px above and 6px below (was 28px and 8px).
