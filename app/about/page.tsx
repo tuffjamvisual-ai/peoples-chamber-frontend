@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import OpenGovShell from '../components/OpenGovShell';
 import BackLink from '../components/BackLink';
 import Link from 'next/link';
+import { Fragment } from 'react';
 
 import { noVercelSave } from '@/lib/vercel-no-save';
 export const metadata: Metadata = {
@@ -30,6 +31,10 @@ const paragraphs = [
 
 // Moved here from the homepage About block (audit reassessment, 16 Oct 2026), which is now one line.
 const NAME_NOTE = `We changed our name to opengovt in 2026 as a courtesy, to avoid confusion with another organisation.`;
+// ENTRY 1157 (owner, 6 Dec 2026, word for word): two lines added, each its own paragraph. The first is drawn straight after its paragraph
+// (not added to the list), so every existing paragraph keeps its tilt.
+const AFTER_QUESTIONS = `These are, we appreciate, questions government finds inconvenient.`;
+const NAME_NOTE_2 = `Government generates quite enough confusion without our help.`;
 
 export default async function AboutPage() {
   await noVercelSave();
@@ -57,7 +62,8 @@ export default async function AboutPage() {
             const tilt = idx % 4;
             const rot = tilt === 0 ? '0.08deg' : tilt === 1 ? '-0.12deg' : tilt === 2 ? '0.1deg' : '-0.08deg';
             return (
-              <p key={idx} style={{ marginBottom: '20px', transform: `rotate(${rot})` }}>
+              <Fragment key={idx}>
+              <p style={{ marginBottom: '20px', transform: `rotate(${rot})` }}>
                 {para}
                 {/* ENTRY 1012 (owner, 4 Dec 2026): one sentence at the end of the method paragraph, linking the editorial standards page. */}
                 {para.startsWith('Our reporting is grounded in public records') && (
@@ -66,10 +72,15 @@ export default async function AboutPage() {
                     <Link href="/corrections" style={{ color: 'inherit', textDecoration: 'underline' }}>See our corrections.</Link></>
                 )}
               </p>
+              {para.startsWith('What was promised? What was delivered?') && (
+                <p style={{ marginBottom: '20px', transform: 'rotate(-0.1deg)' }}>{AFTER_QUESTIONS}</p>
+              )}
+              </Fragment>
             );
           })}
           <h2 style={{ fontSize: '1.1em', fontWeight: 'bold', marginTop: '28px', marginBottom: '6px' }}>A note on our name</h2>
           <p style={{ marginBottom: '20px' }}>{NAME_NOTE}</p>
+          <p style={{ marginBottom: '20px' }}>{NAME_NOTE_2}</p>
         </div>
       </article>
 
