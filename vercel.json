@@ -117,14 +117,6 @@
       "schedule": "7 10 * * 0"
     },
     {
-      "path": "/api/sync-electoral-commission-donations",
-      "schedule": "13 2 * * 0"
-    },
-    {
-      "path": "/api/sweep-electoral-commission-donations",
-      "schedule": "17 21 * * *"
-    },
-    {
       "path": "/api/sync-commons-votes-api",
       "schedule": "23 9 * * *"
     },
