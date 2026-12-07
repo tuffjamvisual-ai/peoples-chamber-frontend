@@ -1,22 +1,33 @@
-// ENTRY 1222 (owner, 7 Dec 2026): the 'specifically related' test (lib/related-words.ts).
+// ENTRY 1222/1222a (owner, 7 Dec 2026): 'specifically related' (lib/related-words.ts): a shared specific name or a shared
+// subject group; never common words, never a topic hub alone.
 //   npx tsx --tsconfig tsconfig.json --test scripts/checks/related-words.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MIN_SHARED, significantWords, sharedWords } from '../../lib/related-words';
+import { namesOf, relatedBy } from '../../lib/related-words';
 
-test('dates, months, years, numbers and everyday words are not significant', () => {
-  const w = significantWords({ headline: 'Three Councils Told in December 2026 Before the Record Year', standfirst: 'They were warned, 12 times, and still answered questions.' });
-  for (const x of ['three', 'told', 'december', '2026', 'before', 'record', 'year', 'warned', 'still', 'question']) assert.ok(![...w].some((v) => v.startsWith(x.slice(0, 5))), x);
-  assert.ok(w.has('council'));
+const p = (slug: string, standfirst: string, summary = '') => ({ slug, standfirst, summary });
+
+test('names: people, organisations and places; not sentence starts, months, titles or ubiquitous bodies', () => {
+  const n = namesOf(p('x', 'Andy Burnham took loans from Manchester City owners. The Home Office and NS&I said nothing in December. Ministers told Parliament.'));
+  for (const k of ['andy burnham', 'burnham', 'manchester city', 'manchester', 'ns&i']) assert.ok(n.has(k), k);
+  for (const k of ['andy', 'the', 'home', 'office', 'december', 'ministers', 'parliament', 'city']) assert.ok(!n.has(k), k);
 });
 
-test('names and subjects are significant and shared counts them once each', () => {
-  const a = significantWords({ headline: 'Peter Mandelson Was Vetted', standfirst: 'Security vetting advice was overruled.' });
-  assert.equal(sharedWords(a, { headline: 'Peter Mandelson Given Security Clearance Against Vetting Advice' }), 5);
-  assert.equal(sharedWords(a, { headline: 'Rail Fares Rise Again' }), 0);
+test('a shared name alone is enough (no subject group needed)', () => {
+  const r = relatedBy(p('a1', 'Andy Burnham borrowed from Sheikh Mansour.'), p('a2', 'Declared gifts to Andy Burnham vanished from the registers.'));
+  assert.ok(r && r.names.includes('burnham'));
 });
 
-test('one shared word is not enough under MIN_SHARED', () => {
-  const a = significantWords({ headline: 'Child Rape Law Gap', standfirst: '' });
-  assert.ok(sharedWords(a, { headline: 'No Statutory Paid Leave for Parents of a Seriously Ill Child' }) < MIN_SHARED);
+test('common words alone never qualify (child, council, parents)', () => {
+  assert.equal(relatedBy(p('b1', 'The law on child rape has a gap, the council was told.'), p('b2', 'Parents of a seriously ill child get no paid leave; the council said so.')), null);
+});
+
+test('a shared first name alone is not a shared name', () => {
+  assert.equal(relatedBy(p('c1', 'Peter Mandelson was cleared against vetting advice.'), p('c2', 'Peter Kyle answered on AI safety tests.')), null);
+});
+
+test('numbers, leading "the" and subject words are not names', () => {
+  const n = namesOf(p('d', 'It took 14 months. The MOD and the Information Commissioner said Universal Credit and the Spending Review in 2027 would help.'));
+  for (const k of ['14', '2027', 'the mod', 'commissioner', 'universal credit', 'spending review']) assert.ok(!n.has(k), k);
+  assert.ok(n.has('mod'));
 });

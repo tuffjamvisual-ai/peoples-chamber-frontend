@@ -6,14 +6,14 @@
 //   Council page:   up to three reports that link to the council.
 import { supabase } from '@/lib/supabase';
 import { displayMpName } from '@/lib/mp-name';
-import { editorialSet, topicsOfIn, allEditorials } from '@/lib/editorials-source';
+import { editorialSet, allEditorials } from '@/lib/editorials-source';
 import { councilSlugsOf } from '@/lib/editorials/council-slugs';
 import type { EditorialEntry } from '@/lib/editorials/types';
 import { tagged } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
 import { cachedQuery } from '@/lib/tagged-read';
 import { COUNCIL_DATA_TAG } from '@/lib/page-reads';
-import { MIN_SHARED, significantWords, sharedWords } from '@/lib/related-words';
+import { relatedArticles } from '@/lib/related-words';
 
 export type RelatedLink = { href: string; label: string };
 const MAX = 4;
@@ -74,16 +74,10 @@ export async function editorialRelated(piece: EditorialEntry, mps: { memberId: n
       for (const s of slugs) if (bySlug.get(s)) add({ href: `/councils/${s}`, label: bySlug.get(s)! });
     }
     if (links.length < MAX) {
+      // ENTRY 1222/1222a (owner, 7 Dec 2026): no longer every article on the same topic hub, newest first; only articles
+      // that share a specific name or subject group with the piece (lib/related-words.ts), most shared names first.
       const set = await editorialSet();
-      const onTopic = new Set(topicsOfIn(set, piece.slug).flatMap((t) => set.topicSlugs[t] ?? []));
-      onTopic.delete(piece.slug);
-      // ENTRY 1222 (owner, 7 Dec 2026): a shared topic hub alone is not enough; the article must also share at least
-      // MIN_SHARED significant words (lib/related-words.ts). Most shared words first, then newest.
-      const mine = significantWords(piece);
-      const others = [...onTopic].map((s) => set.bySlug[s]).filter(Boolean)
-        .map((e) => ({ e, n: sharedWords(mine, e) })).filter((x) => x.n >= MIN_SHARED)
-        .sort((a, b) => b.n - a.n || newestFirst(a.e, b.e)).map((x) => x.e);
-      for (const e of others) add({ href: editorialHref(e), label: e.headline });
+      for (const e of relatedArticles(piece, set.list)) add({ href: editorialHref(e), label: e.headline });
     }
   } catch (e) {
     console.error(`/editorials/${piece.slug} related:`, e instanceof Error ? e.message : String(e));

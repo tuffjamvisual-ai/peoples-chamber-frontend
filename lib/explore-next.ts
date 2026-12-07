@@ -3,8 +3,7 @@
 import { editorialSet, type EditorialListEntry } from '@/lib/editorials-source';
 import { topics } from '@/lib/topics';
 import type { EditorialEntry } from '@/lib/editorials/types';
-import { subjectsOf } from '@/lib/editorials/subjects';
-import { MIN_SHARED, significantWords, sharedWords } from '@/lib/related-words';
+import { relatedArticles } from '@/lib/related-words';
 
 export type ExploreItem = { href: string; label: string; note?: string };
 
@@ -48,26 +47,15 @@ export async function exploreNextSelection(piece: EditorialEntry): Promise<{
   // Read next (audit reassessment, 16 Oct 2026): only pieces that continue the reader's
   // subject are offered as "More investigations": hand-picked first, then pieces ranked by
   // shared subject groups (lib/editorials/subjects.ts), shared topic hubs (lib/topics.ts),
-  // shared headline words and date. Places left stay empty (ENTRY 1222: no newest-pieces fill).
+  // shared headline words and date. Since ENTRY 1222/1222a (7 Dec 2026): shared names or subject group only, and
+  // places left stay empty (no newest-pieces fill).
   const all = set.list.filter((e) => e.slug !== piece.slug && (e.kind === 'briefing') === isBriefing);
   const byDate = (a: EditorialListEntry, b: EditorialListEntry) => (b.publishedAt || '').localeCompare(a.publishedAt || '');
   const picked = (piece.readNext || []).map((s) => editorials[s]).filter((e): e is EditorialListEntry => !!e && e.slug !== piece.slug);
   const used = new Set(picked.map((e) => e.slug));
-  // ENTRY 1222 (owner, 7 Dec 2026): related only if it shares a subject group or topic hub AND at least MIN_SHARED
-  // significant words (lib/related-words.ts); ranked by shared words first. No newest-pieces fill.
-  const mineSig = significantWords(piece);
-  const overlap = (e: EditorialListEntry) => sharedWords(mineSig, e);
-  const mySubjects = new Set(subjectsOf(piece.slug));
-  const sharedSubjects = (e: EditorialListEntry) => subjectsOf(e.slug).filter((s) => mySubjects.has(s)).length;
-  const sharedTopics = (e: EditorialListEntry) => pieceTopics.filter((t) => inTopic(t, e.slug)).length;
-  // Topic hubs are broad (Housing also holds council-finance pieces), so a shared group or hub is not enough on its own
-  // (ENTRY 1222): shared significant words rank first, then shared subject groups, topic hubs, then date.
-  const related = all
-    .filter((e) => !used.has(e.slug))
-    .map((e) => ({ e, s: sharedSubjects(e), t: sharedTopics(e), n: overlap(e) }))
-    .filter((x) => (x.s > 0 || x.t > 0) && x.n >= MIN_SHARED)
-    .sort((a, b) => b.n - a.n || b.s - a.s || b.t - a.t || byDate(a.e, b.e))
-    .map((x) => x.e);
+  // ENTRY 1222/1222a (owner, 7 Dec 2026): related only if it shares a specific name or a subject group with the piece
+  // (lib/related-words.ts); a shared topic hub or common words alone never count. Most shared names first.
+  const related = relatedArticles(piece, all, used);
   const next = [...picked, ...related].slice(0, 3);
   for (const e of next) used.add(e.slug);
   const base = isBriefing ? '/briefings' : '/editorials';
