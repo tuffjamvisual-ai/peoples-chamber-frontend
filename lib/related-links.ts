@@ -13,6 +13,7 @@ import { tagged } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
 import { cachedQuery } from '@/lib/tagged-read';
 import { COUNCIL_DATA_TAG } from '@/lib/page-reads';
+import { MIN_SHARED, significantWords, sharedWords } from '@/lib/related-words';
 
 export type RelatedLink = { href: string; label: string };
 const MAX = 4;
@@ -76,7 +77,12 @@ export async function editorialRelated(piece: EditorialEntry, mps: { memberId: n
       const set = await editorialSet();
       const onTopic = new Set(topicsOfIn(set, piece.slug).flatMap((t) => set.topicSlugs[t] ?? []));
       onTopic.delete(piece.slug);
-      const others = [...onTopic].map((s) => set.bySlug[s]).filter(Boolean).sort(newestFirst);
+      // ENTRY 1222 (owner, 7 Dec 2026): a shared topic hub alone is not enough; the article must also share at least
+      // MIN_SHARED significant words (lib/related-words.ts). Most shared words first, then newest.
+      const mine = significantWords(piece);
+      const others = [...onTopic].map((s) => set.bySlug[s]).filter(Boolean)
+        .map((e) => ({ e, n: sharedWords(mine, e) })).filter((x) => x.n >= MIN_SHARED)
+        .sort((a, b) => b.n - a.n || newestFirst(a.e, b.e)).map((x) => x.e);
       for (const e of others) add({ href: editorialHref(e), label: e.headline });
     }
   } catch (e) {

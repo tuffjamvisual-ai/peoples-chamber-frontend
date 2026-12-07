@@ -14,14 +14,15 @@ const HAIRLINE = 'rgba(20,16,13,0.18)';
 export const RELATED_MAX = 3;
 
 export default async function ExploreNext({ piece, lead = [] }: { piece: EditorialEntry; lead?: { href: string; label: string }[] }) {
-  const { base, data, next, latest, picked } = await exploreNextSelection(piece);
+  const { base, data, next, picked } = await exploreNextSelection(piece);
   const seen = new Set<string>();
   const links: { href: string; label: string }[] = [];
   const add = (href: string, label: string) => { if (links.length < RELATED_MAX && !seen.has(href)) { seen.add(href); links.push({ href, label }); } };
   for (const e of picked) add(`${e.kind === 'briefing' ? '/briefings' : '/editorials'}/${e.slug}`, e.headline);
   for (const l of lead) add(l.href, l.label);
   for (const d of data) add(d.href, d.label);
-  for (const e of [...next, ...latest]) add(`${base}/${e.slug}`, e.headline);
+  // ENTRY 1222 (owner, 7 Dec 2026): no fill with the newest pieces; a piece with nothing related shows no Related block.
+  for (const e of next) add(`${base}/${e.slug}`, e.headline);
   if (!links.length) return null;
   return (
     <nav aria-label="Related" style={{ borderTop: `1px solid ${HAIRLINE}`, paddingTop: '16px', margin: '8px 0 24px', fontSize: '15px', lineHeight: 1.7, color: INK }}>

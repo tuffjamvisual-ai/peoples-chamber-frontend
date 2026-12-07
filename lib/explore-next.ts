@@ -4,11 +4,12 @@ import { editorialSet, type EditorialListEntry } from '@/lib/editorials-source';
 import { topics } from '@/lib/topics';
 import type { EditorialEntry } from '@/lib/editorials/types';
 import { subjectsOf } from '@/lib/editorials/subjects';
+import { MIN_SHARED, significantWords, sharedWords } from '@/lib/related-words';
 
 export type ExploreItem = { href: string; label: string; note?: string };
 
 export async function exploreNextSelection(piece: EditorialEntry): Promise<{
-  isBriefing: boolean; base: string; data: ExploreItem[]; next: EditorialListEntry[]; latest: EditorialListEntry[];
+  isBriefing: boolean; base: string; data: ExploreItem[]; next: EditorialListEntry[];
   moreRelated: EditorialListEntry[]; hrefs: string[];
   /** The piece's hand picked readNext pieces that exist (in its order); the Related list shows them first (ENTRY 348). */
   picked: EditorialListEntry[];
@@ -47,33 +48,33 @@ export async function exploreNextSelection(piece: EditorialEntry): Promise<{
   // Read next (audit reassessment, 16 Oct 2026): only pieces that continue the reader's
   // subject are offered as "More investigations": hand-picked first, then pieces ranked by
   // shared subject groups (lib/editorials/subjects.ts), shared topic hubs (lib/topics.ts),
-  // shared headline words and date. Any places left are filled with the newest pieces under a
-  // separate "Latest investigations" heading, so the panel never implies a connection the
-  // selection does not have.
+  // shared headline words and date. Places left stay empty (ENTRY 1222: no newest-pieces fill).
   const all = set.list.filter((e) => e.slug !== piece.slug && (e.kind === 'briefing') === isBriefing);
   const byDate = (a: EditorialListEntry, b: EditorialListEntry) => (b.publishedAt || '').localeCompare(a.publishedAt || '');
   const picked = (piece.readNext || []).map((s) => editorials[s]).filter((e): e is EditorialListEntry => !!e && e.slug !== piece.slug);
   const used = new Set(picked.map((e) => e.slug));
-  const overlap = (e: EditorialListEntry) => { let n = 0; for (const w of words(e)) if (mine.has(w)) n++; return n; };
+  // ENTRY 1222 (owner, 7 Dec 2026): related only if it shares a subject group or topic hub AND at least MIN_SHARED
+  // significant words (lib/related-words.ts); ranked by shared words first. No newest-pieces fill.
+  const mineSig = significantWords(piece);
+  const overlap = (e: EditorialListEntry) => sharedWords(mineSig, e);
   const mySubjects = new Set(subjectsOf(piece.slug));
   const sharedSubjects = (e: EditorialListEntry) => subjectsOf(e.slug).filter((s) => mySubjects.has(s)).length;
   const sharedTopics = (e: EditorialListEntry) => pieceTopics.filter((t) => inTopic(t, e.slug)).length;
-  // Topic hubs are broad (Housing also holds council-finance pieces), so pieces sharing a
-  // subject group rank first, then pieces sharing a topic hub, then headline words, then date.
+  // Topic hubs are broad (Housing also holds council-finance pieces), so a shared group or hub is not enough on its own
+  // (ENTRY 1222): shared significant words rank first, then shared subject groups, topic hubs, then date.
   const related = all
     .filter((e) => !used.has(e.slug))
     .map((e) => ({ e, s: sharedSubjects(e), t: sharedTopics(e), n: overlap(e) }))
-    .filter((x) => x.s > 0 || x.t > 0)
-    .sort((a, b) => b.s - a.s || b.t - a.t || b.n - a.n || byDate(a.e, b.e))
+    .filter((x) => (x.s > 0 || x.t > 0) && x.n >= MIN_SHARED)
+    .sort((a, b) => b.n - a.n || b.s - a.s || b.t - a.t || byDate(a.e, b.e))
     .map((x) => x.e);
   const next = [...picked, ...related].slice(0, 3);
   for (const e of next) used.add(e.slug);
-  const latest = all.filter((e) => !used.has(e.slug)).sort(byDate).slice(0, 3 - next.length);
   const base = isBriefing ? '/briefings' : '/editorials';
 
 
   // Pieces on the same subject that ExploreNext has no room for (Read next offers the first of these).
   const moreRelated = related.filter((e) => !used.has(e.slug));
-  const hrefs = [...data.map((d) => d.href), ...next.map((e) => `${base}/${e.slug}`), ...latest.map((e) => `${base}/${e.slug}`), '/reports'];
-  return { isBriefing, base, data, next, latest, moreRelated, hrefs, picked };
+  const hrefs = [...data.map((d) => d.href), ...next.map((e) => `${base}/${e.slug}`), '/reports'];
+  return { isBriefing, base, data, next, moreRelated, hrefs, picked };
 }
