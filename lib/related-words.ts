@@ -18,8 +18,8 @@ const keyText = (p: Piece) => `${p.headline || ''} ${p.summary || ''}`.toLowerCa
 const hasWord = (text: string, name: string) => new RegExp(`(^|[^a-z0-9&])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9&])`).test(text);
 
 // Subject groups (lib/editorials/subjects.ts) count on their own when true (ENTRY 1222a (1) as written); when false a
-// shared group only ranks links that already share a name (T2's option (a)). For Cowork to decide.
-export const SUBJECT_GROUP_ALONE = true;
+// shared group only ranks links that already share a name (T2 option (a)). Cowork ENTRY 1222b (7 Dec 2026): false.
+export const SUBJECT_GROUP_ALONE = false;
 
 // Government departments: so many pieces name one that sharing it says little (T2: MoD alone gave 17 links). For Cowork
 // to decide; left out of names while true.
