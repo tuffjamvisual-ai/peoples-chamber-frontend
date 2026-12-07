@@ -14,7 +14,7 @@ test('names: people, organisations and places; not sentence starts, months, titl
 });
 
 test('a shared name alone is enough (no subject group needed)', () => {
-  const r = relatedBy(p('a1', 'Andy Burnham borrowed from Sheikh Mansour.'), p('a2', 'Declared gifts to Andy Burnham vanished from the registers.'));
+  const r = relatedBy(p('a1', 'Andy Burnham borrowed from Sheikh Mansour.', 'Andy Burnham borrowed from Sheikh Mansour.'), p('a2', 'Declared gifts to Andy Burnham vanished.', 'Gifts to Andy Burnham vanished from the registers.'));
   assert.ok(r && r.names.includes('burnham'));
 });
 
@@ -29,5 +29,21 @@ test('a shared first name alone is not a shared name', () => {
 test('numbers, leading "the" and subject words are not names', () => {
   const n = namesOf(p('d', 'It took 14 months. The MOD and the Information Commissioner said Universal Credit and the Spending Review in 2027 would help.'));
   for (const k of ['14', '2027', 'the mod', 'commissioner', 'universal credit', 'spending review']) assert.ok(!n.has(k), k);
-  assert.ok(n.has('mod'));
+  assert.ok(!n.has('mod'));   // departments are generic while DEPARTMENTS_GENERIC
+});
+
+test('a shared name must be in both headlines or summaries, not a passing mention (T2: the sitting PM)', () => {
+  const a = { slug: 'e1', headline: 'Burnham Took Loans', standfirst: 'Andy Burnham borrowed.', summary: 'Andy Burnham borrowed from a donor.' };
+  const passing = { slug: 'e2', headline: 'Three Defence Secretaries in Six Weeks', standfirst: 'Andy Burnham said so on air.', summary: 'Defence had three secretaries.' };
+  const about = { slug: 'e3', headline: "Burnham's Gifts Vanish", standfirst: 'Andy Burnham gifts.', summary: 'Gifts to Andy Burnham vanished.' };
+  assert.equal(relatedBy(a, passing), null);
+  assert.ok(relatedBy(a, about));
+});
+
+test('media sources, "digital" and departments are not names; no match inside a longer word', () => {
+  const n = namesOf(p('f', 'The BBC reported it. The Digital Markets Unit and the MoD and DWP replied. Mr Smith spoke to Sky News.'));
+  for (const k of ['bbc', 'digital', 'mod', 'dwp', 'sky']) assert.ok(!n.has(k), k);
+  const x = { slug: 'g1', headline: 'Ofwat Fined Thames Water', standfirst: 'Ofwat fined Thames Water.', summary: 'Ofwat fined Thames Water.' };
+  const y = { slug: 'g2', headline: 'Ofwatch Model', standfirst: 'Ofwatch modelled it.', summary: 'Ofwatch modelled it.' };
+  assert.equal(relatedBy(x, y), null);
 });

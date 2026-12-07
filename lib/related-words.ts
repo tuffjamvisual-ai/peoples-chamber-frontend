@@ -9,7 +9,25 @@
 
 import { subjectsOf } from '@/lib/editorials/subjects';
 
-type Piece = { slug: string; standfirst?: string | null; summary?: string | null };
+type Piece = { slug: string; headline?: string; standfirst?: string | null; summary?: string | null };
+
+// T2 7 Dec 2026 (from the 178-piece table): a shared name counts only when it is in BOTH pieces' headline or summary,
+// i.e. what each piece is about, not a passing mention in a standfirst.
+const keyText = (p: Piece) => `${p.headline || ''} ${p.summary || ''}`.toLowerCase().replace(/[’']/g, "'");
+
+const hasWord = (text: string, name: string) => new RegExp(`(^|[^a-z0-9&])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9&])`).test(text);
+
+// Subject groups (lib/editorials/subjects.ts) count on their own when true (ENTRY 1222a (1) as written); when false a
+// shared group only ranks links that already share a name (T2's option (a)). For Cowork to decide.
+export const SUBJECT_GROUP_ALONE = true;
+
+// Government departments: so many pieces name one that sharing it says little (T2: MoD alone gave 17 links). For Cowork
+// to decide; left out of names while true.
+export const DEPARTMENTS_GENERIC = true;
+const DEPARTMENTS = new Set('mod dwp mhclg dfe dhsc defra desnz dsit dcms dft fcdo hmrc hmt moj dbt dluhc beis fco dfid ho mhra ukhsa'.split(' '));
+
+// News organisations quoted as sources are not what a piece is about.
+const MEDIA = new Set('bbc itv sky channel guardian times telegraph observer independent mirror sun mail express reuters ft financial economist spectator press association pa news politico'.split(' '));
 
 // Capitalised words that are not specific names: sentence words, titles, parties, the countries of the UK, and bodies
 // so common in this site's reporting that sharing them says nothing (Parliament, the NHS, the Home Office, councils,
@@ -29,7 +47,7 @@ nhs treasury whitehall downing street number home cabinet foreign justice defenc
 freedom information foi court courts high supreme crown appeal tribunal police force forces
 north south east west central greater open govt opengovt report reports data figures
 commissioner commission ombudsman work pensions universal credit budget spending review plan help buy finance housing
-safety mayor ai send id eu european union keir starmer`.split(/\s+/).filter(Boolean));
+safety mayor ai send id eu european union keir starmer digital online`.split(/\s+/).filter(Boolean));
 
 // First names alone (Andy, Peter) are not specific; they count only inside the full name.
 const FIRST = new Set(`andy peter john james david michael richard robert william thomas paul mark simon stephen steve chris
@@ -50,10 +68,13 @@ export function namesOf(p: Piece): Set<string> {
     const flush = () => {
       while (run.length && /^(of|and|for|the)$/i.test(run[run.length - 1])) run.pop();
       while (run.length && /^(the|of|and|for)$/i.test(run[0])) run.shift();
-      const keep = run.filter((t) => !/^(of|and|for|the)$/i.test(t) && !GENERIC.has(t.toLowerCase()) && /[A-Za-z]/.test(t) && !/^\d/.test(t));
+      const keep = run.filter((t) => !/^(of|and|for|the)$/i.test(t) && !GENERIC.has(t.toLowerCase()) && !MEDIA.has(t.toLowerCase()) && !(DEPARTMENTS_GENERIC && DEPARTMENTS.has(t.toLowerCase())) && /[A-Za-z]/.test(t) && !/^\d/.test(t));
       if (keep.length) {
         if (run.length > 1 && keep.length) out.add(run.join(' ').toLowerCase());
-        for (const t of keep) if ((t.length > 2 || ALLCAPS.test(t)) && !FIRST.has(t.toLowerCase())) out.add(t.toLowerCase());
+        for (const t of keep) {
+          const l = t.toLowerCase();
+          if ((t.length > 2 || ALLCAPS.test(t)) && !FIRST.has(l) && !MEDIA.has(l) && !(DEPARTMENTS_GENERIC && DEPARTMENTS.has(l))) out.add(l);
+        }
       }
       run = [];
     };
@@ -74,10 +95,11 @@ export type RelatedWhy = { names: string[]; subjects: string[] };
 /** Why other is related to piece (the names and subject groups they share), or null. */
 export function relatedBy(piece: Piece, other: Piece, mine: Set<string> = namesOf(piece)): RelatedWhy | null {
   const theirs = namesOf(other);
-  const names = [...mine].filter((n) => theirs.has(n));
+  const a = keyText(piece), b = keyText(other);
+  const names = [...mine].filter((n) => theirs.has(n) && hasWord(a, n) && hasWord(b, n));
   const mySubjects = new Set(subjectsOf(piece.slug));
   const subjects = subjectsOf(other.slug).filter((s) => mySubjects.has(s));
-  return names.length || subjects.length ? { names, subjects } : null;
+  return names.length || (SUBJECT_GROUP_ALONE && subjects.length) ? { names, subjects } : null;
 }
 
 /** The related articles in a list: most shared names first, then shared subject groups, then newest. */
