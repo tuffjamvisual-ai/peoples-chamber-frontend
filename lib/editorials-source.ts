@@ -18,6 +18,7 @@ import type { EditorialEntry } from '@/lib/editorials/types';
 import { wordsOf } from '@/lib/search/words';
 
 import { fromRow, indexEntryOf, type Row, type IndexEntry, type EditorialListEntry } from '@/lib/editorials/list-entry';
+import { newestFirst } from '@/lib/editorials/order';
 export type { EditorialListEntry } from '@/lib/editorials/list-entry';
 
 export type EditorialSet = {
@@ -189,7 +190,7 @@ export async function editorialsForBill(billId: number): Promise<EditorialEntry[
   return linkedFromDatabase('bill', billId);
 }
 
-// The newest n pieces by publishedAt, ties in registry order (a stable sort), optionally filtered.
+// The newest n pieces, newest first within a day too (lib/editorials/order.ts, ENTRY 1252), optionally filtered.
 export async function newestEditorials(n: number, filter: (e: EditorialListEntry) => boolean = () => true): Promise<EditorialListEntry[]> {
-  return (await allEditorials()).filter(filter).sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()).slice(0, n);
+  return newestFirst((await allEditorials()).filter(filter)).slice(0, n);
 }

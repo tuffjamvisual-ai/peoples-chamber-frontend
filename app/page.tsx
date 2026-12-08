@@ -29,6 +29,7 @@ import { HomeFeaturedProvider, FeaturedLead, FeaturedBrief } from './components/
 import './home-front.css';
 import './components/search-box-desk.css';
 import { phoneUpTo } from '@/lib/breakpoints';
+import { compareNewestFirst } from '@/lib/editorials/order';
 
 
 function fmtGovDate(iso: string | null | undefined): string {
@@ -114,10 +115,8 @@ export default async function HomePage() {
   const investigations = registryKeys
     .map((slug, registryIndex) => ({ ...editorials[slug], registryIndex }))
     .filter((e) => e.kind === undefined && !HOMEPAGE_EXCLUDE.has(e.slug));
-  investigations.sort((a, b) => {
-    const cmp = b.publishedAt.localeCompare(a.publishedAt);
-    return cmp !== 0 ? cmp : a.registryIndex - b.registryIndex;
-  });
+  // ENTRY 1252: same-day pieces newest first (published time, then the later registered piece), not registry order.
+  investigations.sort((a, b) => compareNewestFirst(a, b, a.registryIndex, b.registryIndex));
   // The four featured reports rotate daily through the 16 most recent (lib/home-rotation.ts). ENTRY 140: the browser
   // picks today's (app/components/HomeFeatured.tsx); the server sends only these candidates and renders its own day.
   const asItem = (e: (typeof investigations)[number]): FeaturedItem => ({ slug: e.slug, headline: e.headline, label: listReadingLabel(e), summary: listSummary(e), lede: e.lede ?? null });

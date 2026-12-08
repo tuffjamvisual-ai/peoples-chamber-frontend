@@ -11,6 +11,7 @@ import { displayMpName } from '@/lib/mp-name';
 import { allEditorials } from '@/lib/editorials-source';
 import { withoutLeadingLabel } from '@/lib/bio-labels';
 import { isLaw } from '@/lib/bill-status';
+import { newestFirst } from '@/lib/editorials/order';
 
 // ENTRY 1084: no saved copy on Vercel (force-dynamic); the bucket's copy answers readers (C7 put-files) and Vercel's CDN holds this
 // answer for 30 minutes when the bucket has none, purged by the 'editorials' tag a publish refreshes (Vercel-Cache-Tag).
@@ -152,9 +153,7 @@ async function fetchBillItems(): Promise<FeedItem[]> {
 // The 20 newest investigations, at the same address the sitemap lists. Description: the piece's summary, else its
 // standfirst (the rule article lists use).
 async function investigationItems(): Promise<FeedItem[]> {
-  return (await allEditorials())
-    .filter((e) => e.kind !== 'briefing')
-    .sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime())
+  return newestFirst((await allEditorials()).filter((e) => e.kind !== 'briefing'))
     .slice(0, 20)
     .map((e) => ({
       title: e.headline,

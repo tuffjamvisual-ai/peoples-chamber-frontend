@@ -36,6 +36,7 @@ import { getDepartmentRecommendations } from './RecommendationsData';
 import { RecommendationsSlot } from './RecommendationsSlot';
 import { tagDb } from '@/lib/page-reads';
 import { phoneUpTo } from '@/lib/breakpoints';
+import { newestFirst } from '@/lib/editorials/order';
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
@@ -96,7 +97,7 @@ export default async function DepartmentPage({ params }: PageProps) {
       const [edRes, brRes] = await Promise.all([
         tagDb(['editorials'])
           .from('editorials')
-          .select('slug, headline, standfirst, summary, published_at, kicker, kind')
+          .select('slug, headline, standfirst, summary, published_at, published_time, registry_order, kicker, kind')
           .contains('related_dept_slugs', [slug])
           .eq('unpublished', false) // ENTRY 967: a hidden piece (unpublished) is never listed, as in lib/editorials-source.ts
           .order('published_at', { ascending: false }),
@@ -107,7 +108,9 @@ export default async function DepartmentPage({ params }: PageProps) {
       if (edRes.error && edRes.error.code !== 'PGRST116') throw new Error(`/departments/[slug] editorials: ${edRes.error.message}`);
       if (brRes.error && brRes.error.code !== 'PGRST116') throw new Error(`/departments/[slug] briefings: ${brRes.error.message}`);
       const codeEditorials = await editorialsBySlug();
-      const fromEditorials: InvestigationItem[] = (edRes.data ?? []).map((r) => ({
+      // ENTRY 1252: newest first within a day (published time, then registry order); the date sort below is stable.
+      const edRows = newestFirst((edRes.data ?? []).map((r) => ({ ...r, publishedAt: r.published_at as string, publishedTime: r.published_time as string | null })), (r) => (r.registry_order as number | null) ?? 0);
+      const fromEditorials: InvestigationItem[] = edRows.map((r) => ({
         slug: r.slug, headline: r.headline, standfirst: r.standfirst, summary: r.summary, published_at: r.published_at, kicker: r.kicker,
         href: `/${r.kind === 'briefing' ? 'briefings' : 'editorials'}/${r.slug}`,
         type: codeEditorials[r.slug]?.opinion ? 'Commentary' : r.kind === 'briefing' ? 'Briefing' : 'Investigation',

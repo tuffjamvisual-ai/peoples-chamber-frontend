@@ -10,6 +10,7 @@ import { supabase } from '@/lib/supabase';
 import ReportsArchive, { type ArchiveItem } from './ReportsArchive';
 import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
+import { newestFirst } from '@/lib/editorials/order';
 
 // Reports (owner's approval, 23 Oct 2026): one list of every published investigation, file briefing and published
 // database briefing, newest first. It replaces the /editorials and /briefings lists, which now redirect here; the
@@ -48,7 +49,8 @@ export default async function ReportsPage() {
   await noVercelSave();
   // No topics or types to filter by (T1-RFILT, owner decision 12 Nov 2026: search only); the topic pages are unchanged.
   const set = await editorialSet();
-  const fileItems: Item[] = set.list.map((e) => ({
+  // ENTRY 1252: newest first within a day; the date sort below is stable, so this order holds on equal dates.
+  const fileItems: Item[] = newestFirst(set.list).map((e) => ({
     href: `/${e.kind === 'briefing' ? 'briefings' : 'editorials'}/${e.slug}`,
     type: typeOf(e),
     kicker: e.kicker ?? null,
