@@ -34,13 +34,32 @@ import { runSiTreatiesSync } from '@/lib/si-treaties-sync';
 // fails harmlessly and is recorded; the R2 pages come from the refresh/resave run. The route writes its own heartbeat.
 const ROUTES: Record<string, () => Promise<{ GET: (req: Request) => Promise<Response> }>> = {
   'sync-hansard-contributions': () => import('@/app/api/sync-hansard-contributions/route'),
+  // T1 8 Dec 22:4x (after the unintended full run at 22:17): this route honours dry=1 ONLY with source= and date=
+  // (testOptions, route.ts lines 384 to 394); without them it runs the full production path. So it is allowed only with
+  // --query giving BOTH source= and date= (enforced in REQUIRED_QUERY below); one date per run.
+  'sync-parliament-archive': () => import('@/app/api/sync-parliament-archive/route'),
 };
+const REQUIRED_QUERY: Record<string, string[]> = { 'sync-parliament-archive': ['source', 'date'] };
+// --query=<k=v&k=v> is passed through to the route unchanged (T2 22:2x: source=speeches&date=YYYY-MM-DD[&dry=1]).
+function queryArg(): URLSearchParams {
+  const q = process.argv.find((a) => a.startsWith('--query='));
+  return new URLSearchParams(q ? q.slice('--query='.length) : '');
+}
 async function runRoute(route: string | undefined, dry: boolean): Promise<{ status: number; body: unknown }> {
   if (!route || !ROUTES[route]) throw new Error(`route not allowed: '${route}' (allowed: ${Object.keys(ROUTES).join(', ')})`);
   const secret = process.env.CRON_SECRET;
   if (!secret) throw new Error('CRON_SECRET missing in .env.local');
+  const q = queryArg();
+  if (dry) q.set('dry', '1');
+  for (const k of REQUIRED_QUERY[route] ?? []) if (!q.get(k)) throw new Error(`route ${route} needs --query with ${REQUIRED_QUERY[route].join(' and ')} (without them it runs its full production path)`);
   const mod = await ROUTES[route]();
-  const res = await mod.GET(new Request(`http://localhost/api/${route}${dry ? '?dry=1' : ''}`, { headers: { authorization: `Bearer ${secret}` } }));
+  const req = new Request(`http://localhost/api/${route}${q.toString() ? `?${q}` : ''}`, { headers: { authorization: `Bearer ${secret}` } });
+  // The 22:17 run stopped with 'static generation store missing in revalidatePath': lib/refresh-count.ts rethrows when a
+  // refresh runs outside its counter (refreshAnswerPages). Running the whole handler inside withRefreshCount means every
+  // refresh call has a counter, so next/cache's live-site refresh (not available outside Vercel) is caught and recorded.
+  const { withRefreshCount } = await import('@/lib/refresh-count');
+  const { run } = withRefreshCount(req, () => mod.GET(req));
+  const res = await run;
   const text = await res.text();
   let body: unknown = text;
   try { body = JSON.parse(text); } catch { /* not JSON: print the text */ }
