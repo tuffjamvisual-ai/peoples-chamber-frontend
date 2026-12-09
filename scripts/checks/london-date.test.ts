@@ -80,6 +80,7 @@ test('rotate pins the newest reports after the lead', () => {
     assert.equal(new Set(out.map((x) => x.slug)).size, 16);
     assert.ok(!out.slice(3).some((x) => x.slug === 'r0' || x.slug === 'r1'));
   }
-  assert.notDeepEqual(rotate(pool, 20000, 'council', lead, 2)[3].slug + rotate(pool, 20001, 'council', lead, 2)[3].slug, 'xx');
+  const third = new Set([20000, 20001, 20002, 20003, 20004, 20005, 20006].map((d) => rotate(pool, d, 'council', lead, 2)[3].slug));
+  assert.ok(third.size > 1, 'the third card still rotates across a week');
   assert.deepEqual(rotate(pool, 20000, 'council', lead, 0), rotate(pool, 20000, 'council', lead));
 });
