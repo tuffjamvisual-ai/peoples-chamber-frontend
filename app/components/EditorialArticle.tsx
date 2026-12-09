@@ -42,6 +42,10 @@ export default function EditorialArticle({ piece, stamp, backHref, basePath, rea
   const articleText = (
     <>
         {/* data-article-body: the article text, never folded; the phone length check leaves it out (QA2d, owner, 9 Nov 2026). */}
+        {/* ENTRY 1274a (owner, 9 Dec 2026, TEST BUILD ONLY until the owner sees pictures): a drop cap on the first body
+            paragraph of an article (not briefings), about three lines deep, typewriter font, the site's dark red. CSS
+            ::first-letter only, so the text and what screen readers hear are unchanged. */}
+        {basePath === '/editorials' && <style>{`#article-text > p:first-child::first-letter { float: left; font-family: var(--font-special-elite), monospace; font-weight: bold; font-size: 4.6em; line-height: 0.82; margin: 0.06em 0.1em 0 0; color: ${ACCENT}; }`}</style>}
         {/* The main action (UX3a, A6): the standfirst when it shows, otherwise the start of the text. */}
         <article id="article-text" data-own-folds="" data-article-body="" data-main-action={showStandfirst ? undefined : ''} style={{ scrollMarginTop: '24px',  fontFamily: 'var(--font-special-elite), monospace', fontSize: '16px', lineHeight: 1.75, color: INK }}>
           <ReportBody body={piece.body} paragraphs={showStandfirst ? 2 : 3} />
