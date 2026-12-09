@@ -38,6 +38,9 @@ const ROUTES: Record<string, () => Promise<{ GET: (req: Request) => Promise<Resp
   // (testOptions, route.ts lines 384 to 394); without them it runs the full production path. So it is allowed only with
   // --query giving BOTH source= and date= (enforced in REQUIRED_QUERY below); one date per run.
   'sync-parliament-archive': () => import('@/app/api/sync-parliament-archive/route'),
+  // sync-bill-stages: dry when VERCEL_ENV !== 'production' && ?dry=1 (route.ts line 84); VERCEL_ENV is not set in .env.local,
+  // so --dry is read-only here. Normal run: bills from its queue, 240 s budget, cursor (lib/sync-budget.ts).
+  'sync-bill-stages': () => import('@/app/api/sync-bill-stages/route'),
 };
 const REQUIRED_QUERY: Record<string, string[]> = { 'sync-parliament-archive': ['source', 'date'] };
 // --query=<k=v&k=v> is passed through to the route unchanged (T2 22:2x: source=speeches&date=YYYY-MM-DD[&dry=1]).
