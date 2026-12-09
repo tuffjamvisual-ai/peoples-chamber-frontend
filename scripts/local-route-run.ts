@@ -41,8 +41,19 @@ const ROUTES: Record<string, () => Promise<{ GET: (req: Request) => Promise<Resp
   // sync-bill-stages: dry when VERCEL_ENV !== 'production' && ?dry=1 (route.ts line 84); VERCEL_ENV is not set in .env.local,
   // so --dry is read-only here. Normal run: bills from its queue, 240 s budget, cursor (lib/sync-budget.ts).
   'sync-bill-stages': () => import('@/app/api/sync-bill-stages/route'),
+  // T1 9 Dec 00:5x, each route's own dry rule (read from route.ts; refresh calls all via lib/refresh-count.ts):
+  //   sync-mp-parties, sync-peers: ?dry=1 via isDryRun (local only) -> use --dry.
+  //   sync-committee-memberships: dryRun=true (NOT dry=1) -> use --query='dryRun=true'; --dry does nothing there.
+  //   sync-committees, sync-mp-roster: NO dry mode at all; any run writes (run only after T2's OK).
+  'sync-mp-parties': () => import('@/app/api/sync-mp-parties/route'),
+  'sync-peers': () => import('@/app/api/sync-peers/route'),
+  'sync-committee-memberships': () => import('@/app/api/sync-committee-memberships/route'),
+  'sync-committees': () => import('@/app/api/sync-committees/route'),
+  'sync-mp-roster': () => import('@/app/api/sync-mp-roster/route'),
 };
 const REQUIRED_QUERY: Record<string, string[]> = { 'sync-parliament-archive': ['source', 'date'] };
+// Routes whose dry switch is not ?dry=1: --dry is refused for them, so a wrong flag can never mean a silent write.
+const DRY_PARAM: Record<string, string | null> = { 'sync-committee-memberships': null, 'sync-committees': null, 'sync-mp-roster': null };
 // --query=<k=v&k=v> is passed through to the route unchanged (T2 22:2x: source=speeches&date=YYYY-MM-DD[&dry=1]).
 function queryArg(): URLSearchParams {
   const q = process.argv.find((a) => a.startsWith('--query='));
@@ -53,7 +64,10 @@ async function runRoute(route: string | undefined, dry: boolean): Promise<{ stat
   const secret = process.env.CRON_SECRET;
   if (!secret) throw new Error('CRON_SECRET missing in .env.local');
   const q = queryArg();
-  if (dry) q.set('dry', '1');
+  if (dry) {
+    if (route in DRY_PARAM) throw new Error(`--dry does not make ${route} dry (its own rule differs; see the note above ROUTES); use --query or run without --dry after T2's OK`);
+    q.set('dry', '1');
+  }
   for (const k of REQUIRED_QUERY[route] ?? []) if (!q.get(k)) throw new Error(`route ${route} needs --query with ${REQUIRED_QUERY[route].join(' and ')} (without them it runs its full production path)`);
   const mod = await ROUTES[route]();
   const req = new Request(`http://localhost/api/${route}${q.toString() ? `?${q}` : ''}`, { headers: { authorization: `Bearer ${secret}` } });
