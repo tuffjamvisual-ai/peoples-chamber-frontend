@@ -85,23 +85,35 @@ async function findSessions(): Promise<Map<string, Part[]>> {
   const { data: kids, error: kidsError } = await supabase.from('hansard_debates').select('guid, sitting_date, title, parent_guid, position')
     .in('parent_guid', headings.map((h) => h.guid)).is('gone_at', null).order('position', { ascending: true });
   if (kidsError) throw new Error(`pmqs sections: ${kidsError.message}`);
+  // Each section belongs to its OWN sitting date (ENTRY 1270b, 9 Dec 2026): Hansard reuses a 'Prime Minister' heading id
+  // on more than one day (5930E5A7 on 21 Oct and 4 Nov 2026) and hansard_debates keeps one row per id, so the heading's
+  // date is whichever day was stored last. The sections under it (Engagements) carry their own day, so a session is the
+  // sections of that day; the heading itself (only the 'The Prime Minister was asked' line) joins on its own date.
+  const date = (h: Heading) => String(h.sitting_date).slice(0, 10);
   for (const h of headings) {
     const under = ((kids ?? []) as Heading[]).filter((k) => k.parent_guid === h.guid);
-    sessions.set(String(h.sitting_date).slice(0, 10), [{ guid: h.guid, fromOrder: 0 }, ...under.map((k) => ({ guid: k.guid, fromOrder: 0 }))]);
+    if (!under.length) { if (!sessions.has(date(h))) sessions.set(date(h), [{ guid: h.guid, fromOrder: 0 }]); continue; }
+    for (const k of under) {
+      const parts = sessions.get(date(k)) ?? [];
+      if (date(k) === date(h) && !parts.some((p) => p.guid === h.guid)) parts.unshift({ guid: h.guid, fromOrder: 0 });
+      parts.push({ guid: k.guid, fromOrder: 0 });
+      sessions.set(date(k), parts);
+    }
   }
-  // Recent days can still have the questions inside "Oral Answers to Questions".
-  const since = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+  // A day whose questions are still (or only) inside "Oral Answers to Questions" (ENTRY 1270a: no 60-day limit, so a day
+  // Hansard never split, such as 4 Nov 2026 until re-fetched, does not drop off).
   const { data: oral, error: oralError } = await supabase.from('hansard_debates').select('guid, sitting_date, title, parent_guid, position')
-    .eq('house', 'Commons').eq('title', 'Oral Answers to Questions').is('gone_at', null).gte('sitting_date', since);
+    .eq('house', 'Commons').eq('title', 'Oral Answers to Questions').is('gone_at', null).gte('sitting_date', '2024-07-01');
   if (oralError) throw new Error(`pmqs oral answers: ${oralError.message}`);
-  const open = ((oral ?? []) as Heading[]).filter((o) => !sessions.has(String(o.sitting_date).slice(0, 10)));
-  if (open.length) {
+  const open = ((oral ?? []) as Heading[]).filter((o) => !sessions.has(date(o)));
+  for (let i = 0; i < open.length; i += 100) {
+    const some = open.slice(i, i + 100);
     const { data: marks, error: markError } = await supabase.from('hansard_contributions').select('debate_ext_id, item_order')
-      .in('debate_ext_id', open.map((o) => o.guid)).ilike('contribution_text', `${MARKER}%`);
+      .in('debate_ext_id', some.map((o) => o.guid)).ilike('contribution_text', `${MARKER}%`);
     if (markError) throw new Error(`pmqs oral answers: ${markError.message}`);
     for (const m of (marks ?? []) as { debate_ext_id: string; item_order: number | null }[]) {
-      const o = open.find((x) => x.guid === m.debate_ext_id);
-      if (o) sessions.set(String(o.sitting_date).slice(0, 10), [{ guid: o.guid, fromOrder: m.item_order ?? 0 }]);
+      const o = some.find((x) => x.guid === m.debate_ext_id);
+      if (o && !sessions.has(date(o))) sessions.set(date(o), [{ guid: o.guid, fromOrder: m.item_order ?? 0 }]);
     }
   }
   return sessions;
