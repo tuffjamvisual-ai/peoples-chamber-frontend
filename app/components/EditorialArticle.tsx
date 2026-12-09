@@ -238,7 +238,9 @@ function ReportBody({ body, afterFirst, paragraphs = 3 }: { body: Block[]; after
 function renderBlock(block: Block, i: number): React.ReactNode {
   switch (block.type) {
     case 'paragraph':
-      return <p key={i} style={{ marginBottom: '20px' }}>{withLinks(block.text)}</p>;
+      // ENTRY 1274 (owner 9 Dec 2026 19:35): body paragraphs closer together, 0.6em (about 10px; was 20px); line height
+      // and the space above headings unchanged.
+      return <p key={i} style={{ marginBottom: '0.6em' }}>{withLinks(block.text)}</p>;
     case 'list':
       return <ul key={i} style={{ margin: '0 0 20px', paddingLeft: '1.4em', listStyle: 'disc' }}>{block.items.map((t, j) => <li key={j} style={{ marginBottom: '4px' }}>{withLinks(t)}</li>)}</ul>;
     case 'fold':
