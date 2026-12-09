@@ -32,7 +32,8 @@ import type { EditorialEntry } from '../lib/editorials/types';
 import { topics } from '../lib/topics';
 import { departments } from '../lib/departments/index';
 import { strayDash } from './style-dash';
-import { bodyLinks } from './body-links';
+import { bodyLinks, internalLinkProblems } from './body-links';
+import { stripInternalLinks, internalLinkSlugs } from '../lib/editorials/inline-links';
 import { rowFor, canon, SQL_TYPES, dollarTag, type Placement } from './editorial-row';
 import { indexEntryOf } from '../lib/editorials/list-entry';
 
@@ -90,7 +91,8 @@ const PLACEHOLDER = /\[[A-Z]{2,}[A-Z,.:]*\s+[A-Z]{2,}|\bTO BE ADDED\b|\bTBC\b|\b
 
 function ourWording(p: EditorialEntry): [string, string][] {
   const out: [string, string][] = [];
-  const add = (where: string, v: unknown) => { if (typeof v === 'string' && v) out.push([where, v]); };
+  // ENTRY 1259m: an allowed link to one of our articles is checked as its words (the address is not wording).
+  const add = (where: string, v: unknown) => { if (typeof v === 'string' && v) out.push([where, stripInternalLinks(v)]); };
   add('headline', p.headline); add('standfirst', p.standfirst); add('summary', p.summary); add('kicker', p.kicker);
   add('heroAlt', p.heroAlt); add('evidence.contacted', p.evidence?.contacted);
   (p.updateNote ?? []).forEach((u, i) => add(`updateNote[${i}].text`, u.text));
@@ -148,6 +150,8 @@ async function main() {
     if (m) problems.push(`a placeholder in ${where}: "${m[0].slice(0, 60)}" (replace it with the final text)`);
   }
   // No links inside the text (owner rule, 18 Nov 2026, ENTRY 288/289): sources go in evidence.recordsReviewed only.
+  // Narrowed 9 Dec 2026 (owner, ENTRY 1259m): a link to one of our own published articles, [words](/editorials/<slug>), is
+  // allowed (body-links.ts sets it aside; the slug check is after the database read below).
   if (Array.isArray(piece.body)) for (const hit of bodyLinks(piece.body)) problems.push(`a link in the article text, ${hit} (put the source in evidence.recordsReviewed and keep only the words)`);
   const urls = evidenceUrls(piece);
   for (const u of urls) if (!u.startsWith('https://')) problems.push(`evidence URL is not https: ${u}`);
@@ -177,10 +181,14 @@ async function main() {
   const slugOk = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(piece.slug);
   if (!slugOk) fail(`slug "${piece.slug}" is not lower case letters, digits and single hyphens`);
   const memberLookup = [...new Set([...memberIds, ...intIds('mps')])];
+  // ENTRY 1259m: every [words](/editorials/<slug>) in the body must be another of our articles, already published.
+  const linkedSlugs: string[] = [];
+  const collect = (v: unknown) => { if (typeof v === 'string') linkedSlugs.push(...internalLinkSlugs(v)); else if (Array.isArray(v)) v.forEach(collect); else if (v && typeof v === 'object') Object.values(v).forEach(collect); };
+  collect(piece.body);
   const db = readJson<{
     rows: number; max_order: number | null; topic_max: Record<string, number>; existing: Record<string, unknown> | null;
     members: { id: number; current: boolean | null; name: string }[]; bills: number[]; councils: string[]; news: string[];
-    editorials: string[]; committees: number[];
+    editorials: string[]; committees: number[]; linked: { slug: string; unpublished: boolean | null }[];
   }>(`SELECT json_build_object(
     'rows', (SELECT count(*) FROM public.editorials),
     'max_order', (SELECT max(registry_order) FROM public.editorials),
@@ -191,9 +199,12 @@ async function main() {
     'councils', (SELECT coalesce(json_agg(slug), '[]') FROM public.councils WHERE slug = ANY(${textArray([...new Set([...ids('councils'), ...councilSlugs])])})),
     'news', (SELECT coalesce(json_agg(news_slug), '[]') FROM public.press_releases WHERE news_slug = ANY(${textArray(ids('news'))})),
     'editorials', (SELECT coalesce(json_agg(slug), '[]') FROM public.editorials WHERE slug = ANY(${textArray([...ids('editorials'), ...ids('briefings')])})),
+    'linked', (SELECT coalesce(json_agg(json_build_object('slug', slug, 'unpublished', unpublished)), '[]') FROM public.editorials WHERE slug = ANY(${textArray(linkedSlugs)})),
     'committees', (SELECT coalesce(json_agg(id), '[]') FROM public.committees WHERE id = ANY(${intArray(intIds('committees'))}))
   )`);
   const existing = db.existing;
+  problems.push(...internalLinkProblems(linkedSlugs, db.linked, piece.slug));
+  if (linkedSlugs.length) console.log(`  links to our articles in the text: ${[...new Set(linkedSlugs)].join(', ')} (each checked as published)`);
   // Working rule 8 (owner, 30 Oct 2026): an update starts from the live row. The draft must come from
   // scripts/export-editorial.ts, and the live row must not have been updated since that export.
   if (existing) {

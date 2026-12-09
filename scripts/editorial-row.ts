@@ -1,5 +1,6 @@
 // The database row for one editorial, for scripts/publish-editorial.ts: the only way a piece reaches the editorials table.
 import type { Block, EditorialEntry } from '../lib/editorials/types';
+import { stripInternalLinks } from '../lib/editorials/inline-links';
 
 export function extractBodyText(blocks: Block[]): string {
   const parts: string[] = [];
@@ -38,7 +39,8 @@ export function extractBodyText(blocks: Block[]): string {
       // signature: no readable text
     }
   }
-  return parts.join('\n\n');
+  // ENTRY 1259m: the search text keeps a link's words only, not its brackets or address.
+  return stripInternalLinks(parts.join('\n\n'));
 }
 
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];

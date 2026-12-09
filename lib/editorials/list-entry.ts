@@ -2,6 +2,7 @@
 // unchanged, with no Next or server-only import, so scripts/publish-editorial.ts can work out whether a write changes any
 // piece's index entry (and so whether the lists' tag 'editorials' needs refreshing at all).
 import type { EditorialEntry } from '@/lib/editorials/types';
+import { stripInternalLinks } from './inline-links';
 import { entryWords } from '@/lib/reading-time';
 import { releaseKeysOf } from '@/lib/editorial-release-keys';
 import { councilSlugsOf } from '@/lib/editorials/council-slugs';
@@ -47,7 +48,8 @@ export function toListEntry(e: EditorialEntry): EditorialListEntry {
   const out: Record<string, unknown> = { slug: e.slug, headline: e.headline, standfirst: e.standfirst, publishedAt: e.publishedAt, words: entryWords(e) };
   for (const k of ['summary', 'kind', 'kicker', 'opinion', 'relatedDeptSlugs'] as const) if (e[k] !== undefined) out[k] = e[k];
   const b0 = e.body?.[0];
-  if (b0 && b0.type === 'paragraph') out.lede = b0.text;
+  // ENTRY 1259m: a link to another of our articles shows as its words in the lede (the front page draws it as plain text).
+  if (b0 && b0.type === 'paragraph') out.lede = stripInternalLinks(b0.text);
   if (e.updateNote?.length) out.updateNote = e.updateNote.map((u) => ({ date: u.date, text: '' }));   // dates only: the index stays small
   const keys = releaseKeysOf(e);
   if (keys.paths.length) out.releasePaths = keys.paths;
