@@ -14,8 +14,8 @@ type Card = string | { path: string; width: number; height: number; type: 'image
 const CARDS: Record<string, Card> = {
   ehzh5wwuff: '/og/editorials/ehzh5wwuff.jpg',
   '9wmh3qzk3i': '/og/editorials/9wmh3qzk3i.jpg',   // ENTRY 975 (owner, 3 Dec 2026): asylum contracts piece, card with the 972 headline
-  // ENTRY 1272 (owner, 9 Dec 2026 19:01, 'make it a link'): the NESO piece's Reddit card, PNG 1200 x 675.
-  grnvmmsnf8: { path: '/og/editorials/grnvmmsnf8.png', width: 1200, height: 675, type: 'image/png' },
+  // ENTRY 1272 / 1272b (owner, 9 Dec 2026 19:01 and 19:12): the NESO piece's SMALL square card, PNG 600 x 600.
+  grnvmmsnf8: { path: '/og/editorials/grnvmmsnf8.png', width: 600, height: 600, type: 'image/png' },
 };
 
 export function articleShareImage(slug: string): ArticleShareImage | null {
