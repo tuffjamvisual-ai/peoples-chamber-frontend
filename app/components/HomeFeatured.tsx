@@ -12,9 +12,9 @@ import ContinueToArticle from './ContinueToArticle';
 const Picked = createContext<FeaturedItem[]>([]);
 const LABEL: React.CSSProperties = { fontFamily: 'var(--font-special-elite), monospace', fontSize: '15px', color: '#14100d', letterSpacing: '0.04em', margin: '0 0 6px' };
 
-export function HomeFeaturedProvider({ pool, lead, leadSlug, renderedOn, children }: { pool: FeaturedItem[]; lead: FeaturedItem | null; leadSlug: string; renderedOn: string; children: ReactNode }) {
+export function HomeFeaturedProvider({ pool, lead, leadSlug, renderedOn, pinned = 0, children }: { pool: FeaturedItem[]; lead: FeaturedItem | null; leadSlug: string; renderedOn: string; pinned?: number; children: ReactNode }) {
   const today = useToday(renderedOn);
-  return <Picked.Provider value={rotate(pool, dayNumber(today), leadSlug, lead)}>{children}</Picked.Provider>;
+  return <Picked.Provider value={rotate(pool, dayNumber(today), leadSlug, lead, pinned)}>{children}</Picked.Provider>;
 }
 
 /** Slot 1, the lead story: the headline is the link, the summary and opening plain text after it (UX1g, 9 Nov 2026). */

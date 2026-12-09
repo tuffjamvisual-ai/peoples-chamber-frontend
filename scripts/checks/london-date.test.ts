@@ -67,3 +67,19 @@ test('this week: bills today to six days ahead; votes from the Monday of last we
   assert.equal(divisionsFrom('2026-11-22'), '2026-11-09'); // the Sunday after: the same
   assert.equal(divisionsFrom('2026-11-23'), '2026-11-16'); // the next Monday moves on a week
 });
+
+// ENTRY 1271 (owner 'b', 9 Dec 2026): the two newest reports are pinned straight after the lead, every day.
+test('rotate pins the newest reports after the lead', () => {
+  const pool = Array.from({ length: 16 }, (_, i) => ({ slug: `r${i}` }));   // newest first
+  const lead = { slug: 'council' };
+  for (const day of [20000, 20001, 20002, 20500]) {
+    const out = rotate(pool, day, 'council', lead, 2);
+    assert.equal(out[0].slug, 'council');
+    assert.deepEqual(out.slice(1, 3).map((x) => x.slug), ['r0', 'r1']);
+    assert.equal(out.length, 16);
+    assert.equal(new Set(out.map((x) => x.slug)).size, 16);
+    assert.ok(!out.slice(3).some((x) => x.slug === 'r0' || x.slug === 'r1'));
+  }
+  assert.notDeepEqual(rotate(pool, 20000, 'council', lead, 2)[3].slug + rotate(pool, 20001, 'council', lead, 2)[3].slug, 'xx');
+  assert.deepEqual(rotate(pool, 20000, 'council', lead, 0), rotate(pool, 20000, 'council', lead));
+});

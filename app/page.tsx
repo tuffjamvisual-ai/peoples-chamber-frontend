@@ -101,6 +101,10 @@ const HELD_REPORT_UNTIL = Date.parse('2026-12-06T19:00:00Z');
 // Reports kept off the homepage (ENTRY 432 item 2: the Burnham GMCA report stays published at its address; only the
 // homepage link goes).
 const HOMEPAGE_EXCLUDE = new Set(['q1yfr4lome']);
+// The newest reports always shown (owner, 9 Dec 2026, Cowork ENTRY 1271 'b'): the two newest investigations take the
+// report cards straight after the lead, every day; the lead and the remaining card keep the daily rotation
+// (lib/home-rotation.ts rotate(..., pinned)).
+const HOMEPAGE_PINNED = 2;
 
 
 export default async function HomePage() {
@@ -147,7 +151,7 @@ export default async function HomePage() {
   return (
     <>
       <OpenGovShell pageStamp="Front Page" brandAsHeading>
-      <HomeFeaturedProvider pool={featuredPool} lead={heldLead} leadSlug={leadSlug} renderedOn={renderedOn}>
+      <HomeFeaturedProvider pool={featuredPool} lead={heldLead} leadSlug={leadSlug} renderedOn={renderedOn} pinned={HOMEPAGE_PINNED}>
               {/* Phones and tablets, up to 1,023.98px (ENTRY 233 MOB-HOME, owner approved 17 Nov 2026): the two finders, the
                   lead story, the State of the nation strip, This week in Parliament, the archive ("The record, going back
                   decades"), the other reports, From Whitehall, then the rest of the rail. This is the order of the HTML
