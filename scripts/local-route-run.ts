@@ -50,10 +50,16 @@ const ROUTES: Record<string, () => Promise<{ GET: (req: Request) => Promise<Resp
   'sync-committee-memberships': () => import('@/app/api/sync-committee-memberships/route'),
   'sync-committees': () => import('@/app/api/sync-committees/route'),
   'sync-mp-roster': () => import('@/app/api/sync-mp-roster/route'),
+  // T1 9 Dec 01:1x: sync-ministers-meetings and sync-ministers-hospitality: ?dry=1 via isDryRun (local only) -> --dry.
+  //   sync-spad-roster and sync-spad-transparency: NO dry mode (any run writes; --dry refused below).
+  'sync-ministers-meetings': () => import('@/app/api/sync-ministers-meetings/route'),
+  'sync-ministers-hospitality': () => import('@/app/api/sync-ministers-hospitality/route'),
+  'sync-spad-roster': () => import('@/app/api/sync-spad-roster/route'),
+  'sync-spad-transparency': () => import('@/app/api/sync-spad-transparency/route'),
 };
 const REQUIRED_QUERY: Record<string, string[]> = { 'sync-parliament-archive': ['source', 'date'] };
 // Routes whose dry switch is not ?dry=1: --dry is refused for them, so a wrong flag can never mean a silent write.
-const DRY_PARAM: Record<string, string | null> = { 'sync-committee-memberships': null, 'sync-committees': null, 'sync-mp-roster': null };
+const DRY_PARAM: Record<string, string | null> = { 'sync-committee-memberships': null, 'sync-committees': null, 'sync-mp-roster': null, 'sync-spad-roster': null, 'sync-spad-transparency': null };
 // --query=<k=v&k=v> is passed through to the route unchanged (T2 22:2x: source=speeches&date=YYYY-MM-DD[&dry=1]).
 function queryArg(): URLSearchParams {
   const q = process.argv.find((a) => a.startsWith('--query='));
