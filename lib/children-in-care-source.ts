@@ -138,7 +138,7 @@ export type CheckResult = { ok: boolean; problems: string[]; years: string[]; co
 
 // England's row present each year; councils add up to England within its rounding (nearest 10, so within 5 plus 1 for
 // each council suppressed); every council code is ours or an old county code; every children's services council present.
-const CHECKED_FIELDS = ['looked_after', 'started', 'ceased', 'placed_outside_area', 'uasc', 'adopted'] as const;
+const CHECKED_FIELDS = ['looked_after', 'rate_per_10000', 'started', 'ceased', 'placed_outside_area', 'placed_outside_area_pct', 'uasc', 'adopted'] as const;
 export function checkRows(rows: CareRow[], ourCodes: Set<string>, childrensCouncils: Set<string>): CheckResult {
   const problems: string[] = [];
   const years = [...new Set(rows.map((r) => r.year))].sort();
