@@ -100,6 +100,10 @@ export function buildRows(files: Map<string, string>, sourceUrl: string): CareRo
   };
   const set = (row: CareRow, field: Field, raw: string | undefined) => {
     const { v, sym } = value(raw);
+    // Barnsley and Sheffield appear under both their old and new codes (CODE_ALIASES), one carrying the figure and the
+    // other 'z' (not applicable), and which one carries it changed in the 2026 release (ENTRY 1282). A symbol never
+    // replaces a number already read for the same council, year and field; a field is otherwise set once.
+    if (v === null && (row as Record<Field, number | null>)[field] !== null) return;
     (row as Record<Field, number | null>)[field] = v;
     if (sym) row.symbols[field] = sym; else delete row.symbols[field];
   };
@@ -108,9 +112,12 @@ export function buildRows(files: Map<string, string>, sourceUrl: string): CareRo
   for (const r of parseCsv(files.get(DATA_FILES[0])!)) {
     if (!levelOk(r) || !yearOk(r)) continue;
     const row = rowFor(r);
-    if (r.population_type === 'Children looked after on 31 March each year') { set(row, 'looked_after', r.children_count); set(row, 'rate_per_10000', r.rate_per_10000); }
-    else if (r.population_type === 'Children starting to be looked after each year') set(row, 'started', r.children_count);
-    else if (r.population_type === 'Children ceasing to be looked after each year') set(row, 'ceased', r.children_count);
+    // The 2026 release (ENTRY 1282, 10 Dec 2026) renamed the column population_type to cla_population_type and the stock
+    // measure 'on 31 March' to 'at 31 March'; both spellings are read, and nothing else is loosened.
+    const pop = r.cla_population_type ?? r.population_type;
+    if (pop === 'Children looked after on 31 March each year' || pop === 'Children looked after at 31 March each year') { set(row, 'looked_after', r.children_count); set(row, 'rate_per_10000', r.rate_per_10000); }
+    else if (pop === 'Children starting to be looked after each year') set(row, 'started', r.children_count);
+    else if (pop === 'Children ceasing to be looked after each year') set(row, 'ceased', r.children_count);
   }
   for (const r of parseCsv(files.get(DATA_FILES[1])!)) {
     if (!levelOk(r) || !yearOk(r)) continue;
