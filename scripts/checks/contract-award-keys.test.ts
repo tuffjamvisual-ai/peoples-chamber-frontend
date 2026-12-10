@@ -45,6 +45,15 @@ test('rows already stored are respected: same supplier keeps the stored release,
   assert.deepEqual(out.map((r) => r.award_release), ['OLD1', 'OLD2', 'N3']);
 });
 
+test('an amendment goes to the newest AWARD, not the row written last (restored older awards are written later)', () => {
+  const stored: Existing[] = [
+    { ocid: 'ocds-x', award_id: '1', contract_id: 'award:1', supplier: 'Newer Award Ltd', award_release: 'DEC', awarded_date: '2026-12-02', updated_at: '2026-12-10T04:26:00Z' },
+    { ocid: 'ocds-x', award_id: '1', contract_id: 'award:1', supplier: 'Older Award Ltd', award_release: 'AUG', awarded_date: '2026-08-03', updated_at: '2026-12-10T20:00:00Z' },
+  ];
+  const out = assignAwardReleases([{ row: row('Someone Else Ltd'), rel: rel('AMEND', '2026-12-20', true) }], stored);
+  assert.deepEqual(out.map((r) => r.award_release), ['DEC']);
+});
+
 test('a page out of date order is processed oldest first, and rows come back in their own order', () => {
   const out = assignAwardReleases([{ row: row('Beta Ltd'), rel: rel('R2', '2026-02-01') }, { row: row('Acme Ltd'), rel: rel('R1', '2026-01-01') }], []);
   assert.deepEqual(out.map((r) => [r.supplier, r.award_release]), [['Beta Ltd', 'R2'], ['Acme Ltd', 'R1']]);

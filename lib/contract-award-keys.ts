@@ -21,7 +21,7 @@ export function normSupplier(s: string | null | undefined): string {
 
 export type KeyedRow = { ocid: string; award_id: string; contract_id: string; supplier: string | null };
 export type ReleaseInfo = { releaseId: string; date: string; amendment: boolean };
-export type Existing = { ocid: string; award_id: string; contract_id: string; supplier: string | null; award_release: string | null; updated_at?: string | null };
+export type Existing = { ocid: string; award_id: string; contract_id: string; supplier: string | null; award_release: string | null; awarded_date?: string | null; updated_at?: string | null };
 
 const pairKey = (r: { ocid: string; award_id: string; contract_id: string }) => `${r.ocid}\u0000${r.award_id}\u0000${r.contract_id}`;
 
@@ -29,7 +29,10 @@ const pairKey = (r: { ocid: string; award_id: string; contract_id: string }) => 
 export function assignAwardReleases<T extends KeyedRow>(rows: { row: T; rel: ReleaseInfo }[], existing: Existing[]): (T & { award_release: string })[] {
   // Per award: its known rows, oldest first, from the table, then from this page in date order.
   const known = new Map<string, { release: string; s0: string }[]>();
-  for (const e of [...existing].sort((a, b) => String(a.updated_at ?? '').localeCompare(String(b.updated_at ?? '')))) {
+  // Oldest award first by the award's own date (T2, 10 Dec: the migration's restored older awards are written later than
+  // the rows they sit beside, so updated_at alone would make an old award look like the newest); updated_at breaks ties.
+  const when = (e: Existing) => `${e.awarded_date ?? ''}|${e.updated_at ?? ''}`;
+  for (const e of [...existing].sort((a, b) => when(a).localeCompare(when(b)))) {
     const k = pairKey(e);
     const list = known.get(k) ?? [];
     list.push({ release: e.award_release ?? '', s0: normSupplier(e.supplier) });

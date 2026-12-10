@@ -70,10 +70,10 @@ CREATE TEMP TABLE gfirst ON COMMIT DROP AS SELECT DISTINCT ON (ocid, award_id) o
 CREATE INDEX ON gfirst (ocid, award_id);
 ANALYZE gfirst;
 
--- 3. The earlier awards: for each (ocid, award_id) in the table, one row per other first supplier (its latest notice).
+-- 3. The earlier awards (updated_at = the notice's published time, not now(), so an older award never looks newer: T2): for each (ocid, award_id) in the table, one row per other first supplier (its latest notice).
 INSERT INTO public.government_contracts (dept_slug, title, supplier, value, awarded_date, status, description, updated_at, ocid, award_id, contract_id, award_release, award_notice_type)
 SELECT g.dept_slug, coalesce(a.title, g.title), a.supplier, a.value, to_char(a.published_at AT TIME ZONE 'Europe/London', 'YYYY-MM-DD'),
-  coalesce(a.status, g.status), g.description, now(), a.ocid, a.award_id, g.contract_id, a.release_id, a.notice_type
+  coalesce(a.status, g.status), g.description, a.published_at, a.ocid, a.award_id, g.contract_id, a.release_id, a.notice_type
 FROM (
   SELECT DISTINCT ON (a.ocid, a.award_id, a.s0) a.*
   FROM aw a

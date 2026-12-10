@@ -234,7 +234,7 @@ async function GET_impl(req: Request) {
     const pageOcids = [...new Set(releases.map((r: any) => (r?.ocid ? String(r.ocid) : '')).filter(Boolean))];
     const existing: Existing[] = [];
     for (let i = 0; i < pageOcids.length; i += 200) {
-      const { data: ex, error: exErr } = await supabase.from('government_contracts').select('ocid, award_id, contract_id, supplier, award_release, updated_at').in('ocid', pageOcids.slice(i, i + 200));
+      const { data: ex, error: exErr } = await supabase.from('government_contracts').select('ocid, award_id, contract_id, supplier, award_release, awarded_date, updated_at').in('ocid', pageOcids.slice(i, i + 200));
       if (exErr) throw new Error(`government_contracts read failed: ${exErr.message}`);
       existing.push(...((ex ?? []) as Existing[]));
     }
