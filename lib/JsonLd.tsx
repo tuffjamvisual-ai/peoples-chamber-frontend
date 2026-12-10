@@ -82,6 +82,14 @@ export function buildSiteGraph() {
   };
 }
 
+// The site's official profiles, given on the front page only (ENTRY 1289c, owner, 10 Dec 2026): the X account linked in the
+// footer and the Wikidata item. Same @id as the Organization in buildSiteGraph, so search engines merge the two. Kept out of
+// the site-wide graph on purpose: that graph is in every saved page's head, and changing it would make all of them differ.
+export const ORG_SAME_AS = ['https://x.com/opengovtuk', 'https://www.wikidata.org/wiki/Q142447889'];
+export function buildHomeOrganization() {
+  return { '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE}/#org`, sameAs: ORG_SAME_AS };
+}
+
 // Editorial publish dates are stored date-only ('YYYY-MM-DD'). Schema.org
 // datePublished wants strict ISO 8601 with a timezone; normalise a date-only
 // value to UTC midnight, and leave (or complete) any value that already

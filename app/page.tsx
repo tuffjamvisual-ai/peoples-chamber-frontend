@@ -7,6 +7,7 @@ import { X_CARD, X_SQUARE_IMAGE } from '@/lib/og/x-card';
 import SotnBand from './components/SotnBand';
 import Link from 'next/link';
 import OpenGovShell from './components/OpenGovShell';
+import { buildHomeOrganization, serialiseJsonLd } from '@/lib/JsonLd';
 import { editorialsBySlug } from '@/lib/editorials-source';
 import { listSummary } from '@/lib/editorials/list-summary';
 import { listReadingLabel } from '@/lib/reading-time';
@@ -150,6 +151,8 @@ export default async function HomePage() {
 
   return (
     <>
+      {/* The Organization's official profiles, front page only (ENTRY 1289c; lib/JsonLd.tsx buildHomeOrganization). */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serialiseJsonLd(buildHomeOrganization()) }} />
       <OpenGovShell pageStamp="Front Page" brandAsHeading>
       <HomeFeaturedProvider pool={featuredPool} lead={heldLead} leadSlug={leadSlug} renderedOn={renderedOn} pinned={HOMEPAGE_PINNED}>
               {/* Phones and tablets, up to 1,023.98px (ENTRY 233 MOB-HOME, owner approved 17 Nov 2026): the two finders, the
