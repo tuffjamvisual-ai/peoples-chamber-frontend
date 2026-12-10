@@ -1,0 +1,894 @@
+geography_code,area,area_type,pip_motability_july_2025,pip_motability_july_2026
+E06000001,Hartlepool,local authority,1600,1750
+E06000002,Middlesbrough,local authority,2180,2350
+E06000003,Redcar and Cleveland,local authority,1850,2040
+E06000004,Stockton-on-Tees,local authority,2440,2620
+E06000005,Darlington,local authority,1170,1260
+E06000006,Halton,local authority,2290,2510
+E06000007,Warrington,local authority,2280,2450
+E06000008,Blackburn with Darwen,local authority,2150,2350
+E06000009,Blackpool,local authority,2270,2510
+E06000010,"Kingston upon Hull, City of",local authority,2910,3120
+E06000011,East Riding of Yorkshire,local authority,2850,3090
+E06000012,North East Lincolnshire,local authority,1930,2090
+E06000013,North Lincolnshire,local authority,1950,2070
+E06000014,York,local authority,1010,1100
+E06000015,Derby,local authority,3310,3470
+E06000016,Leicester,local authority,3730,3930
+E06000017,Rutland,local authority,280,280
+E06000018,Nottingham,local authority,3990,4220
+E06000019,"Herefordshire, County of",local authority,1660,1720
+E06000020,Telford and Wrekin,local authority,2830,2990
+E06000021,Stoke-on-Trent,local authority,3550,3690
+E06000022,Bath and North East Somerset,local authority,1160,1270
+E06000023,"Bristol, City of",local authority,3870,4190
+E06000024,North Somerset,local authority,1940,2120
+E06000025,South Gloucestershire,local authority,2280,2500
+E06000026,Plymouth,local authority,2830,2980
+E06000027,Torbay,local authority,1580,1700
+E06000030,Swindon,local authority,1710,1900
+E06000031,Peterborough,local authority,2320,2450
+E06000032,Luton,local authority,1770,2000
+E06000033,Southend-on-Sea,local authority,1530,1660
+E06000034,Thurrock,local authority,1560,1730
+E06000035,Medway,local authority,2960,3300
+E06000036,Bracknell Forest,local authority,720,780
+E06000037,West Berkshire,local authority,800,930
+E06000038,Reading,local authority,850,930
+E06000039,Slough,local authority,970,1110
+E06000040,Windsor and Maidenhead,local authority,670,740
+E06000041,Wokingham,local authority,690,790
+E06000042,Milton Keynes,local authority,2580,2860
+E06000043,Brighton and Hove,local authority,1930,2130
+E06000044,Portsmouth,local authority,1550,1700
+E06000045,Southampton,local authority,1980,2200
+E06000046,Isle of Wight,local authority,1350,1470
+E06000047,County Durham,local authority,7710,8400
+E06000049,Cheshire East,local authority,3490,3750
+E06000050,Cheshire West and Chester,local authority,3990,4260
+E06000051,Shropshire,local authority,3270,3460
+E06000052,Cornwall,local authority,5910,6310
+E06000053,Isles of Scilly,local authority,[c],[c]
+E06000054,Wiltshire,local authority,3420,3750
+E06000055,Bedford,local authority,1420,1600
+E06000056,Central Bedfordshire,local authority,2170,2470
+E06000057,Northumberland,local authority,3770,4050
+E06000058,"Bournemouth, Christchurch and Poole",local authority,3400,3590
+E06000059,Dorset,local authority,3170,3390
+E06000060,Buckinghamshire,local authority,2860,3260
+E06000061,North Northamptonshire,local authority,4110,4450
+E06000062,West Northamptonshire,local authority,3780,4050
+E06000063,Cumberland,local authority,3020,3170
+E06000064,Westmorland and Furness,local authority,1670,1770
+E06000065,North Yorkshire,local authority,4700,5110
+E06000066,Somerset,local authority,4690,5120
+E07000008,Cambridge,local authority,570,630
+E07000009,East Cambridgeshire,local authority,650,710
+E07000010,Fenland,local authority,1380,1470
+E07000011,Huntingdonshire,local authority,1470,1570
+E07000012,South Cambridgeshire,local authority,1080,1170
+E07000032,Amber Valley,local authority,1500,1600
+E07000033,Bolsover,local authority,1360,1430
+E07000034,Chesterfield,local authority,1290,1410
+E07000035,Derbyshire Dales,local authority,530,580
+E07000036,Erewash,local authority,1320,1430
+E07000037,High Peak,local authority,800,880
+E07000038,North East Derbyshire,local authority,1270,1370
+E07000039,South Derbyshire,local authority,1280,1350
+E07000040,East Devon,local authority,1010,1090
+E07000041,Exeter,local authority,850,920
+E07000042,Mid Devon,local authority,610,650
+E07000043,North Devon,local authority,840,900
+E07000044,South Hams,local authority,750,780
+E07000045,Teignbridge,local authority,1100,1200
+E07000046,Torridge,local authority,690,760
+E07000047,West Devon,local authority,420,460
+E07000061,Eastbourne,local authority,1000,1050
+E07000062,Hastings,local authority,980,1060
+E07000063,Lewes,local authority,850,910
+E07000064,Rother,local authority,860,910
+E07000065,Wealden,local authority,1120,1240
+E07000066,Basildon,local authority,1920,2090
+E07000067,Braintree,local authority,1360,1530
+E07000068,Brentwood,local authority,540,580
+E07000069,Castle Point,local authority,760,840
+E07000070,Chelmsford,local authority,1150,1280
+E07000071,Colchester,local authority,1560,1670
+E07000072,Epping Forest,local authority,1150,1280
+E07000073,Harlow,local authority,930,1010
+E07000074,Maldon,local authority,530,580
+E07000075,Rochford,local authority,610,680
+E07000076,Tendring,local authority,2170,2380
+E07000077,Uttlesford,local authority,600,680
+E07000078,Cheltenham,local authority,580,640
+E07000079,Cotswold,local authority,500,540
+E07000080,Forest of Dean,local authority,780,840
+E07000081,Gloucester,local authority,1080,1180
+E07000082,Stroud,local authority,690,780
+E07000083,Tewkesbury,local authority,730,790
+E07000084,Basingstoke and Deane,local authority,1200,1320
+E07000085,East Hampshire,local authority,700,750
+E07000086,Eastleigh,local authority,930,1030
+E07000087,Fareham,local authority,640,690
+E07000088,Gosport,local authority,730,810
+E07000089,Hart,local authority,450,500
+E07000090,Havant,local authority,1150,1270
+E07000091,New Forest,local authority,1280,1400
+E07000092,Rushmoor,local authority,600,660
+E07000093,Test Valley,local authority,830,900
+E07000094,Winchester,local authority,710,760
+E07000095,Broxbourne,local authority,970,1100
+E07000096,Dacorum,local authority,1080,1240
+E07000098,Hertsmere,local authority,920,1030
+E07000099,North Hertfordshire,local authority,870,970
+E07000102,Three Rivers,local authority,630,680
+E07000103,Watford,local authority,620,700
+E07000105,Ashford,local authority,1270,1420
+E07000106,Canterbury,local authority,1510,1670
+E07000107,Dartford,local authority,960,1060
+E07000108,Dover,local authority,1390,1530
+E07000109,Gravesham,local authority,1090,1240
+E07000110,Maidstone,local authority,1470,1590
+E07000111,Sevenoaks,local authority,880,980
+E07000112,Folkestone and Hythe,local authority,1290,1360
+E07000113,Swale,local authority,1890,2150
+E07000114,Thanet,local authority,1900,2030
+E07000115,Tonbridge and Malling,local authority,1070,1210
+E07000116,Tunbridge Wells,local authority,680,750
+E07000117,Burnley,local authority,1310,1400
+E07000118,Chorley,local authority,1360,1430
+E07000119,Fylde,local authority,910,980
+E07000120,Hyndburn,local authority,1150,1280
+E07000121,Lancaster,local authority,1320,1410
+E07000122,Pendle,local authority,1050,1190
+E07000123,Preston,local authority,1680,1810
+E07000124,Ribble Valley,local authority,450,500
+E07000125,Rossendale,local authority,880,950
+E07000126,South Ribble,local authority,1240,1340
+E07000127,West Lancashire,local authority,1510,1640
+E07000128,Wyre,local authority,1470,1620
+E07000129,Blaby,local authority,970,1010
+E07000130,Charnwood,local authority,1510,1640
+E07000131,Harborough,local authority,730,790
+E07000132,Hinckley and Bosworth,local authority,1190,1260
+E07000133,Melton,local authority,420,470
+E07000134,North West Leicestershire,local authority,1030,1120
+E07000135,Oadby and Wigston,local authority,520,560
+E07000136,Boston,local authority,780,840
+E07000137,East Lindsey,local authority,2530,2670
+E07000138,Lincoln,local authority,1060,1160
+E07000139,North Kesteven,local authority,1400,1500
+E07000140,South Holland,local authority,1120,1230
+E07000141,South Kesteven,local authority,1460,1550
+E07000142,West Lindsey,local authority,1180,1270
+E07000143,Breckland,local authority,1340,1440
+E07000144,Broadland,local authority,1050,1130
+E07000145,Great Yarmouth,local authority,1300,1380
+E07000146,King's Lynn and West Norfolk,local authority,1680,1750
+E07000147,North Norfolk,local authority,850,920
+E07000148,Norwich,local authority,1040,1120
+E07000149,South Norfolk,local authority,1100,1200
+E07000170,Ashfield,local authority,1950,2060
+E07000171,Bassetlaw,local authority,1480,1590
+E07000172,Broxtowe,local authority,1110,1180
+E07000173,Gedling,local authority,1340,1450
+E07000174,Mansfield,local authority,1810,1890
+E07000175,Newark and Sherwood,local authority,1650,1750
+E07000176,Rushcliffe,local authority,900,970
+E07000177,Cherwell,local authority,960,1040
+E07000178,Oxford,local authority,650,700
+E07000179,South Oxfordshire,local authority,610,670
+E07000180,Vale of White Horse,local authority,710,770
+E07000181,West Oxfordshire,local authority,570,640
+E07000192,Cannock Chase,local authority,1480,1570
+E07000193,East Staffordshire,local authority,1110,1210
+E07000194,Lichfield,local authority,1150,1250
+E07000195,Newcastle-under-Lyme,local authority,1440,1490
+E07000196,South Staffordshire,local authority,1260,1320
+E07000197,Stafford,local authority,1450,1520
+E07000198,Staffordshire Moorlands,local authority,1020,1050
+E07000199,Tamworth,local authority,1090,1130
+E07000200,Babergh,local authority,680,760
+E07000202,Ipswich,local authority,1240,1310
+E07000203,Mid Suffolk,local authority,870,950
+E07000207,Elmbridge,local authority,570,660
+E07000208,Epsom and Ewell,local authority,380,430
+E07000209,Guildford,local authority,670,730
+E07000210,Mole Valley,local authority,500,540
+E07000211,Reigate and Banstead,local authority,850,920
+E07000212,Runnymede,local authority,530,600
+E07000213,Spelthorne,local authority,660,760
+E07000214,Surrey Heath,local authority,440,480
+E07000215,Tandridge,local authority,590,640
+E07000216,Waverley,local authority,560,620
+E07000217,Woking,local authority,460,510
+E07000218,North Warwickshire,local authority,890,970
+E07000219,Nuneaton and Bedworth,local authority,1930,2050
+E07000220,Rugby,local authority,1090,1190
+E07000221,Stratford-on-Avon,local authority,1230,1340
+E07000222,Warwick,local authority,1050,1150
+E07000223,Adur,local authority,540,580
+E07000224,Arun,local authority,1330,1510
+E07000225,Chichester,local authority,820,900
+E07000226,Crawley,local authority,980,1070
+E07000227,Horsham,local authority,770,870
+E07000228,Mid Sussex,local authority,830,900
+E07000229,Worthing,local authority,770,850
+E07000234,Bromsgrove,local authority,920,1010
+E07000235,Malvern Hills,local authority,790,830
+E07000236,Redditch,local authority,1150,1210
+E07000237,Worcester,local authority,930,1000
+E07000238,Wychavon,local authority,1350,1460
+E07000239,Wyre Forest,local authority,1260,1370
+E07000240,St Albans,local authority,740,810
+E07000241,Welwyn Hatfield,local authority,990,1100
+E07000242,East Hertfordshire,local authority,850,920
+E07000243,Stevenage,local authority,880,980
+E07000244,East Suffolk,local authority,2420,2620
+E07000245,West Suffolk,local authority,1290,1390
+E08000001,Bolton,local authority,3700,3940
+E08000002,Bury,local authority,2220,2420
+E08000003,Manchester,local authority,7260,7900
+E08000004,Oldham,local authority,3150,3360
+E08000005,Rochdale,local authority,2940,3200
+E08000006,Salford,local authority,3710,4000
+E08000007,Stockport,local authority,2860,3080
+E08000008,Tameside,local authority,3190,3410
+E08000009,Trafford,local authority,2170,2310
+E08000010,Wigan,local authority,4310,4670
+E08000011,Knowsley,local authority,3860,4140
+E08000012,Liverpool,local authority,9290,9980
+E08000013,St. Helens,local authority,2960,3180
+E08000014,Sefton,local authority,4200,4530
+E08000015,Wirral,local authority,5190,5620
+E08000016,Barnsley,local authority,3570,3880
+E08000017,Doncaster,local authority,3800,4130
+E08000018,Rotherham,local authority,3840,4140
+E08000019,Sheffield,local authority,6160,6500
+E08000021,Newcastle upon Tyne,local authority,3130,3330
+E08000022,North Tyneside,local authority,2380,2480
+E08000023,South Tyneside,local authority,2010,2170
+E08000024,Sunderland,local authority,3980,4310
+E08000025,Birmingham,local authority,15340,16350
+E08000026,Coventry,local authority,4050,4360
+E08000027,Dudley,local authority,4030,4280
+E08000028,Sandwell,local authority,4620,4930
+E08000029,Solihull,local authority,2750,3000
+E08000030,Walsall,local authority,3930,4200
+E08000031,Wolverhampton,local authority,3400,3580
+E08000032,Bradford,local authority,6920,7550
+E08000033,Calderdale,local authority,2210,2390
+E08000034,Kirklees,local authority,4600,4980
+E08000035,Leeds,local authority,7330,7910
+E08000036,Wakefield,local authority,4160,4460
+E08000037,Gateshead,local authority,2270,2420
+E09000001,City of London,local authority,20,20
+E09000002,Barking and Dagenham,local authority,2110,2320
+E09000003,Barnet,local authority,3080,3520
+E09000004,Bexley,local authority,1960,2170
+E09000005,Brent,local authority,2770,3130
+E09000006,Bromley,local authority,2190,2460
+E09000007,Camden,local authority,1590,1720
+E09000008,Croydon,local authority,3150,3550
+E09000009,Ealing,local authority,2370,2630
+E09000010,Enfield,local authority,3570,4030
+E09000011,Greenwich,local authority,2410,2700
+E09000012,Hackney,local authority,2230,2440
+E09000013,Hammersmith and Fulham,local authority,1070,1200
+E09000014,Haringey,local authority,2160,2460
+E09000015,Harrow,local authority,1480,1710
+E09000016,Havering,local authority,2090,2290
+E09000017,Hillingdon,local authority,2260,2510
+E09000018,Hounslow,local authority,1860,2100
+E09000019,Islington,local authority,1880,2110
+E09000020,Kensington and Chelsea,local authority,790,840
+E09000021,Kingston upon Thames,local authority,780,850
+E09000022,Lambeth,local authority,2000,2220
+E09000023,Lewisham,local authority,2240,2500
+E09000024,Merton,local authority,1120,1230
+E09000025,Newham,local authority,2570,2840
+E09000026,Redbridge,local authority,2160,2380
+E09000027,Richmond upon Thames,local authority,780,840
+E09000028,Southwark,local authority,2140,2370
+E09000029,Sutton,local authority,1400,1530
+E09000030,Tower Hamlets,local authority,2050,2230
+E09000031,Waltham Forest,local authority,2090,2330
+E09000032,Wandsworth,local authority,1520,1660
+E09000033,Westminster,local authority,1650,1860
+W06000001,Isle of Anglesey / Ynys Môn,local authority,860,920
+W06000002,Gwynedd / Gwynedd,local authority,1150,1210
+W06000003,Conwy / Conwy,local authority,1620,1700
+W06000004,Denbighshire / Sir Ddinbych,local authority,1650,1770
+W06000005,Flintshire / Sir y Fflint,local authority,2260,2350
+W06000006,Wrexham / Wrecsam,local authority,1650,1770
+W06000008,Ceredigion / Ceredigion,local authority,760,790
+W06000009,Pembrokeshire / Sir Benfro,local authority,2070,2170
+W06000010,Carmarthenshire / Sir Gaerfyrddin,local authority,3370,3570
+W06000011,Swansea / Abertawe,local authority,4510,4790
+W06000012,Neath Port Talbot / Castell-nedd Port Talbot,local authority,3300,3500
+W06000013,Bridgend / Pen-y-bont ar Ogwr,local authority,2840,2950
+W06000014,Vale of Glamorgan / Bro Morgannwg,local authority,1910,2030
+W06000015,Cardiff / Caerdydd,local authority,4950,5180
+W06000016,Rhondda Cynon Taf / Rhondda Cynon Taf,local authority,4680,4930
+W06000018,Caerphilly / Caerffili,local authority,3480,3730
+W06000019,Blaenau Gwent / Blaenau Gwent,local authority,1330,1410
+W06000020,Torfaen / Tor-faen,local authority,1770,1880
+W06000021,Monmouthshire / Sir Fynwy,local authority,1000,1060
+W06000022,Newport / Casnewydd,local authority,2470,2610
+W06000023,Powys / Powys,local authority,1550,1630
+W06000024,Merthyr Tydfil / Merthyr Tudful,local authority,1150,1230
+E14001063,Aldershot,parliamentary constituency,700,780
+E14001064,Aldridge-Brownhills,parliamentary constituency,1090,1200
+E14001065,Altrincham and Sale West,parliamentary constituency,730,780
+E14001066,Amber Valley,parliamentary constituency,1210,1290
+E14001067,Arundel and South Downs,parliamentary constituency,550,620
+E14001068,Ashfield,parliamentary constituency,1540,1620
+E14001069,Ashford,parliamentary constituency,1030,1130
+E14001070,Ashton-under-Lyne,parliamentary constituency,1410,1500
+E14001071,Aylesbury,parliamentary constituency,670,770
+E14001072,Banbury,parliamentary constituency,610,660
+E14001073,Barking,parliamentary constituency,1300,1420
+E14001074,Barnsley North,parliamentary constituency,1600,1710
+E14001075,Barnsley South,parliamentary constituency,1620,1780
+E14001076,Barrow and Furness,parliamentary constituency,960,1010
+E14001077,Basildon and Billericay,parliamentary constituency,1060,1190
+E14001078,Basingstoke,parliamentary constituency,760,830
+E14001079,Bassetlaw,parliamentary constituency,1320,1410
+E14001080,Bath,parliamentary constituency,450,510
+E14001081,Battersea,parliamentary constituency,470,510
+E14001082,Beaconsfield,parliamentary constituency,500,570
+E14001083,Beckenham and Penge,parliamentary constituency,580,610
+E14001084,Bedford,parliamentary constituency,840,950
+E14001085,Bermondsey and Old Southwark,parliamentary constituency,770,850
+E14001086,Bethnal Green and Stepney,parliamentary constituency,830,900
+E14001087,Beverley and Holderness,parliamentary constituency,740,800
+E14001088,Bexhill and Battle,parliamentary constituency,820,890
+E14001089,Bexleyheath and Crayford,parliamentary constituency,860,930
+E14001090,Bicester and Woodstock,parliamentary constituency,560,610
+E14001091,Birkenhead,parliamentary constituency,1990,2190
+E14001092,Birmingham Edgbaston,parliamentary constituency,1260,1340
+E14001093,Birmingham Erdington,parliamentary constituency,2220,2380
+E14001094,Birmingham Hall Green and Moseley,parliamentary constituency,1380,1460
+E14001095,Birmingham Hodge Hill and Solihull North,parliamentary constituency,2290,2440
+E14001096,Birmingham Ladywood,parliamentary constituency,1590,1670
+E14001097,Birmingham Northfield,parliamentary constituency,1910,2070
+E14001098,Birmingham Perry Barr,parliamentary constituency,1440,1560
+E14001099,Birmingham Selly Oak,parliamentary constituency,1250,1310
+E14001100,Birmingham Yardley,parliamentary constituency,1610,1700
+E14001101,Bishop Auckland,parliamentary constituency,1410,1530
+E14001102,Blackburn,parliamentary constituency,1590,1760
+E14001103,Blackley and Middleton South,parliamentary constituency,1730,1890
+E14001104,Blackpool North and Fleetwood,parliamentary constituency,1400,1550
+E14001105,Blackpool South,parliamentary constituency,1800,2010
+E14001106,Blaydon and Consett,parliamentary constituency,1170,1250
+E14001107,Blyth and Ashington,parliamentary constituency,1560,1690
+E14001108,Bognor Regis and Littlehampton,parliamentary constituency,890,1010
+E14001109,Bolsover,parliamentary constituency,1670,1750
+E14001110,Bolton North East,parliamentary constituency,1530,1610
+E14001111,Bolton South and Walkden,parliamentary constituency,1870,1990
+E14001112,Bolton West,parliamentary constituency,1070,1160
+E14001113,Bootle,parliamentary constituency,2010,2200
+E14001114,Boston and Skegness,parliamentary constituency,1720,1850
+E14001115,Bournemouth East,parliamentary constituency,810,860
+E14001116,Bournemouth West,parliamentary constituency,1060,1100
+E14001117,Bracknell,parliamentary constituency,620,680
+E14001118,Bradford East,parliamentary constituency,1670,1820
+E14001119,Bradford South,parliamentary constituency,1790,1960
+E14001120,Bradford West,parliamentary constituency,1710,1860
+E14001121,Braintree,parliamentary constituency,820,910
+E14001122,Brent East,parliamentary constituency,1420,1600
+E14001123,Brent West,parliamentary constituency,830,950
+E14001124,Brentford and Isleworth,parliamentary constituency,750,850
+E14001125,Brentwood and Ongar,parliamentary constituency,760,810
+E14001126,Bridgwater,parliamentary constituency,980,1070
+E14001127,Bridlington and The Wolds,parliamentary constituency,1060,1130
+E14001128,Brigg and Immingham,parliamentary constituency,1000,1090
+E14001129,Brighton Kemptown and Peacehaven,parliamentary constituency,1000,1110
+E14001130,Brighton Pavilion,parliamentary constituency,480,520
+E14001131,Bristol Central,parliamentary constituency,240,280
+E14001132,Bristol East,parliamentary constituency,870,950
+E14001133,Bristol North East,parliamentary constituency,930,1030
+E14001134,Bristol North West,parliamentary constituency,950,1000
+E14001135,Bristol South,parliamentary constituency,1240,1350
+E14001136,Broadland and Fakenham,parliamentary constituency,790,860
+E14001137,Bromley and Biggin Hill,parliamentary constituency,550,640
+E14001138,Bromsgrove,parliamentary constituency,920,1010
+E14001139,Broxbourne,parliamentary constituency,1030,1160
+E14001140,Broxtowe,parliamentary constituency,920,980
+E14001141,Buckingham and Bletchley,parliamentary constituency,870,990
+E14001142,Burnley,parliamentary constituency,1490,1620
+E14001143,Burton and Uttoxeter,parliamentary constituency,1030,1120
+E14001144,Bury North,parliamentary constituency,1160,1260
+E14001145,Bury South,parliamentary constituency,1250,1350
+E14001146,Bury St Edmunds and Stowmarket,parliamentary constituency,790,880
+E14001147,Calder Valley,parliamentary constituency,870,950
+E14001148,Camborne and Redruth,parliamentary constituency,1140,1190
+E14001149,Cambridge,parliamentary constituency,480,530
+E14001150,Cannock Chase,parliamentary constituency,1480,1570
+E14001151,Canterbury,parliamentary constituency,920,1010
+E14001152,Carlisle,parliamentary constituency,1030,1070
+E14001153,Carshalton and Wallington,parliamentary constituency,920,1020
+E14001154,Castle Point,parliamentary constituency,790,870
+E14001155,Central Devon,parliamentary constituency,670,730
+E14001156,Central Suffolk and North Ipswich,parliamentary constituency,760,800
+E14001157,Chatham and Aylesford,parliamentary constituency,1170,1300
+E14001158,Cheadle,parliamentary constituency,680,730
+E14001159,Chelmsford,parliamentary constituency,630,700
+E14001160,Chelsea and Fulham,parliamentary constituency,610,670
+E14001161,Cheltenham,parliamentary constituency,470,520
+E14001162,Chesham and Amersham,parliamentary constituency,380,440
+E14001163,Chester North and Neston,parliamentary constituency,870,920
+E14001164,Chester South and Eddisbury,parliamentary constituency,790,840
+E14001165,Chesterfield,parliamentary constituency,1140,1250
+E14001166,Chichester,parliamentary constituency,770,870
+E14001167,Chingford and Woodford Green,parliamentary constituency,870,960
+E14001168,Chippenham,parliamentary constituency,680,740
+E14001169,Chipping Barnet,parliamentary constituency,920,1010
+E14001170,Chorley,parliamentary constituency,1230,1290
+E14001171,Christchurch,parliamentary constituency,730,790
+E14001172,Cities of London and Westminster,parliamentary constituency,650,720
+E14001173,City of Durham,parliamentary constituency,1050,1150
+E14001174,Clacton,parliamentary constituency,1640,1790
+E14001175,Clapham and Brixton Hill,parliamentary constituency,600,650
+E14001176,Colchester,parliamentary constituency,910,970
+E14001177,Colne Valley,parliamentary constituency,850,910
+E14001178,Congleton,parliamentary constituency,870,930
+E14001179,Corby and East Northamptonshire,parliamentary constituency,1390,1490
+E14001180,Coventry East,parliamentary constituency,1710,1780
+E14001181,Coventry North West,parliamentary constituency,1250,1370
+E14001182,Coventry South,parliamentary constituency,1100,1210
+E14001183,Cramlington and Killingworth,parliamentary constituency,1220,1300
+E14001184,Crawley,parliamentary constituency,980,1070
+E14001185,Crewe and Nantwich,parliamentary constituency,1100,1190
+E14001186,Croydon East,parliamentary constituency,1090,1240
+E14001187,Croydon South,parliamentary constituency,650,760
+E14001188,Croydon West,parliamentary constituency,1010,1120
+E14001189,Dagenham and Rainham,parliamentary constituency,1100,1240
+E14001190,Darlington,parliamentary constituency,1080,1170
+E14001191,Dartford,parliamentary constituency,890,980
+E14001192,Daventry,parliamentary constituency,930,980
+E14001193,Derby North,parliamentary constituency,1220,1280
+E14001194,Derby South,parliamentary constituency,1690,1760
+E14001195,Derbyshire Dales,parliamentary constituency,690,740
+E14001196,Dewsbury and Batley,parliamentary constituency,1160,1260
+E14001197,Didcot and Wantage,parliamentary constituency,520,570
+E14001198,Doncaster Central,parliamentary constituency,1250,1340
+E14001199,Doncaster East and the Isle of Axholme,parliamentary constituency,1120,1230
+E14001200,Doncaster North,parliamentary constituency,1290,1430
+E14001201,Dorking and Horley,parliamentary constituency,580,610
+E14001202,Dover and Deal,parliamentary constituency,1250,1400
+E14001203,Droitwich and Evesham,parliamentary constituency,1030,1120
+E14001204,Dudley,parliamentary constituency,1460,1520
+E14001205,Dulwich and West Norwood,parliamentary constituency,740,830
+E14001206,Dunstable and Leighton Buzzard,parliamentary constituency,760,850
+E14001207,Ealing Central and Acton,parliamentary constituency,830,930
+E14001208,Ealing North,parliamentary constituency,980,1100
+E14001209,Ealing Southall,parliamentary constituency,750,820
+E14001210,Earley and Woodley,parliamentary constituency,510,570
+E14001211,Easington,parliamentary constituency,1680,1830
+E14001212,East Grinstead and Uckfield,parliamentary constituency,550,600
+E14001213,East Ham,parliamentary constituency,850,930
+E14001214,East Hampshire,parliamentary constituency,490,520
+E14001215,East Surrey,parliamentary constituency,680,740
+E14001216,East Thanet,parliamentary constituency,1420,1510
+E14001217,East Wiltshire,parliamentary constituency,670,750
+E14001218,East Worthing and Shoreham,parliamentary constituency,720,790
+E14001219,Eastbourne,parliamentary constituency,1000,1050
+E14001220,Eastleigh,parliamentary constituency,590,660
+E14001221,Edmonton and Winchmore Hill,parliamentary constituency,1400,1560
+E14001222,Ellesmere Port and Bromborough,parliamentary constituency,1480,1570
+E14001223,Eltham and Chislehurst,parliamentary constituency,1140,1310
+E14001224,Ely and East Cambridgeshire,parliamentary constituency,770,860
+E14001225,Enfield North,parliamentary constituency,1690,1920
+E14001226,Epping Forest,parliamentary constituency,850,940
+E14001227,Epsom and Ewell,parliamentary constituency,540,600
+E14001228,Erewash,parliamentary constituency,1150,1250
+E14001229,Erith and Thamesmead,parliamentary constituency,1170,1280
+E14001230,Esher and Walton,parliamentary constituency,460,520
+E14001231,Exeter,parliamentary constituency,580,620
+E14001232,Exmouth and Exeter East,parliamentary constituency,810,890
+E14001233,Fareham and Waterlooville,parliamentary constituency,680,730
+E14001234,Farnham and Bordon,parliamentary constituency,460,530
+E14001235,Faversham and Mid Kent,parliamentary constituency,1010,1110
+E14001236,Feltham and Heston,parliamentary constituency,1030,1160
+E14001237,Filton and Bradley Stoke,parliamentary constituency,760,850
+E14001238,Finchley and Golders Green,parliamentary constituency,840,980
+E14001239,Folkestone and Hythe,parliamentary constituency,1070,1120
+E14001240,Forest of Dean,parliamentary constituency,830,890
+E14001241,Frome and East Somerset,parliamentary constituency,690,770
+E14001242,Fylde,parliamentary constituency,1050,1130
+E14001243,Gainsborough,parliamentary constituency,1180,1270
+E14001244,Gateshead Central and Whickham,parliamentary constituency,950,1010
+E14001245,Gedling,parliamentary constituency,1130,1230
+E14001246,Gillingham and Rainham,parliamentary constituency,1030,1160
+E14001247,Glastonbury and Somerton,parliamentary constituency,730,780
+E14001248,Gloucester,parliamentary constituency,990,1090
+E14001249,Godalming and Ash,parliamentary constituency,530,590
+E14001250,Goole and Pocklington,parliamentary constituency,660,740
+E14001251,Gorton and Denton,parliamentary constituency,1600,1670
+E14001252,Gosport,parliamentary constituency,800,880
+E14001253,Grantham and Bourne,parliamentary constituency,1080,1150
+E14001254,Gravesham,parliamentary constituency,1090,1240
+E14001255,Great Grimsby and Cleethorpes,parliamentary constituency,1410,1500
+E14001256,Great Yarmouth,parliamentary constituency,1300,1380
+E14001257,Greenwich and Woolwich,parliamentary constituency,760,850
+E14001258,Guildford,parliamentary constituency,410,450
+E14001259,Hackney North and Stoke Newington,parliamentary constituency,970,1050
+E14001260,Hackney South and Shoreditch,parliamentary constituency,1040,1140
+E14001261,Halesowen,parliamentary constituency,1170,1270
+E14001262,Halifax,parliamentary constituency,1350,1440
+E14001263,Hamble Valley,parliamentary constituency,660,760
+E14001264,Hammersmith and Chiswick,parliamentary constituency,550,620
+E14001265,Hampstead and Highgate,parliamentary constituency,750,810
+E14001266,"Harborough, Oadby and Wigston",parliamentary constituency,820,890
+E14001267,Harlow,parliamentary constituency,1060,1170
+E14001268,Harpenden and Berkhamsted,parliamentary constituency,370,410
+E14001269,Harrogate and Knaresborough,parliamentary constituency,520,590
+E14001270,Harrow East,parliamentary constituency,720,830
+E14001271,Harrow West,parliamentary constituency,720,830
+E14001272,Hartlepool,parliamentary constituency,1600,1750
+E14001273,Harwich and North Essex,parliamentary constituency,920,1000
+E14001274,Hastings and Rye,parliamentary constituency,1120,1200
+E14001275,Havant,parliamentary constituency,940,1020
+E14001276,Hayes and Harlington,parliamentary constituency,1070,1170
+E14001277,Hazel Grove,parliamentary constituency,930,1020
+E14001278,Hemel Hempstead,parliamentary constituency,890,1020
+E14001279,Hendon,parliamentary constituency,1130,1330
+E14001280,Henley and Thame,parliamentary constituency,370,400
+E14001281,Hereford and South Herefordshire,parliamentary constituency,830,870
+E14001282,Herne Bay and Sandwich,parliamentary constituency,1200,1320
+E14001283,Hertford and Stortford,parliamentary constituency,540,600
+E14001284,Hertsmere,parliamentary constituency,890,1010
+E14001285,Hexham,parliamentary constituency,810,870
+E14001286,Heywood and Middleton North,parliamentary constituency,1390,1500
+E14001287,High Peak,parliamentary constituency,800,880
+E14001288,Hinckley and Bosworth,parliamentary constituency,1040,1080
+E14001289,Hitchin,parliamentary constituency,630,720
+E14001290,Holborn and St Pancras,parliamentary constituency,880,960
+E14001291,Honiton and Sidmouth,parliamentary constituency,560,590
+E14001292,Hornchurch and Upminster,parliamentary constituency,880,950
+E14001293,Hornsey and Friern Barnet,parliamentary constituency,570,640
+E14001294,Horsham,parliamentary constituency,520,580
+E14001295,Houghton and Sunderland South,parliamentary constituency,1590,1710
+E14001296,Hove and Portslade,parliamentary constituency,720,780
+E14001297,Huddersfield,parliamentary constituency,1320,1410
+E14001298,Huntingdon,parliamentary constituency,850,880
+E14001299,Hyndburn,parliamentary constituency,1290,1430
+E14001300,Ilford North,parliamentary constituency,990,1090
+E14001301,Ilford South,parliamentary constituency,890,970
+E14001302,Ipswich,parliamentary constituency,970,1030
+E14001303,Isle of Wight East,parliamentary constituency,680,740
+E14001304,Isle of Wight West,parliamentary constituency,670,730
+E14001305,Islington North,parliamentary constituency,890,970
+E14001306,Islington South and Finsbury,parliamentary constituency,1050,1210
+E14001307,Jarrow and Gateshead East,parliamentary constituency,1310,1450
+E14001308,Keighley and Ilkley,parliamentary constituency,920,1000
+E14001309,Kenilworth and Southam,parliamentary constituency,750,830
+E14001310,Kensington and Bayswater,parliamentary constituency,720,790
+E14001311,Kettering,parliamentary constituency,1270,1400
+E14001312,Kingston and Surbiton,parliamentary constituency,560,610
+E14001313,Kingston upon Hull East,parliamentary constituency,1300,1420
+E14001314,Kingston upon Hull North and Cottingham,parliamentary constituency,1000,1050
+E14001315,Kingston upon Hull West and Haltemprice,parliamentary constituency,1000,1080
+E14001316,Kingswinford and South Staffordshire,parliamentary constituency,960,990
+E14001317,Knowsley,parliamentary constituency,2500,2670
+E14001318,Lancaster and Wyre,parliamentary constituency,830,880
+E14001319,Leeds Central and Headingley,parliamentary constituency,500,530
+E14001320,Leeds East,parliamentary constituency,1290,1400
+E14001321,Leeds North East,parliamentary constituency,720,790
+E14001322,Leeds North West,parliamentary constituency,660,710
+E14001323,Leeds South,parliamentary constituency,1290,1400
+E14001324,Leeds South West and Morley,parliamentary constituency,1010,1080
+E14001325,Leeds West and Pudsey,parliamentary constituency,1070,1150
+E14001326,Leicester East,parliamentary constituency,1190,1250
+E14001327,Leicester South,parliamentary constituency,1040,1070
+E14001328,Leicester West,parliamentary constituency,1500,1600
+E14001329,Leigh and Atherton,parliamentary constituency,1400,1530
+E14001330,Lewes,parliamentary constituency,760,800
+E14001331,Lewisham East,parliamentary constituency,1060,1190
+E14001332,Lewisham North,parliamentary constituency,770,850
+E14001333,Lewisham West and East Dulwich,parliamentary constituency,580,650
+E14001334,Leyton and Wanstead,parliamentary constituency,680,780
+E14001335,Lichfield,parliamentary constituency,1030,1120
+E14001336,Lincoln,parliamentary constituency,1210,1320
+E14001337,Liverpool Garston,parliamentary constituency,1750,1900
+E14001338,Liverpool Riverside,parliamentary constituency,2160,2270
+E14001339,Liverpool Walton,parliamentary constituency,2650,2850
+E14001340,Liverpool Wavertree,parliamentary constituency,1260,1360
+E14001341,Liverpool West Derby,parliamentary constituency,2110,2250
+E14001342,Loughborough,parliamentary constituency,800,880
+E14001343,Louth and Horncastle,parliamentary constituency,1590,1660
+E14001344,Lowestoft,parliamentary constituency,1170,1260
+E14001345,Luton North,parliamentary constituency,950,1090
+E14001346,Luton South and South Bedfordshire,parliamentary constituency,950,1060
+E14001347,Macclesfield,parliamentary constituency,670,740
+E14001348,Maidenhead,parliamentary constituency,450,480
+E14001349,Maidstone and Malling,parliamentary constituency,780,910
+E14001350,Makerfield,parliamentary constituency,1360,1470
+E14001351,Maldon,parliamentary constituency,760,830
+E14001352,Manchester Central,parliamentary constituency,1520,1660
+E14001353,Manchester Rusholme,parliamentary constituency,1020,1140
+E14001354,Manchester Withington,parliamentary constituency,750,800
+E14001355,Mansfield,parliamentary constituency,1730,1810
+E14001356,Melksham and Devizes,parliamentary constituency,660,730
+E14001357,Melton and Syston,parliamentary constituency,840,910
+E14001358,Meriden and Solihull East,parliamentary constituency,1350,1470
+E14001359,Mid Bedfordshire,parliamentary constituency,730,850
+E14001360,Mid Buckinghamshire,parliamentary constituency,470,530
+E14001361,Mid Cheshire,parliamentary constituency,1230,1330
+E14001362,Mid Derbyshire,parliamentary constituency,820,880
+E14001363,Mid Dorset and North Poole,parliamentary constituency,740,800
+E14001364,Mid Leicestershire,parliamentary constituency,840,900
+E14001365,Mid Norfolk,parliamentary constituency,850,910
+E14001366,Mid Sussex,parliamentary constituency,530,580
+E14001367,Middlesbrough and Thornaby East,parliamentary constituency,1680,1840
+E14001368,Middlesbrough South and East Cleveland,parliamentary constituency,1360,1440
+E14001369,Milton Keynes Central,parliamentary constituency,1150,1260
+E14001370,Milton Keynes North,parliamentary constituency,850,930
+E14001371,Mitcham and Morden,parliamentary constituency,830,920
+E14001372,Morecambe and Lunesdale,parliamentary constituency,1000,1060
+E14001373,New Forest East,parliamentary constituency,670,720
+E14001374,New Forest West,parliamentary constituency,610,680
+E14001375,Newark,parliamentary constituency,1010,1080
+E14001376,Newbury,parliamentary constituency,490,570
+E14001377,Newcastle upon Tyne Central and West,parliamentary constituency,1570,1660
+E14001378,Newcastle upon Tyne East and Wallsend,parliamentary constituency,1390,1470
+E14001379,Newcastle upon Tyne North,parliamentary constituency,830,890
+E14001380,Newcastle-under-Lyme,parliamentary constituency,1080,1100
+E14001381,Newton Abbot,parliamentary constituency,760,830
+E14001382,Newton Aycliffe and Spennymoor,parliamentary constituency,1620,1740
+E14001383,Normanton and Hemsworth,parliamentary constituency,1460,1580
+E14001384,North Bedfordshire,parliamentary constituency,790,890
+E14001385,North Cornwall,parliamentary constituency,1050,1120
+E14001386,North Cotswolds,parliamentary constituency,630,700
+E14001387,North Devon,parliamentary constituency,840,900
+E14001388,North Dorset,parliamentary constituency,700,780
+E14001389,North Durham,parliamentary constituency,1340,1490
+E14001390,North East Cambridgeshire,parliamentary constituency,1380,1470
+E14001391,North East Derbyshire,parliamentary constituency,1110,1200
+E14001392,North East Hampshire,parliamentary constituency,460,500
+E14001393,North East Hertfordshire,parliamentary constituency,750,810
+E14001394,North East Somerset and Hanham,parliamentary constituency,690,730
+E14001395,North Herefordshire,parliamentary constituency,830,850
+E14001396,North Norfolk,parliamentary constituency,720,770
+E14001397,North Northumberland,parliamentary constituency,970,1040
+E14001398,North Shropshire,parliamentary constituency,1160,1210
+E14001399,North Somerset,parliamentary constituency,580,630
+E14001400,North Warwickshire and Bedworth,parliamentary constituency,1360,1470
+E14001401,North West Cambridgeshire,parliamentary constituency,1160,1280
+E14001402,North West Essex,parliamentary constituency,710,810
+E14001403,North West Hampshire,parliamentary constituency,750,830
+E14001404,North West Leicestershire,parliamentary constituency,970,1060
+E14001405,North West Norfolk,parliamentary constituency,1080,1090
+E14001406,Northampton North,parliamentary constituency,1190,1270
+E14001407,Northampton South,parliamentary constituency,1110,1220
+E14001408,Norwich North,parliamentary constituency,760,820
+E14001409,Norwich South,parliamentary constituency,720,780
+E14001410,Nottingham East,parliamentary constituency,1050,1140
+E14001411,Nottingham North and Kimberley,parliamentary constituency,1770,1850
+E14001412,Nottingham South,parliamentary constituency,1350,1430
+E14001413,Nuneaton,parliamentary constituency,1350,1430
+E14001414,Old Bexley and Sidcup,parliamentary constituency,690,770
+E14001415,Oldham East and Saddleworth,parliamentary constituency,1390,1470
+E14001416,"Oldham West, Chadderton and Royton",parliamentary constituency,1470,1570
+E14001417,Orpington,parliamentary constituency,810,930
+E14001418,Ossett and Denby Dale,parliamentary constituency,810,890
+E14001419,Oxford East,parliamentary constituency,590,630
+E14001420,Oxford West and Abingdon,parliamentary constituency,340,380
+E14001421,Peckham,parliamentary constituency,860,960
+E14001422,Pendle and Clitheroe,parliamentary constituency,1080,1210
+E14001423,Penistone and Stocksbridge,parliamentary constituency,980,1050
+E14001424,Penrith and Solway,parliamentary constituency,860,920
+E14001425,Peterborough,parliamentary constituency,1460,1520
+E14001426,Plymouth Moor View,parliamentary constituency,1430,1500
+E14001427,Plymouth Sutton and Devonport,parliamentary constituency,920,980
+E14001428,"Pontefract, Castleford and Knottingley",parliamentary constituency,1230,1330
+E14001429,Poole,parliamentary constituency,830,860
+E14001430,Poplar and Limehouse,parliamentary constituency,840,940
+E14001431,Portsmouth North,parliamentary constituency,890,960
+E14001432,Portsmouth South,parliamentary constituency,660,730
+E14001433,Preston,parliamentary constituency,1380,1480
+E14001434,Putney,parliamentary constituency,550,610
+E14001435,Queen's Park and Maida Vale,parliamentary constituency,1350,1500
+E14001436,Rawmarsh and Conisbrough,parliamentary constituency,1400,1510
+E14001437,Rayleigh and Wickford,parliamentary constituency,640,690
+E14001438,Reading Central,parliamentary constituency,420,450
+E14001439,Reading West and Mid Berkshire,parliamentary constituency,500,570
+E14001440,Redcar,parliamentary constituency,1260,1420
+E14001441,Redditch,parliamentary constituency,1290,1360
+E14001442,Reigate,parliamentary constituency,540,590
+E14001443,Ribble Valley,parliamentary constituency,910,1010
+E14001444,Richmond and Northallerton,parliamentary constituency,780,840
+E14001445,Richmond Park,parliamentary constituency,410,440
+E14001446,Rochdale,parliamentary constituency,1270,1380
+E14001447,Rochester and Strood,parliamentary constituency,1080,1180
+E14001448,Romford,parliamentary constituency,800,860
+E14001449,Romsey and Southampton North,parliamentary constituency,580,600
+E14001450,Rossendale and Darwen,parliamentary constituency,1290,1390
+E14001451,Rother Valley,parliamentary constituency,1120,1230
+E14001452,Rotherham,parliamentary constituency,1710,1800
+E14001453,Rugby,parliamentary constituency,1090,1190
+E14001454,"Ruislip, Northwood and Pinner",parliamentary constituency,530,570
+E14001455,Runcorn and Helsby,parliamentary constituency,1590,1710
+E14001456,Runnymede and Weybridge,parliamentary constituency,560,650
+E14001457,Rushcliffe,parliamentary constituency,740,810
+E14001458,Rutland and Stamford,parliamentary constituency,740,770
+E14001459,Salford,parliamentary constituency,1570,1710
+E14001460,Salisbury,parliamentary constituency,570,620
+E14001461,Scarborough and Whitby,parliamentary constituency,960,1040
+E14001462,Scunthorpe,parliamentary constituency,1220,1290
+E14001463,Sefton Central,parliamentary constituency,1190,1280
+E14001464,Selby,parliamentary constituency,970,1020
+E14001465,Sevenoaks,parliamentary constituency,740,810
+E14001466,Sheffield Brightside and Hillsborough,parliamentary constituency,1890,1910
+E14001467,Sheffield Central,parliamentary constituency,440,510
+E14001468,Sheffield Hallam,parliamentary constituency,450,470
+E14001469,Sheffield Heeley,parliamentary constituency,1310,1420
+E14001470,Sheffield South East,parliamentary constituency,1440,1540
+E14001471,Sherwood Forest,parliamentary constituency,1670,1750
+E14001472,Shipley,parliamentary constituency,830,910
+E14001473,Shrewsbury,parliamentary constituency,950,1000
+E14001474,Sittingbourne and Sheppey,parliamentary constituency,1500,1700
+E14001475,Skipton and Ripon,parliamentary constituency,640,700
+E14001476,Sleaford and North Hykeham,parliamentary constituency,1140,1240
+E14001477,Slough,parliamentary constituency,830,930
+E14001478,Smethwick,parliamentary constituency,1410,1490
+E14001479,Solihull West and Shirley,parliamentary constituency,920,1020
+E14001480,South Basildon and East Thurrock,parliamentary constituency,1110,1210
+E14001481,South Cambridgeshire,parliamentary constituency,590,650
+E14001482,South Cotswolds,parliamentary constituency,480,530
+E14001483,South Derbyshire,parliamentary constituency,1160,1230
+E14001484,South Devon,parliamentary constituency,910,950
+E14001485,South Dorset,parliamentary constituency,980,1020
+E14001486,South East Cornwall,parliamentary constituency,1010,1070
+E14001487,South Holland and The Deepings,parliamentary constituency,1240,1370
+E14001488,South Leicestershire,parliamentary constituency,950,1010
+E14001489,South Norfolk,parliamentary constituency,700,770
+E14001490,South Northamptonshire,parliamentary constituency,760,800
+E14001491,South Ribble,parliamentary constituency,990,1070
+E14001492,South Shields,parliamentary constituency,1200,1260
+E14001493,South Shropshire,parliamentary constituency,890,960
+E14001494,South Suffolk,parliamentary constituency,680,760
+E14001495,South West Devon,parliamentary constituency,870,910
+E14001496,South West Hertfordshire,parliamentary constituency,650,700
+E14001497,South West Norfolk,parliamentary constituency,1140,1230
+E14001498,South West Wiltshire,parliamentary constituency,760,830
+E14001499,Southampton Itchen,parliamentary constituency,930,1050
+E14001500,Southampton Test,parliamentary constituency,840,930
+E14001501,Southend East and Rochford,parliamentary constituency,1010,1110
+E14001502,Southend West and Leigh,parliamentary constituency,730,800
+E14001503,Southgate and Wood Green,parliamentary constituency,1130,1260
+E14001504,Southport,parliamentary constituency,1120,1180
+E14001505,Spelthorne,parliamentary constituency,660,760
+E14001506,Spen Valley,parliamentary constituency,1020,1130
+E14001507,St Albans,parliamentary constituency,540,600
+E14001508,St Austell and Newquay,parliamentary constituency,1140,1240
+E14001509,St Helens North,parliamentary constituency,1650,1760
+E14001510,St Helens South and Whiston,parliamentary constituency,1540,1680
+E14001511,St Ives,parliamentary constituency,800,850
+E14001512,St Neots and Mid Cambridgeshire,parliamentary constituency,770,820
+E14001513,Stafford,parliamentary constituency,1020,1080
+E14001514,Staffordshire Moorlands,parliamentary constituency,890,930
+E14001515,Stalybridge and Hyde,parliamentary constituency,1270,1380
+E14001516,Stevenage,parliamentary constituency,950,1060
+E14001517,Stockport,parliamentary constituency,1250,1330
+E14001518,Stockton North,parliamentary constituency,1410,1500
+E14001519,Stockton West,parliamentary constituency,840,910
+E14001520,Stoke-on-Trent Central,parliamentary constituency,1490,1530
+E14001521,Stoke-on-Trent North,parliamentary constituency,1370,1450
+E14001522,Stoke-on-Trent South,parliamentary constituency,1290,1360
+E14001523,"Stone, Great Wyrley and Penkridge",parliamentary constituency,1040,1090
+E14001524,Stourbridge,parliamentary constituency,1040,1120
+E14001525,Stratford and Bow,parliamentary constituency,860,940
+E14001526,Stratford-on-Avon,parliamentary constituency,870,940
+E14001527,Streatham and Croydon North,parliamentary constituency,710,790
+E14001528,Stretford and Urmston,parliamentary constituency,1200,1280
+E14001529,Stroud,parliamentary constituency,540,610
+E14001530,Suffolk Coastal,parliamentary constituency,820,900
+E14001531,Sunderland Central,parliamentary constituency,1190,1320
+E14001532,Surrey Heath,parliamentary constituency,480,520
+E14001533,Sussex Weald,parliamentary constituency,580,660
+E14001534,Sutton and Cheam,parliamentary constituency,480,510
+E14001535,Sutton Coldfield,parliamentary constituency,870,930
+E14001536,Swindon North,parliamentary constituency,830,910
+E14001537,Swindon South,parliamentary constituency,760,830
+E14001538,Tamworth,parliamentary constituency,1300,1360
+E14001539,Tatton,parliamentary constituency,740,800
+E14001540,Taunton and Wellington,parliamentary constituency,850,950
+E14001541,Telford,parliamentary constituency,1700,1800
+E14001542,Tewkesbury,parliamentary constituency,630,680
+E14001543,The Wrekin,parliamentary constituency,1400,1480
+E14001544,Thirsk and Malton,parliamentary constituency,770,830
+E14001545,Thornbury and Yate,parliamentary constituency,860,910
+E14001546,Thurrock,parliamentary constituency,1030,1130
+E14001547,Tipton and Wednesbury,parliamentary constituency,1780,1880
+E14001548,Tiverton and Minehead,parliamentary constituency,770,860
+E14001549,Tonbridge,parliamentary constituency,680,760
+E14001550,Tooting,parliamentary constituency,500,540
+E14001551,Torbay,parliamentary constituency,1120,1200
+E14001552,Torridge and Tavistock,parliamentary constituency,880,970
+E14001553,Tottenham,parliamentary constituency,1250,1450
+E14001554,Truro and Falmouth,parliamentary constituency,780,850
+E14001555,Tunbridge Wells,parliamentary constituency,620,690
+E14001556,Twickenham,parliamentary constituency,460,480
+E14001557,Tynemouth,parliamentary constituency,920,950
+E14001558,Uxbridge and South Ruislip,parliamentary constituency,820,950
+E14001559,Vauxhall and Camberwell Green,parliamentary constituency,680,760
+E14001560,Wakefield and Rothwell,parliamentary constituency,1130,1200
+E14001561,Wallasey,parliamentary constituency,1790,1900
+E14001562,Walsall and Bloxwich,parliamentary constituency,1750,1860
+E14001563,Walthamstow,parliamentary constituency,930,1030
+E14001564,Warrington North,parliamentary constituency,1250,1330
+E14001565,Warrington South,parliamentary constituency,940,1030
+E14001566,Warwick and Leamington,parliamentary constituency,770,840
+E14001567,Washington and Gateshead South,parliamentary constituency,1470,1570
+E14001568,Watford,parliamentary constituency,680,760
+E14001569,Waveney Valley,parliamentary constituency,730,800
+E14001570,Weald of Kent,parliamentary constituency,870,970
+E14001571,Wellingborough and Rushden,parliamentary constituency,1240,1330
+E14001572,Wells and Mendip Hills,parliamentary constituency,720,760
+E14001573,Welwyn Hatfield,parliamentary constituency,960,1060
+E14001574,West Bromwich,parliamentary constituency,1360,1480
+E14001575,West Dorset,parliamentary constituency,720,780
+E14001576,West Ham and Beckton,parliamentary constituency,1250,1370
+E14001577,West Lancashire,parliamentary constituency,1270,1390
+E14001578,West Suffolk,parliamentary constituency,870,920
+E14001579,West Worcestershire,parliamentary constituency,960,1020
+E14001580,Westmorland and Lonsdale,parliamentary constituency,480,520
+E14001581,Weston-super-Mare,parliamentary constituency,1080,1200
+E14001582,Wetherby and Easingwold,parliamentary constituency,600,680
+E14001583,Whitehaven and Workington,parliamentary constituency,1250,1310
+E14001584,Widnes and Halewood,parliamentary constituency,1570,1750
+E14001585,Wigan,parliamentary constituency,1430,1550
+E14001586,Wimbledon,parliamentary constituency,390,420
+E14001587,Winchester,parliamentary constituency,500,530
+E14001588,Windsor,parliamentary constituency,540,620
+E14001589,Wirral West,parliamentary constituency,980,1050
+E14001590,Witham,parliamentary constituency,940,1040
+E14001591,Witney,parliamentary constituency,510,580
+E14001592,Woking,parliamentary constituency,460,510
+E14001593,Wokingham,parliamentary constituency,420,480
+E14001594,Wolverhampton North East,parliamentary constituency,1550,1620
+E14001595,Wolverhampton South East,parliamentary constituency,1840,1950
+E14001596,Wolverhampton West,parliamentary constituency,1100,1160
+E14001597,Worcester,parliamentary constituency,930,1000
+E14001598,Worsley and Eccles,parliamentary constituency,1310,1410
+E14001599,Worthing West,parliamentary constituency,770,850
+E14001600,Wycombe,parliamentary constituency,560,630
+E14001601,Wyre Forest,parliamentary constituency,1260,1370
+E14001602,Wythenshawe and Sale East,parliamentary constituency,1970,2150
+E14001603,Yeovil,parliamentary constituency,880,950
+E14001604,York Central,parliamentary constituency,520,560
+E14001605,York Outer,parliamentary constituency,490,540
+W07000081,Aberafan Maesteg,parliamentary constituency,2330,2440
+W07000082,Alyn and Deeside,parliamentary constituency,1450,1500
+W07000083,Bangor Aberconwy,parliamentary constituency,960,1000
+W07000084,Blaenau Gwent and Rhymney,parliamentary constituency,1940,2060
+W07000085,"Brecon, Radnor and Cwm Tawe",parliamentary constituency,1330,1410
+W07000086,Bridgend,parliamentary constituency,1630,1710
+W07000087,Caerfyrddin,parliamentary constituency,1450,1520
+W07000088,Caerphilly,parliamentary constituency,1920,2080
+W07000089,Cardiff East,parliamentary constituency,1720,1770
+W07000090,Cardiff North,parliamentary constituency,1080,1130
+W07000091,Cardiff South and Penarth,parliamentary constituency,1050,1100
+W07000092,Cardiff West,parliamentary constituency,1610,1700
+W07000093,Ceredigion Preseli,parliamentary constituency,1010,1040
+W07000094,Clwyd East,parliamentary constituency,1470,1530
+W07000095,Clwyd North,parliamentary constituency,1850,2000
+W07000096,Dwyfor Meirionnydd,parliamentary constituency,960,1030
+W07000097,Gower,parliamentary constituency,1680,1790
+W07000098,Llanelli,parliamentary constituency,1920,2060
+W07000099,Merthyr Tydfil and Aberdare,parliamentary constituency,2030,2180
+W07000100,Mid and South Pembrokeshire,parliamentary constituency,1820,1910
+W07000101,Monmouthshire,parliamentary constituency,1000,1060
+W07000102,Montgomeryshire and Glyndwr,parliamentary constituency,1260,1310
+W07000103,Neath and Swansea East,parliamentary constituency,2150,2280
+W07000104,Newport East,parliamentary constituency,1770,1870
+W07000105,Newport West and Islwyn,parliamentary constituency,1650,1740
+W07000106,Pontypridd,parliamentary constituency,1910,2000
+W07000107,Rhondda and Ogmore,parliamentary constituency,2120,2210
+W07000108,Swansea West,parliamentary constituency,1990,2100
+W07000109,Torfaen,parliamentary constituency,1770,1880
+W07000110,Vale of Glamorgan,parliamentary constituency,1540,1640
+W07000111,Wrexham,parliamentary constituency,1120,1210
+W07000112,Ynys Môn,parliamentary constituency,860,920
