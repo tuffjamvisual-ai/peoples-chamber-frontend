@@ -3,7 +3,7 @@
 // Search and sortable tables for /data/motability (Cowork ENTRY 1297). Every row arrives as props from the server page
 // (318 councils, 575 constituencies), so sorting and filtering need no database call; the postcode search only asks
 // /api/sewage/lookup which council area and constituency a postcode is in (codes only, the postcode is not kept).
-// "[c]" rows (fewer than 5 claimants, censored by DWP) have no figures, so they sort last and show no change.
+// "[c]" rows (1 to 4 claimants, censored by DWP) have no figures, so they sort last and show no change.
 
 import { useMemo, useState } from 'react';
 import type { CSSProperties, FormEvent } from 'react';
@@ -93,7 +93,7 @@ export default function MotabilityExplorer({ councils, constituencies }: { counc
         <strong>{label}: {row.href && !row.hrefLabel ? <a href={row.href} style={{ color: INK }}>{row.name}</a> : row.name}</strong>
         {row.hrefLabel && row.href && <> (MP: <a href={row.href} style={{ color: INK }}>{row.hrefLabel}</a>)</>}
         <br />
-        {row.jul2026 == null ? 'Fewer than 5 PIP claimants with a Motability contract ([c]) in both months.'
+        {row.jul2026 == null ? 'Between 1 and 4 PIP claimants with a Motability contract in both months (shown by DWP as [c]).'
           : <>{fmt(row.jul2026)} PIP claimants with a Motability contract in July 2026 ({fmt(row.jul2025)} in July 2025, {signed(change(row))}, {signed(pct(row), 1)} per cent)</>}
       </p>
     );

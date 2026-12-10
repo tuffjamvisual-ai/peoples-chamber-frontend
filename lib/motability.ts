@@ -1,7 +1,7 @@
 // PIP claimants with a Motability Scheme contract, by council and constituency (Cowork ENTRY 1297, owner approved
 // 10 Dec 2026). Source: DWP FOI2026/117867 (10 December 2026), its workbook copied row for row into
 // lib/data/motability-117867.json (tables T1 and T2 and the six notes, word for word). Figures are DWP's, rounded to
-// the nearest 10; a censored value ("[c]", fewer than 5) is kept as null and shown as "[c]", never as a number.
+// the nearest 10; a censored value ("[c]", 1 to 4) is kept as null and shown as "[c]", never as a number.
 // The two tables are separate roundings, so their totals differ slightly and are never presented as one figure.
 import 'server-only';
 import { supabaseAdminRead as db } from '@/lib/supabase-admin';
