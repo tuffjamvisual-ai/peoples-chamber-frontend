@@ -66,6 +66,24 @@ Disallow: /account
 Disallow: /feedback
 Disallow: /_vercel/
 
+# Google News: only the articles (/editorials/) and briefings (/briefings/) are news; data, section and people pages and
+# the press release copies stay out of Google News but stay in normal Google search, which Googlebot reads under its own
+# rules below (ENTRY 1289, 10 Dec 2026). Googlebot-News reads only this group, so the general rules are repeated.
+# /_next/ (scripts and styles) and /og/editorials/ (share pictures) stay open so the articles render with their images.
+User-agent: Googlebot-News
+Allow: /editorials/
+Allow: /briefings/
+Allow: /_next/
+Allow: /og/editorials/
+Disallow: /
+Disallow: /api/
+Disallow: /internal/
+Disallow: /preview/
+Disallow: /login
+Disallow: /account
+Disallow: /feedback
+Disallow: /_vercel/
+
 User-agent: *
 Allow: /
 Disallow: /api/
@@ -78,8 +96,10 @@ Disallow: /feedback
 # The Web Analytics beacon (/_vercel/insights/view) took about 30 per cent of Googlebot's crawl requests (Search Console,
 # owner, 10 Nov 2026). It is not a page. /_next/ (scripts and styles Google needs to render pages) stays allowed.
 Disallow: /_vercel/
-# Press release pages (/news/) are noindex copies of GOV.UK and Commons committee pages. They are not blocked here
-# (owner, 9 Nov 2026): a block stops Google reading the noindex, so pages it already had stayed indexed. Not in any sitemap.
+# Press release pages (/news/) are copies of GOV.UK and Commons committee pages, noindex unless they carry a 'What the
+# record shows' box (ENTRY 368). They are not blocked here
+# (owner, 9 Nov 2026): a block stops Google reading the noindex, so pages it already had stayed indexed. They are listed in
+# /sitemaps/news.xml (a plain sitemap, not the Google News one).
 
 # The sitemap index (13 Nov 2026) lists /sitemap.xml and one sitemap per added page type.
 Sitemap: https://www.opengovt.uk/sitemap-index.xml
