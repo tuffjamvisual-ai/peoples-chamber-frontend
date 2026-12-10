@@ -21,7 +21,7 @@ export function kebab(s: unknown): string {
     .replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-function noticeTypeOf(o: any): string | null {
+export function noticeTypeOf(o: any): string | null {
   // noticeType sits on whichever documents list the notice filled (planning, tender, awards[], contracts[]).
   const seen: string[] = [];
   const walk = (x: any) => {

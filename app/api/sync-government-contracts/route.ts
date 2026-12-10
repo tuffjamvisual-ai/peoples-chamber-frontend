@@ -4,7 +4,8 @@ import { withHeartbeat } from '@/lib/sync-heartbeat';
 import { revalidateTag, noteChanged } from '@/lib/refresh-count';
 import { contractTag } from '@/lib/contract-tags';
 import { createClient } from '@supabase/supabase-js';
-import { noticeRows, uniqueNoticeRows, lotRows, newerLotRows, type NoticeRow } from '@/lib/contract-notices';
+import { noticeRows, uniqueNoticeRows, lotRows, newerLotRows, noticeTypeOf, type NoticeRow } from '@/lib/contract-notices';
+import { assignAwardReleases, DYNAMIC_MARKET_NOTICES, type Existing } from '@/lib/contract-award-keys';
 import { walkFeed, readState, type WalkState, type PageResult } from './feed-walk';
 import { refreshTables } from '@/lib/source-tags';
 
@@ -76,6 +77,8 @@ type ContractRow = {
   value: number | null; awarded_date: string | null; status: string | null;
   description: string | null; ocid: string; award_id: string; contract_id: string;
   updated_at: string;
+  // ENTRY 1298: the award notice the row stands for (lib/contract-award-keys.ts) and its notice type.
+  award_release?: string; award_notice_type?: string | null;
 };
 
 // One row per contract (or award, when no contracts[] present). OCDS ids are
@@ -89,6 +92,10 @@ function rowsFromRelease(r: any, now: string): ContractRow[] {
   const awards = Array.isArray(r.awards) ? r.awards : [];
   const contracts = Array.isArray(r.contracts) ? r.contracts : [];
   const releaseDate = r.date ? String(r.date).slice(0, 10) : null;
+  // ENTRY 1298: a dynamic market notice (UK13 to UK16) lists suppliers admitted, not contracts awarded: no row here
+  // (its contract_notices and contract_lots rows are still written by the caller).
+  const noticeType = noticeTypeOf(r);
+  if (noticeType && DYNAMIC_MARKET_NOTICES.has(noticeType)) return [];
   const out: ContractRow[] = [];
 
   if (contracts.length > 0) {
@@ -105,7 +112,7 @@ function rowsFromRelease(r: any, now: string): ContractRow[] {
         ocid,
         award_id: String(c.awardID ?? award?.id ?? `a${i}`),
         contract_id: String(c.id ?? `c${i}`),
-        updated_at: now,
+        updated_at: now, award_notice_type: noticeType,
       });
     });
   } else if (awards.length > 0) {
@@ -121,7 +128,7 @@ function rowsFromRelease(r: any, now: string): ContractRow[] {
         ocid,
         award_id: String(aw.id ?? `a${i}`),
         contract_id: `award:${aw.id ?? i}`,
-        updated_at: now,
+        updated_at: now, award_notice_type: noticeType,
       });
     });
   }
@@ -145,17 +152,23 @@ async function fetchPage(url: string, deadline: number): Promise<{ data?: any; e
   }
 }
 
-// One row per (ocid, award_id, contract_id), from the newest release that has it.
-function dedupeRows(releases: any[], now: string): ContractRow[] {
-  const byKey = new Map<string, { row: ContractRow; date: string }>();
+// One row per (ocid, award_id, contract_id, award_release), from the newest release that has it (ENTRY 1298: the
+// award_release says which award notice a row stands for, so a reused award id adds a row and an amendment replaces).
+function dedupeRows(releases: any[], now: string, existing: Existing[]): ContractRow[] {
+  const items: { row: ContractRow; rel: { releaseId: string; date: string; amendment: boolean } }[] = [];
   for (const r of releases) {
-    const date = String(r?.date || '');
-    for (const row of rowsFromRelease(r, now)) {
-      const key = `${row.ocid}\u0000${row.award_id}\u0000${row.contract_id}`;
-      const cur = byKey.get(key);
-      if (!cur || date >= cur.date) byKey.set(key, { row, date });
-    }
+    const tags: string[] = Array.isArray(r?.tag) ? r.tag : [];
+    const rel = { releaseId: String(r?.id ?? ''), date: String(r?.date || ''), amendment: tags.includes('awardUpdate') || tags.includes('contractUpdate') };
+    for (const row of rowsFromRelease(r, now)) items.push({ row, rel });
   }
+  const keyed = assignAwardReleases(items, existing);
+  const byKey = new Map<string, { row: ContractRow; date: string }>();
+  keyed.forEach((row, i) => {
+    const date = items[i].rel.date;
+    const key = `${row.ocid}\u0000${row.award_id}\u0000${row.contract_id}\u0000${row.award_release}`;
+    const cur = byKey.get(key);
+    if (!cur || date >= cur.date) byKey.set(key, { row, date });
+  });
   return [...byKey.values()].map((v) => v.row);
 }
 
@@ -194,7 +207,7 @@ async function GET_impl(req: Request) {
   let rateLimitWaits = 0, duplicatesDropped = 0, lotsWritten = 0, lotsFailed = 0;
 
   async function upsertRow(row: ContractRow): Promise<boolean> {
-    const { error } = await supabase.from('government_contracts').upsert(row, { onConflict: 'ocid,award_id,contract_id' });
+    const { error } = await supabase.from('government_contracts').upsert(row, { onConflict: 'ocid,award_id,contract_id,award_release' });
     if (error) { console.error(`[contracts] row upsert failed (${row.ocid}/${row.award_id}/${row.contract_id}): ${error.message}`); return false; }
     return true;
   }
@@ -217,11 +230,19 @@ async function GET_impl(req: Request) {
   async function handlePage(releases: any[]) {
     scanned += releases.length;
     const allRows = releases.reduce((n: number, r: any) => n + rowsFromRelease(r, now).length, 0);
-    const rows = dedupeRows(releases, now);
+    // ENTRY 1298: the stored rows of these procurements, so a later notice of the same award replaces its row.
+    const pageOcids = [...new Set(releases.map((r: any) => (r?.ocid ? String(r.ocid) : '')).filter(Boolean))];
+    const existing: Existing[] = [];
+    for (let i = 0; i < pageOcids.length; i += 200) {
+      const { data: ex, error: exErr } = await supabase.from('government_contracts').select('ocid, award_id, contract_id, supplier, award_release, updated_at').in('ocid', pageOcids.slice(i, i + 200));
+      if (exErr) throw new Error(`government_contracts read failed: ${exErr.message}`);
+      existing.push(...((ex ?? []) as Existing[]));
+    }
+    const rows = dedupeRows(releases, now, existing);
     duplicatesDropped += allRows - rows.length;
     for (let i = 0; i < rows.length; i += 100) {
       const batch = rows.slice(i, i + 100);
-      const { error: bErr } = await supabase.from('government_contracts').upsert(batch, { onConflict: 'ocid,award_id,contract_id' });
+      const { error: bErr } = await supabase.from('government_contracts').upsert(batch, { onConflict: 'ocid,award_id,contract_id,award_release' });
       if (bErr) {
         // Isolate the malformed record: retry the batch row-by-row so one bad
         // OCID is logged and skipped instead of dropping the whole batch.
