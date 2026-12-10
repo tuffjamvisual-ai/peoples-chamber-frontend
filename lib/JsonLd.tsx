@@ -76,6 +76,8 @@ export function buildSiteGraph() {
         logo: { '@type': 'ImageObject', url: `${SITE}/brand-logo.png`, width: 1200, height: 428 },
         description:
           'Independent UK Parliament tracker and government transparency record.',
+        // Empty here on purpose: the profiles are given on the front page only (buildHomeOrganization, ENTRY 1289c), so this
+        // graph, saved in every page's head, stays as it is.
         sameAs: [] as string[],
       },
     ],
