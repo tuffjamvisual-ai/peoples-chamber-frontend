@@ -4,8 +4,8 @@
 -- definitions as live on 10 Dec 2026, saved in the UNDO), their indexes and grants. Run after step (a).
 -- apply
 BEGIN;
-SET LOCAL lock_timeout = '10s';
-SET LOCAL statement_timeout = '600s';
+SET LOCAL lock_timeout = '5s'; -- the DB rule (production-db-load-rules)
+SET LOCAL statement_timeout = '60s'; -- the DB rule; the longest statement measured 8.6 s
 CREATE OR REPLACE VIEW public.government_contracts_counted AS
  WITH g AS (
          SELECT gc.id,

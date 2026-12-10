@@ -10,8 +10,8 @@
 --      organisation_contracts and organisation_index, same definitions) leave out rows from UK13 to UK16 notices.
 -- UNDO: scripts/migrations/2026-12-10a-contract-award-key-1298-UNDO.sql.
 BEGIN;
-SET LOCAL lock_timeout = '10s';
-SET LOCAL statement_timeout = '600s';
+SET LOCAL lock_timeout = '5s'; -- the DB rule (production-db-load-rules)
+SET LOCAL statement_timeout = '60s'; -- the DB rule; the longest statement measured 8.6 s
 
 -- 1. Backup.
 CREATE TABLE public.government_contracts_backup_20261210 AS SELECT * FROM public.government_contracts;
