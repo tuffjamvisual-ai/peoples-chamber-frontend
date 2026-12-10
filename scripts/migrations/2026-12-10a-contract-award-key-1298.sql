@@ -66,7 +66,10 @@ ANALYZE public.government_contracts;
 
 -- Each (ocid, award_id)'s first existing row, which gives an added row its department, description and contract_id
 -- (a lateral lookup here made the planner scan the table 6,877 times: 27 to 41 s).
-CREATE TEMP TABLE gfirst ON COMMIT DROP AS SELECT DISTINCT ON (ocid, award_id) ocid, award_id, dept_slug, title, status, description, contract_id FROM public.government_contracts WHERE ocid IS NOT NULL ORDER BY ocid, award_id, id;
+-- Only awards whose stored row was matched to an award notice (award_release <> ''): dry run 2 found 762 of 1,115 added
+-- rows sat beside stored rows with an EMPTY supplier, where a new row would attribute a supplier the table never had,
+-- not restore an overwritten award (outside ENTRY 1298).
+CREATE TEMP TABLE gfirst ON COMMIT DROP AS SELECT DISTINCT ON (ocid, award_id) ocid, award_id, dept_slug, title, status, description, contract_id FROM public.government_contracts WHERE ocid IS NOT NULL AND award_release <> '' ORDER BY ocid, award_id, id;
 CREATE INDEX ON gfirst (ocid, award_id);
 ANALYZE gfirst;
 
