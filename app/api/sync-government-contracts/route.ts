@@ -5,7 +5,7 @@ import { revalidateTag, noteChanged } from '@/lib/refresh-count';
 import { contractTag } from '@/lib/contract-tags';
 import { createClient } from '@supabase/supabase-js';
 import { noticeRows, uniqueNoticeRows, lotRows, newerLotRows, noticeTypeOf, type NoticeRow } from '@/lib/contract-notices';
-import { assignAwardReleases, keepStoredSuppliers, DYNAMIC_MARKET_NOTICES, type Existing } from '@/lib/contract-award-keys';
+import { assignAwardReleases, keepStoredSuppliers, isAmendingRelease, DYNAMIC_MARKET_NOTICES, type Existing } from '@/lib/contract-award-keys';
 import { walkFeed, readState, type WalkState, type PageResult } from './feed-walk';
 import { refreshTables } from '@/lib/source-tags';
 
@@ -158,7 +158,7 @@ function dedupeRows(releases: any[], now: string, existing: Existing[]): Contrac
   const items: { row: ContractRow; rel: { releaseId: string; date: string; amendment: boolean } }[] = [];
   for (const r of releases) {
     const tags: string[] = Array.isArray(r?.tag) ? r.tag : [];
-    const rel = { releaseId: String(r?.id ?? ''), date: String(r?.date || ''), amendment: tags.includes('awardUpdate') || tags.includes('contractUpdate') };
+    const rel = { releaseId: String(r?.id ?? ''), date: String(r?.date || ''), amendment: isAmendingRelease(tags) };
     for (const row of rowsFromRelease(r, now)) items.push({ row, rel });
   }
   const keyed = keepStoredSuppliers(assignAwardReleases(items, existing), existing);

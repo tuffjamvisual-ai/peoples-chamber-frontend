@@ -12,6 +12,13 @@
 
 export const DYNAMIC_MARKET_NOTICES = new Set(['UK13', 'UK14', 'UK15', 'UK16']);
 
+// A release that changes an award already made, rather than making one (OCDS tags). T2, 10 Dec 2026: the notices that
+// blanked 652 suppliers are tagged contractTermination, contractAmendment, implementation and tenderCancellation, not
+// awardUpdate or contractUpdate, so all of these count as amendments: they REPLACE the award's newest row.
+export const AMENDING_TAGS = new Set(['awardUpdate', 'contractUpdate', 'contractAmendment', 'contractTermination', 'implementation', 'implementationUpdate', 'tenderCancellation', 'awardCancellation']);
+export const isAmendingRelease = (tags: readonly string[] | null | undefined): boolean =>
+  Array.isArray(tags) && tags.some((t) => AMENDING_TAGS.has(t)) && !tags.includes('award');
+
 // The same normalisation as pg_temp.norm_supplier in the migration.
 export function normSupplier(s: string | null | undefined): string {
   return String(s ?? '').toUpperCase().replace(/[^A-Z0-9 ]/g, ' ')

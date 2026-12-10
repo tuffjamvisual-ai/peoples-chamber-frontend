@@ -2,7 +2,7 @@
 //   npx tsx --tsconfig tsconfig.json --test scripts/checks/contract-award-keys.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assignAwardReleases, keepStoredSuppliers, normSupplier, DYNAMIC_MARKET_NOTICES, type Existing } from '../../lib/contract-award-keys';
+import { assignAwardReleases, keepStoredSuppliers, isAmendingRelease, normSupplier, DYNAMIC_MARKET_NOTICES, type Existing } from '../../lib/contract-award-keys';
 
 const row = (supplier: string, award_id = '1') => ({ ocid: 'ocds-x', award_id, contract_id: `award:${award_id}`, supplier });
 const rel = (releaseId: string, date: string, amendment = false) => ({ releaseId, date, amendment });
@@ -78,4 +78,25 @@ test('a later notice with no supplier keeps the stored supplier; a named supplie
   assert.equal(keepStoredSuppliers(named, stored)[0].supplier, 'Beta Ltd');
   const fresh = keepStoredSuppliers([{ ...row(''), supplier: null, award_release: 'NEW' }], stored);
   assert.equal(fresh[0].supplier, null, 'no stored row for that award notice: stays empty');
+});
+
+test('the real blanking notices count as amendments, by their OCDS tag arrays (T2, ENTRY 1299)', () => {
+  for (const tags of [['contractTermination'], ['contractAmendment'], ['implementation'], ['tenderCancellation'], ['awardUpdate', 'contractUpdate']]) {
+    assert.equal(isAmendingRelease(tags), true, tags.join(','));
+  }
+  for (const tags of [['award', 'contract'], ['award'], ['tender'], ['planning'], [], null]) {
+    assert.equal(isAmendingRelease(tags as string[] | null), false, String(tags));
+  }
+});
+
+test('a termination notice with no suppliers replaces the newest award row and keeps its supplier; no stray row is added', () => {
+  const stored: Existing[] = [
+    { ocid: 'ocds-x', award_id: '1', contract_id: 'award:1', supplier: 'Acme Ltd', award_release: 'R1', awarded_date: '2026-01-01' },
+    { ocid: 'ocds-x', award_id: '1', contract_id: 'award:1', supplier: 'Beta Ltd', award_release: 'R2', awarded_date: '2026-03-01' },
+  ];
+  for (const tags of [['contractTermination'], ['contractAmendment'], ['implementation'], ['tenderCancellation']]) {
+    const keyed = assignAwardReleases([{ row: { ...row(''), supplier: null }, rel: { releaseId: 'T', date: '2026-06-01', amendment: isAmendingRelease(tags) } }], stored);
+    assert.equal(keyed[0].award_release, 'R2', `${tags}: replaces the newest award, not a new row`);
+    assert.equal(keepStoredSuppliers(keyed, stored)[0].supplier, 'Beta Ltd', `${tags}: keeps the stored supplier`);
+  }
 });
