@@ -2,7 +2,7 @@
 //   npx tsx --tsconfig tsconfig.json --test scripts/checks/contract-award-keys.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assignAwardReleases, normSupplier, DYNAMIC_MARKET_NOTICES, type Existing } from '../../lib/contract-award-keys';
+import { assignAwardReleases, keepStoredSuppliers, normSupplier, DYNAMIC_MARKET_NOTICES, type Existing } from '../../lib/contract-award-keys';
 
 const row = (supplier: string, award_id = '1') => ({ ocid: 'ocds-x', award_id, contract_id: `award:${award_id}`, supplier });
 const rel = (releaseId: string, date: string, amendment = false) => ({ releaseId, date, amendment });
@@ -67,4 +67,15 @@ test('different awards of one procurement do not share releases', () => {
 
 test('dynamic market notices are UK13 to UK16', () => {
   assert.deepEqual([...DYNAMIC_MARKET_NOTICES].sort(), ['UK13', 'UK14', 'UK15', 'UK16']);
+});
+
+test('a later notice with no supplier keeps the stored supplier; a named supplier still replaces it (ENTRY 1299)', () => {
+  const stored: Existing[] = [{ ocid: 'ocds-x', award_id: '1', contract_id: 'award:1', supplier: 'Acme Ltd', award_release: 'R1', awarded_date: '2026-01-01' }];
+  const blank = assignAwardReleases([{ row: { ...row(''), supplier: null }, rel: rel('TERM', '2026-06-01', true) }], stored);
+  assert.equal(blank[0].award_release, 'R1');
+  assert.equal(keepStoredSuppliers(blank, stored)[0].supplier, 'Acme Ltd');
+  const named = assignAwardReleases([{ row: row('Beta Ltd'), rel: rel('AMEND', '2026-06-01', true) }], stored);
+  assert.equal(keepStoredSuppliers(named, stored)[0].supplier, 'Beta Ltd');
+  const fresh = keepStoredSuppliers([{ ...row(''), supplier: null, award_release: 'NEW' }], stored);
+  assert.equal(fresh[0].supplier, null, 'no stored row for that award notice: stays empty');
 });

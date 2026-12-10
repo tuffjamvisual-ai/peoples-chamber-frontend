@@ -58,3 +58,19 @@ export function assignAwardReleases<T extends KeyedRow>(rows: { row: T; rel: Rel
   }
   return out;
 }
+
+// ENTRY 1299 (T2, 10 Dec 2026): 652 rows lost their supplier when a later notice for the same award (a UK11 termination,
+// UK10 amendment or UK9 implementation notice) carried no suppliers. A row keeps its stored supplier when the incoming
+// one is empty; a cancellation still writes its status, and a named new supplier still replaces the old one.
+export function keepStoredSuppliers<T extends KeyedRow & { award_release: string }>(rows: T[], existing: Existing[]): T[] {
+  const stored = new Map<string, string>();
+  for (const e of existing) {
+    const s = (e.supplier ?? '').trim();
+    if (s) stored.set(`${pairKey(e)}\u0000${e.award_release ?? ''}`, s);
+  }
+  return rows.map((r) => {
+    if ((r.supplier ?? '').trim()) return r;
+    const s = stored.get(`${pairKey(r)}\u0000${r.award_release}`);
+    return s ? { ...r, supplier: s } : r;
+  });
+}
