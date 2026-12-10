@@ -138,6 +138,7 @@ export type CheckResult = { ok: boolean; problems: string[]; years: string[]; co
 
 // England's row present each year; councils add up to England within its rounding (nearest 10, so within 5 plus 1 for
 // each council suppressed); every council code is ours or an old county code; every children's services council present.
+const CHECKED_FIELDS = ['looked_after', 'started', 'ceased', 'placed_outside_area', 'uasc', 'adopted'] as const;
 export function checkRows(rows: CareRow[], ourCodes: Set<string>, childrensCouncils: Set<string>): CheckResult {
   const problems: string[] = [];
   const years = [...new Set(rows.map((r) => r.year))].sort();
@@ -155,6 +156,13 @@ export function checkRows(rows: CareRow[], ourCodes: Set<string>, childrensCounc
     const suppressed = councils.filter((c) => c.looked_after == null && c.symbols.looked_after === 'c').length;
     out.england[y] = eng.looked_after; out.councilSums[y] = sum;
     if (Math.abs(sum - eng.looked_after) > 5 + suppressed * 10) problems.push(`${y}: councils add up to ${sum}, England is ${eng.looked_after}`);
+    // Every field must have figures for at least half the councils each year (ENTRY 1282, T2): a column or label DfE
+    // renames leaves a field empty, and the upsert would then blank the stored figures for every year in the release.
+    // The sparsest field, adopted, has figures for about 82% of councils (2022 to 2026).
+    for (const f of CHECKED_FIELDS) {
+      const have = councils.filter((c) => (c as Record<string, unknown>)[f] !== null).length;
+      if (have * 2 < councils.length) problems.push(`${y}: ${f} has figures for only ${have} of ${councils.length} councils (renamed column or label?)`);
+    }
   }
   out.ok = problems.length === 0;
   return out;
