@@ -85,6 +85,21 @@ const TA_NEW: Record<TAFields, number> & { hh: number } = {
   ta_hostels: 14, ta_hostels_children: 15, ta_private_sector: 16, ta_private_sector_children: 17, ta_la_ha_stock: 18, ta_la_ha_stock_children: 19,
   ta_other: 20, ta_other_children: 21, ta_in_another_la: 22, ta_no_accommodation_secured: 23,
 };
+// The 2026 layout (MHCLG, files for January to March 2026 revised and April to June 2026; ENTRY 1282): the private sector
+// columns read 'leased by authority or registered provider', and the 'owed a TA duty in another LA' column is gone, so
+// 'duty owed, no accommodation secured' moved to columns 22 and 23. ta_in_another_la is not published there: -1 reads as
+// empty (never another column's figure), and parseQuarterlyFile leaves the key out of the rows so stored figures stay.
+const TA_2026: Record<TAFields, number> & { hh: number } = { ...TA_NEW, ta_in_another_la: -1, ta_no_accommodation_secured: 22 };
+const TA_2026_HEADINGS: [number, string][] = [
+  [2, 'households in ta total'], [3, 'households in area (thousands)'], [5, 'households in ta with children total'], [6, 'children in ta total'],
+  [7, 'households in b&bs including shared annexes total'], [8, 'households in b&bs including shared annexes with children'],
+  [12, 'households in nightly paid, privately managed accommodation, self-contained total'], [13, 'households in nightly paid, privately managed accommodation, self-contained with children'],
+  [14, 'households in hostels, including reception centres, emergency units and refuges total'], [15, 'households in hostels, including reception centres, emergency units and refuges with children'],
+  [16, 'households in private sector accommodation leased by authority or registered provider total'], [17, 'households in private sector accommodation leased by authority or registered provider with children'],
+  [18, 'households in la or ha stock total'], [19, 'households in la or ha stock with children'],
+  [20, 'households in any other type of ta'], [21, 'households in any other type of ta'],
+  [22, 'households in duty owed, no accommodation secured total'], [23, 'households in duty owed, no accommodation secured with children'],
+];
 const TA_NEW_HEADINGS: [number, string][] = [
   [2, 'households in ta total'], [3, 'households in area (thousands)'], [5, 'households in ta with children total'], [6, 'children in ta total'],
   [7, 'households in b&bs including shared annexes total'], [8, 'households in b&bs including shared annexes with children'],
@@ -116,8 +131,25 @@ function findSheet(sheets: Record<string, SheetRows>, name: string): SheetRows |
   return null;
 }
 
+// MHCLG's April to June 2026 file (ODS) holds a few cells whose formula failed (#N/A), which ODS stores with value type
+// 'error'; the xlsx reader stops on that type ('Unsupported value type error'). Those cells are rewritten as text in
+// content.xml and the file is read again (ENTRY 1282); the A1 and TA1 checks still refuse any text where a figure belongs.
+function odsErrorCellsAsText(buf: Buffer): Buffer {
+  const cfb = XLSX.CFB.read(buf, { type: 'buffer' });
+  const i = cfb.FullPaths.findIndex((p: string) => /content\.xml$/.test(p));
+  if (i < 0) throw new Error('ODS: content.xml not found');
+  const xml = Buffer.from(cfb.FileIndex[i].content as Uint8Array).toString('utf8');
+  cfb.FileIndex[i].content = Buffer.from(xml.replace(/office:value-type="error"/g, 'office:value-type="string"'), 'utf8');
+  return Buffer.from(XLSX.CFB.write(cfb, { type: 'buffer', fileType: 'zip' }) as Uint8Array);
+}
+
 export function readWorkbookSheets(buf: Buffer): Record<string, SheetRows> {
-  const wb = XLSX.read(buf, { type: 'buffer' });
+  let wb: XLSX.WorkBook;
+  try { wb = XLSX.read(buf, { type: 'buffer' }); }
+  catch (e) {
+    if (!/Unsupported value type error/.test((e as Error).message)) throw e;
+    wb = XLSX.read(odsErrorCellsAsText(buf), { type: 'buffer' });
+  }
   const out: Record<string, SheetRows> = {};
   for (const name of wb.SheetNames) {
     const base = name.trim().replace(/_+$/, '').toUpperCase();
@@ -217,7 +249,10 @@ export function parseQuarterlyFile(file: HomelessnessFile, sheets: Record<string
     if (newTA) {
       const head = ta1.find((r) => norm(r[1]) === 'area name');
       if (!head) throw new Error('TA1 (new layout): heading row not found');
-      for (const [c, want] of TA_NEW_HEADINGS) if (!norm(head[c]).startsWith(want)) throw new Error(`TA1 (new layout): column ${c} heading "${clean(head[c])}" does not start "${want}"`);
+      const is2026 = norm(head[22]).startsWith('households in duty owed, no accommodation secured total');
+      if (is2026) taMap = TA_2026;
+      const label = is2026 ? '2026 layout' : 'new layout';
+      for (const [c, want] of (is2026 ? TA_2026_HEADINGS : TA_NEW_HEADINGS)) if (!norm(head[c]).startsWith(want)) throw new Error(`TA1 (${label}): column ${c} heading "${clean(head[c])}" does not start "${want}"`);
     }
     const g = (k: keyof typeof TA_OLD) => num(engTA[taMap![k]]);
     eTA = Object.fromEntries((Object.keys(TA_OLD) as (keyof typeof TA_OLD)[]).map((k) => [k, g(k)]));
@@ -273,6 +308,9 @@ export function parseQuarterlyFile(file: HomelessnessFile, sheets: Record<string
       out.set(code, row);
     }
   }
+  // The 2026 layout does not publish ta_in_another_la: the key is left out of every row, so the upsert does not touch the
+  // stored figures (the original January to March 2026 file had them for 180 councils; the revised file has no column).
+  if (taMap === TA_2026) for (const row of out.values()) delete (row as Partial<HomelessnessRow>).ta_in_another_la;
   return {
     rows: [...out.values()],
     unmatchedCodes: [...unmatched].sort(),
