@@ -10,6 +10,7 @@ import { refreshTables } from '@/lib/source-tags';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
+const CONTRACTS_SYNC_PAUSED = true; // ENTRY 1296
 
 // Daily sync of UK public contracts from the Find a Tender OCDS API into
 // government_contracts. Ported from scripts/sync-government-contracts.js, with
@@ -164,6 +165,9 @@ async function GET_impl(req: Request) {
   if (!bearerMatches(req.headers.get('authorization'), expected)) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
   }
+  // PAUSED (Cowork ENTRY 1296, 10 Dec 2026): the upsert key (ocid, award_id, contract_id) let a later Find a Tender release
+  // overwrite earlier awards that reuse an award id (143 rows on 10 Dec). No writes until the key is fixed; then this goes.
+  if (CONTRACTS_SYNC_PAUSED) return NextResponse.json({ ok: true, paused: true, reason: 'ENTRY 1296: paused until the award key is fixed' });
   const url0 = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url0 || !key) return NextResponse.json({ error: 'supabase env missing' }, { status: 500 });
