@@ -27,9 +27,9 @@ test("the owner's approved line, with the lot value and the lot's supplier count
   assert.equal(panelLine('£200,000,000', r.lot_suppliers), 'on a panel lot worth up to £200,000,000, shared with 3 suppliers');
 });
 
-test('the proposed wording strings (pending Cowork) are in one place', () => {
+test('the owner-approved wording strings (ENTRY 1318c) are in one place', () => {
   assert.equal(panelPlacesText(1), '1 panel lot place');
   assert.equal(panelPlacesText(4), '4 panel lot places');
   assert.equal(seeAllText(12), 'All 12 contracts, framework places and panel lots');
-  assert.equal(PANEL_NOT_ADDED, 'Panel lots are not added.');
+  assert.equal(PANEL_NOT_ADDED, "Panel lots, where several suppliers share one contract's value, are not added.");
 });
