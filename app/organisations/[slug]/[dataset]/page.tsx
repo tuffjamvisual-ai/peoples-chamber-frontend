@@ -1,7 +1,7 @@
 // /organisations/[slug]/[dataset]: every donation, contract or grant linked to one organisation by Companies House
 // number (report 71), newest first, all on one page (the longest list is 53 records). Meetings and lobbying are listed in full on /lobbying/<slug>.
 
-import { panelLine, panelPlacesText, seeAllText, PANEL_NOT_ADDED } from '@/lib/panel-lots';
+import { panelLine } from '@/lib/panel-lots';
 import PageSources from '@/app/components/PageSources';
 import { titleWithin } from '@/lib/seo-title';
 import { countOf, ledBy } from '@/lib/meta-description';
