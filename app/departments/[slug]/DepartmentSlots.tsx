@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { reportLabel } from '@/lib/report-label';
 import { listSummary } from '@/lib/editorials/list-summary';
 import ContinueToArticle from '@/app/components/ContinueToArticle';
 import { type DepartmentBudget, fmtBn, totalSpend } from '@/lib/department-budgets';
@@ -155,7 +156,7 @@ export function InvestigationsSlot({ investigations }: { investigations: Investi
                 </span>
               )}
               <span style={{ display: 'block', fontFamily: 'var(--font-special-elite), monospace', fontSize: '15px', marginTop: '4px' }}>
-                {item.type} · {item.kicker && item.kicker.toLowerCase() !== item.type.toLowerCase() ? `${item.kicker} · ` : ''}
+                {reportLabel(item.type, item.kicker) ? `${reportLabel(item.type, item.kicker)} · ` : ''}
                 {new Date(item.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' })}
               </span>
               <ContinueToArticle style={{ fontSize: '15px', marginTop: '4px' }} />

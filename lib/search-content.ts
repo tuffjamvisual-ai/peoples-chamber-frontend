@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { listingKicker } from '@/lib/report-label';
 import { govUrlToSlug } from '@/lib/govUrlSlug';
 import { DEPT_SLUG_TO_ORGS } from '@/lib/govOrgSlug';
 import { listSummary } from '@/lib/editorials/list-summary';
@@ -112,7 +113,7 @@ async function queryEditorials(
     standfirst: listSummary(r) || undefined,
     date: publishedDay(r.published_at),
     url: `/editorials/${r.slug}`,
-    kicker: r.kicker ?? undefined,
+    kicker: listingKicker(r.kicker), // ENTRY 1325: no plain 'Investigation' label in listings
   }));
 }
 

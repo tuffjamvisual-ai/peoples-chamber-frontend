@@ -1,5 +1,6 @@
 'use client';
 
+import { reportLabel } from '@/lib/report-label';
 import Link from 'next/link';
 import NoJsPager, { NoJsFold } from '@/app/components/NoJsPager';
 import { useRouter } from 'next/navigation';
@@ -207,11 +208,12 @@ export default function ReportsArchive({ items }: { items: ArchiveItem[] }) {
         data-main-action={mainAction ? '' : undefined}
         style={{ display: shown ? 'flex' : 'none', flexDirection: 'column', height: '100%', padding: '22px 0', borderBottom: `1px solid ${HAIRLINE}`, textDecoration: 'none', color: INK }}
       >
-        {/* The type, then the piece's own kicker when it says something the type does not. */}
+        {/* The type, then the piece's own kicker when it says something the type does not; no 'Investigation' label (ENTRY 1325, lib/report-label.ts). No empty line when there is none. */}
+        {reportLabel(e.type, e.kicker) && (
         <div className="reports-type" style={{ fontSize: '15px', textTransform: 'uppercase', letterSpacing: '0.22em', color: ACCENT, fontWeight: 'bold', marginBottom: '8px' }}>
-          {e.type}
-          {e.kicker && e.kicker.toLowerCase() !== e.type.toLowerCase() ? ` · ${e.kicker}` : ''}
+          {reportLabel(e.type, e.kicker)}
         </div>
+        )}
         <h3 style={{ fontFamily: MONO, fontSize: 'clamp(19px, 1.9vw, 25px)', fontWeight: 'bold', letterSpacing: '0.01em', lineHeight: 1.15, marginBottom: '8px' }}>
           {e.headline}
         </h3>
