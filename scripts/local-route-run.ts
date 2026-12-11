@@ -56,10 +56,14 @@ const ROUTES: Record<string, () => Promise<{ GET: (req: Request) => Promise<Resp
   'sync-ministers-hospitality': () => import('@/app/api/sync-ministers-hospitality/route'),
   'sync-spad-roster': () => import('@/app/api/sync-spad-roster/route'),
   'sync-spad-transparency': () => import('@/app/api/sync-spad-transparency/route'),
+  // ENTRY 1327 feed (1) (owner yes 11 Dec 2026 17:32): sync-debates, the debates index. NO dry mode: every run upserts the
+  // Commons debate list of the last 21 days on hansard_ext_id (up to 100 search pages of 100, then one detail request per
+  // debate at 8 at a time, all through politeFetch); --dry refused below. Shown to T2 before its first write.
+  'sync-debates': () => import('@/app/api/sync-debates/route'),
 };
 const REQUIRED_QUERY: Record<string, string[]> = { 'sync-parliament-archive': ['source', 'date'] };
 // Routes whose dry switch is not ?dry=1: --dry is refused for them, so a wrong flag can never mean a silent write.
-const DRY_PARAM: Record<string, string | null> = { 'sync-committee-memberships': null, 'sync-committees': null, 'sync-mp-roster': null, 'sync-spad-roster': null, 'sync-spad-transparency': null };
+const DRY_PARAM: Record<string, string | null> = { 'sync-committee-memberships': null, 'sync-committees': null, 'sync-mp-roster': null, 'sync-spad-roster': null, 'sync-spad-transparency': null, 'sync-debates': null };
 // --query=<k=v&k=v> is passed through to the route unchanged (T2 22:2x: source=speeches&date=YYYY-MM-DD[&dry=1]).
 function queryArg(): URLSearchParams {
   const q = process.argv.find((a) => a.startsWith('--query='));
