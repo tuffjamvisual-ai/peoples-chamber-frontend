@@ -24,6 +24,34 @@ M._resolveFilename = function (req: string, ...rest: unknown[]) {
 import { config } from 'dotenv';
 config({ path: '.env.local', quiet: true });
 import { createClient } from '@supabase/supabase-js';
+// ENTRY 1327 (T2 OK 11 Dec 2026, finding A): a 1-request-a-second gate on every outside request. Routes such as
+// sync-debates fetch 8 at a time through politeFetch, which does not pace; from the Mac our rule is one request a second.
+// fetch is wrapped here, before any route module is imported (routes are imported later, inside runRoute), so every
+// fetch the route makes goes through it. Request STARTS are spaced at least 1 s apart across all hosts together; only
+// the exact host of NEXT_PUBLIC_SUPABASE_URL (our database) is exempt. A count per host is printed at the end.
+const SUPABASE_HOST = (() => { try { return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').host; } catch { return ''; } })();
+const GAP_MS = 1050; // 1 s plus a margin: timers can fire a few ms early (test: 998 ms at 1000)
+const hostCounts = new Map<string, number>();
+let nextStart = 0;
+let gateChain: Promise<void> = Promise.resolve();
+const realFetch = globalThis.fetch;
+globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+  let host = '';
+  try { host = new URL(url).host; } catch { /* relative or bad URL: gated like any other */ }
+  hostCounts.set(host, (hostCounts.get(host) ?? 0) + 1);
+  if (host && host === SUPABASE_HOST) return realFetch(input, init);
+  const turn = gateChain.then(async () => {
+    const wait = nextStart - Date.now();
+    if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+    nextStart = Date.now() + GAP_MS;
+  });
+  gateChain = turn.catch(() => undefined);
+  await turn;
+  return realFetch(input, init);
+}) as typeof fetch;
+const hostReport = () => Object.fromEntries([...hostCounts.entries()].sort((a, b) => b[1] - a[1]));
+
 import { runSiTreatiesSync } from '@/lib/si-treaties-sync';
 
 // 'route' (T1, 8 Dec 21:3x): for routes whose sync code is inline in the route file (no library function to call), call
@@ -106,7 +134,7 @@ async function main() {
   else if (name === 'route') ({ status, body } = await runRoute(process.argv[3], process.argv.includes('--dry')));
   else throw new Error(`unknown name '${name}' (known: si-treaties, route)`);
   const secs = Math.round((Date.now() - t0) / 1000);
-  console.log(JSON.stringify({ name, status, secs, body }, null, 1));
+  console.log(JSON.stringify({ name, status, secs, requests_per_host: hostReport(), supabase_host_exempt: SUPABASE_HOST || null, body }, null, 1));
   if (process.argv.includes('--dry')) return;
   const { error } = await supabase.from('sync_heartbeat').upsert(
     { route: `/local/${name}`, last_ran_at: new Date().toISOString(), last_status: status },
