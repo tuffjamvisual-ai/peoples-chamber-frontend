@@ -4,6 +4,7 @@
 // you search by recipient. It does NOT let you navigate from the donor
 // out. This page does.
 
+import { onePerLot, panelLine, panelPlacesText, PANEL_NOT_ADDED } from '@/lib/panel-lots';
 import NoJsPager from '@/app/components/NoJsPager';
 import { skipDataCache } from '@/lib/data-cache-skip';
 import { namedTitle } from '@/lib/seo-title';
@@ -300,12 +301,12 @@ export default async function DonorPage({ params }: PageProps) {
   // 2026-10-27c): each counted contract (government_contracts_counted, one per notice, superseded change notices left
   // out) whose Find a Tender notice gives the supplier exactly that one number, the same rows as /organisations and
   // /donations/government-contractors. Frameworks are kept apart (potential value, never added up).
-  type ContractRow = { id: number; dept_slug: string; title: string | null; value: number | null; awarded_date: string | null; supplier: string | null; ocid: string | null; is_framework: boolean };
+  type ContractRow = { id: number; dept_slug: string; title: string | null; value: number | null; awarded_date: string | null; supplier: string | null; ocid: string | null; is_framework: boolean; panel_lot: boolean; lot_suppliers: number | null; lot_value: number | null };
   let numberMatched: ContractRow[] = [];
   if (donorNumbers.length) {
     const { data: contractHits, error: contractHitsErr } = await cachedQuery(['q:app/donors/[slug]/page.tsx:546b2e5bae', JSON.stringify([donorNumbers])], tableTags('organisation_contracts'), () => supabase
       .from('organisation_contracts')
-      .select('id, dept_slug, title, value, awarded_date, supplier, ocid, is_framework')
+      .select('id, dept_slug, title, value, awarded_date, supplier, ocid, is_framework, panel_lot, lot_suppliers, lot_value')
       .in('company_number', donorNumbers)
       .eq('superseded', false)
       .order('awarded_date', { ascending: false, nullsFirst: false })
@@ -313,8 +314,10 @@ export default async function DonorPage({ params }: PageProps) {
     if (contractHitsErr) throw new Error(`/donors/[slug] organisation_contracts: ${contractHitsErr.message}`);
     numberMatched = (contractHits || []) as ContractRow[];
   }
-  const matchedContracts = numberMatched.filter((c) => !c.is_framework);
-  const matchedFrameworks = numberMatched.filter((c) => c.is_framework);
+  // ENTRY 1318: per-supplier panel lots are listed (one line a lot) and not added to the contract totals (lib/panel-lots.ts).
+  const matchedContracts = numberMatched.filter((c) => !c.is_framework && !c.panel_lot);
+  const matchedFrameworks = numberMatched.filter((c) => c.is_framework && !c.panel_lot);
+  const matchedPanels = onePerLot(numberMatched.filter((c) => c.panel_lot));
   // The buyer on a contract is often not a government department (academy trusts, councils,
   // NHS bodies), so only a buyer we have a department page for is linked; others are shown by
   // name. Linking every buyer to /departments/<buyer> gave 404s (ChatGPT audit, 15 Oct 2026).
@@ -335,7 +338,7 @@ export default async function DonorPage({ params }: PageProps) {
   // Record-level list (audit reassessment, 16 Oct 2026): each contract, newest first, linked to our own contract history
   // page where we have one (ENTRY 412 (2)), else with its procurement id as text; Find a Tender itself is
   // linked only in the Sources fold (owner, Cowork ENTRY 410, 412, 423).
-  const contractRecords = [...matchedContracts, ...matchedFrameworks].sort((a, b) => (b.awarded_date || '').localeCompare(a.awarded_date || ''));
+  const contractRecords = [...matchedContracts, ...matchedFrameworks, ...matchedPanels].sort((a, b) => (b.awarded_date || '').localeCompare(a.awarded_date || ''));
   const contractPages = await ocidsWithContractPages(contractRecords.slice(0, 50).map((c) => c.ocid));
   const totalContractValue = matchedContracts.reduce((s, c) => s + Number(c.value || 0), 0);
   // "What followed": one list, newest first, of this donor's donations and the records for the same Companies House
@@ -352,7 +355,7 @@ export default async function DonorPage({ params }: PageProps) {
     for (const d of newestDonations) followedRows.push({ key: `d${d.id}`, date: d.accepted_date || d.received_date, tag: 'Donation', line: `${fmtMoney(d.amount)} to ${d.recipient_name?.trim() || 'a recipient not recorded'}` });
     capNote(newestDonations.length, donations.length, 'donations');
     for (const c of contractRecords.slice(0, cap)) {
-      const value = c.value == null ? 'value not published' : c.is_framework ? `framework maximum ${fmtMoney(c.value)}` : fmtMoney(c.value);
+      const value = c.panel_lot ? panelLine(fmtMoney(Number(c.lot_value ?? c.value ?? 0)), c.lot_suppliers ?? 0) : c.value == null ? 'value not published' : c.is_framework ? `framework maximum ${fmtMoney(c.value)}` : fmtMoney(c.value);
       followedRows.push({ key: `c${c.id}`, date: c.awarded_date, tag: 'Contract', line: `${buyerName(c.dept_slug)}: ${c.title?.trim() || 'title not published'}, ${value}` });
     }
     capNote(Math.min(cap, contractRecords.length), contractRecords.length, 'contracts');
@@ -664,7 +667,7 @@ export default async function DonorPage({ params }: PageProps) {
       {contractRecords.length > 0 && (
         <SubFold tablets label="Public contracts" summary={`${contractRecords.length.toLocaleString('en-GB')} records`}>
         <section style={{ marginBottom: '28px', padding: '14px 16px', background: 'rgba(20,16,13,0.04)', borderLeft: `3px solid ${DANGER}` }}>
-          <h2 style={{ ...sectionH2, marginTop: 0, marginBottom: '8px' }}>{matchedContracts.length === 0 ? `On ${matchedFrameworks.length} UK public framework${matchedFrameworks.length === 1 ? '' : 's'}` : `Also holds ${matchedContracts.length} UK public contract${matchedContracts.length === 1 ? '' : 's'}`}{matchedContracts.length === 0 ? '' : unpublishedValues === matchedContracts.length ? ' · values not published' : ` · ${fmtMoney(totalContractValue)}${unpublishedValues ? ` (value not published for ${unpublishedValues})` : ''}`}{matchedFrameworks.length && matchedContracts.length ? ` · on ${matchedFrameworks.length} framework${matchedFrameworks.length === 1 ? '' : 's'}` : ''}</h2>
+          <h2 style={{ ...sectionH2, marginTop: 0, marginBottom: '8px' }}>{matchedContracts.length === 0 && matchedFrameworks.length === 0 ? panelPlacesText(matchedPanels.length) : matchedContracts.length === 0 ? `On ${matchedFrameworks.length} UK public framework${matchedFrameworks.length === 1 ? '' : 's'}` : `Also holds ${matchedContracts.length} UK public contract${matchedContracts.length === 1 ? '' : 's'}`}{matchedContracts.length === 0 ? '' : unpublishedValues === matchedContracts.length ? ' · values not published' : ` · ${fmtMoney(totalContractValue)}${unpublishedValues ? ` (value not published for ${unpublishedValues})` : ''}`}{matchedFrameworks.length && matchedContracts.length ? ` · on ${matchedFrameworks.length} framework${matchedFrameworks.length === 1 ? '' : 's'}` : ''}</h2>
           <p style={{ fontSize: '15px', marginBottom: '12px' }}>This donor&rsquo;s Companies House number also appears for a supplier on Find a Tender, the government&rsquo;s register of public contracts. Contracts are matched by that number only, never by name; no causal link is implied between the donations on this page and the contracts below.{matchedContracts.length > 0 ? ' Public bodies awarding the work:' : ''}</p>
           {matchedContracts.length > 0 && (
           <NoJsPager id="slug-1" count={(contractDeptRows).length} rows="> tbody > tr" size={10} cards={[null, 'Contracts', 'Total value']} title={1}>
@@ -694,6 +697,7 @@ export default async function DonorPage({ params }: PageProps) {
           </table>
           </NoJsPager>
           )}
+          {matchedPanels.length > 0 && <p style={{ fontSize: '15px', marginBottom: '8px' }}>{PANEL_NOT_ADDED}</p>}
           {matchedFrameworks.length > 0 && (
             <p style={{ fontSize: '15px', marginBottom: '8px' }}>A framework&rsquo;s value is the most that every supplier on it could be paid: potential value, not spending. Framework values are listed below but are not added to the contract value.</p>
           )}
@@ -730,7 +734,7 @@ export default async function DonorPage({ params }: PageProps) {
                     </td>
                     <td style={{ ...td, whiteSpace: 'nowrap' }}>{fmtDay(c.awarded_date)}</td>
                     <td style={{ ...td, textAlign: 'right', fontFamily: 'monospace', fontWeight: 'bold' }}>
-                      {c.value == null ? 'Not published' : fmtMoney(c.value)}
+                      {c.panel_lot ? <span style={{ fontWeight: 'normal' }}>{panelLine(fmtMoney(Number(c.lot_value ?? c.value ?? 0)), c.lot_suppliers ?? 0)}</span> : c.value == null ? 'Not published' : fmtMoney(c.value)}
                       {c.is_framework && <span style={{ display: 'block', fontWeight: 'normal', fontSize: '15px' }}>framework maximum: potential value, not spending</span>}
                     </td>
                   </tr>

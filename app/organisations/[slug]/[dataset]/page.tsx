@@ -1,6 +1,7 @@
 // /organisations/[slug]/[dataset]: every donation, contract or grant linked to one organisation by Companies House
 // number (report 71), newest first, all on one page (the longest list is 53 records). Meetings and lobbying are listed in full on /lobbying/<slug>.
 
+import { panelLine, panelPlacesText, seeAllText, PANEL_NOT_ADDED } from '@/lib/panel-lots';
 import PageSources from '@/app/components/PageSources';
 import { titleWithin } from '@/lib/seo-title';
 import { countOf, ledBy } from '@/lib/meta-description';
@@ -101,7 +102,7 @@ export default async function OrganisationDatasetPage({ params }: { params: Prom
         ))}
         {dataset === 'contracts' && (shown as Awaited<ReturnType<typeof getOrgContracts>>).map((c) => (
           <li key={c.id} style={item}>
-            <span style={{ fontWeight: 'bold' }}>{fmtDay(c.awarded_date)}</span> · {c.is_framework ? `framework, up to ${c.value != null ? money(c.value) : 'a value not published'}` : c.value != null ? money(c.value) : 'value not published'} · {buyerLabel(c.dept_slug)}
+            <span style={{ fontWeight: 'bold' }}>{fmtDay(c.awarded_date)}</span> · {c.panel_lot ? panelLine(money(Number(c.lot_value ?? c.value ?? 0)), c.lot_suppliers ?? 0) : c.is_framework ? `framework, up to ${c.value != null ? money(c.value) : 'a value not published'}` : c.value != null ? money(c.value) : 'value not published'} · {buyerLabel(c.dept_slug)}
             <div style={sub}>
               {c.title || 'Untitled contract'} · supplier named as “{c.supplier}”
               {c.ocid && <> · {withPage.has(c.ocid) ? <Link href={`/contracts/${c.ocid}`} style={{ color: ACCENT }}>Contract history</Link> : <>procurement {c.ocid}</>}</>}

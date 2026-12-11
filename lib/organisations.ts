@@ -14,6 +14,7 @@ import { getOrgMeetings, getOrgLobbying, type OrgMeeting, type OrgLobbying } fro
 import { cachedQuery, tagged } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
 import { normaliseCompanyNumber, companiesHouseUrl } from '@/lib/companies-house';
+import { onePerLot, panelPlacesText } from '@/lib/panel-lots';
 
 export type OrgIndexRow = {
   slug: string;
@@ -34,6 +35,7 @@ export type OrgIndexRow = {
   contracts_unpublished: number;
   framework_places: number;
   framework_max_value: number;
+  panel_places: number;
   last_contract: string | null;
   grants: number;
   grant_value: number;
@@ -48,7 +50,7 @@ export type OrgIndexRow = {
   refreshed_at: string;
 };
 
-export type OrgListRow = Pick<OrgIndexRow, 'slug' | 'kind' | 'name' | 'company_number' | 'name_variants' | 'donations' | 'contracts' | 'framework_places' | 'grants' | 'meetings' | 'lobbying_quarters' | 'datasets'>;
+export type OrgListRow = Pick<OrgIndexRow, 'slug' | 'kind' | 'name' | 'company_number' | 'name_variants' | 'donations' | 'contracts' | 'framework_places' | 'panel_places' | 'grants' | 'meetings' | 'lobbying_quarters' | 'datasets'>;
 
 export type OrgDonation = {
   id: number; donor_name: string; recipient_name: string | null; amount: number | null; accepted_date: string | null;
@@ -58,6 +60,7 @@ export type OrgDonation = {
 export type OrgContract = {
   id: string; ocid: string | null; supplier: string; dept_slug: string; title: string | null; value: number | null;
   awarded_date: string | null; is_framework: boolean;
+  panel_lot: boolean; lot_suppliers: number | null; lot_value: number | null; // ENTRY 1318 (lib/panel-lots.ts)
 };
 export type OrgGrant = {
   identifier: string; title: string | null; amount: number | null; award_date: string | null; recipient_name: string | null;
@@ -68,7 +71,7 @@ export const DATASETS = ['donations', 'contracts', 'grants'] as const;
 export type Dataset = (typeof DATASETS)[number];
 
 const NUMERIC: (keyof OrgIndexRow)[] = ['donations', 'donations_accepted', 'donated_accepted', 'donations_not_accepted', 'contracts', 'contract_value',
-  'contracts_unpublished', 'framework_places', 'framework_max_value', 'grants', 'grant_value', 'meetings', 'lobbying_quarters', 'lobbying_firms', 'datasets'];
+  'contracts_unpublished', 'framework_places', 'framework_max_value', 'panel_places', 'grants', 'grant_value', 'meetings', 'lobbying_quarters', 'lobbying_firms', 'datasets'];
 
 function numbers<T extends Partial<OrgIndexRow>>(r: T): T {
   const out = { ...r } as Record<string, unknown>;
@@ -132,7 +135,7 @@ export const orgNameShared = cache(async (name: string, slug: string): Promise<b
   return (count ?? 0) > 0;
 });
 
-const LIST_COLS = 'slug, kind, name, company_number, name_variants, donations, contracts, framework_places, grants, meetings, lobbying_quarters, datasets';
+const LIST_COLS = 'slug, kind, name, company_number, name_variants, donations, contracts, framework_places, panel_places, grants, meetings, lobbying_quarters, datasets';
 
 // Every page, for the index and the sitemap (about 1,800 rows).
 export const listOrganisations = cache(async (): Promise<OrgListRow[]> => {
@@ -163,7 +166,7 @@ export function searchOrganisations(all: OrgListRow[], q: string, opts: { wordSt
     else if (holds(r.name)) scored.push({ r, score: 2 });
     else if ((r.name_variants || []).some((v) => holds(v))) scored.push({ r, score: 3 });
   }
-  const size = (r: OrgListRow) => r.donations + r.contracts + r.framework_places + r.grants + r.meetings + r.lobbying_quarters;
+  const size = (r: OrgListRow) => r.donations + r.contracts + r.framework_places + r.panel_places + r.grants + r.meetings + r.lobbying_quarters;
   return scored.sort((a, b) => a.score - b.score || size(b.r) - size(a.r) || a.r.name.localeCompare(b.r.name)).map((s) => s.r);
 }
 
@@ -187,19 +190,19 @@ export const getOrgDonations = cache(async (org: OrgIndexRow, limit?: number): P
 
 export const getOrgContracts = cache(async (companyNumber: string | null, limit?: number): Promise<OrgContract[]> => {
   if (!companyNumber) return [];
-  const cols = 'id, ocid, supplier, dept_slug, title, value, awarded_date, is_framework';
+  const cols = 'id, ocid, supplier, dept_slug, title, value, awarded_date, is_framework, panel_lot, lot_suppliers, lot_value';
   if (limit) {
     const { data, error } = await cachedQuery(['q:lib/organisations.ts:e8d03e309a', JSON.stringify([cols, companyNumber, limit])], tableTags('organisation_contracts'), () => supabase.from('organisation_contracts').select(cols).eq('company_number', companyNumber).eq('superseded', false)
       .order('awarded_date', { ascending: false, nullsFirst: false }).order('id', { ascending: false }).limit(limit));
     if (error) throw new Error(`organisation contracts: ${error.message}`);
-    return (data ?? []) as OrgContract[];
+    return onePerLot((data ?? []) as OrgContract[]);
   }
-  return tagged(['ra:lib/organisations.ts:fcc53bd9d8', JSON.stringify([cols, companyNumber])], tableTags('organisation_contracts'), () => readAll<OrgContract>(() => supabase.from('organisation_contracts'), {
+  return onePerLot(await tagged(['ra:lib/organisations.ts:fcc53bd9d8', JSON.stringify([cols, companyNumber])], tableTags('organisation_contracts'), () => readAll<OrgContract>(() => supabase.from('organisation_contracts'), {
     columns: cols,
     filter: (q) => q.eq('company_number', companyNumber).eq('superseded', false),
     orderBy: [{ column: 'awarded_date', ascending: false }, { column: 'id', ascending: false }],
     label: 'organisation contracts',
-  }));
+  })));
 });
 
 // Values over 1 billion pounds held back from the totals until checked (contract_awards.held_back, 3 Nov 2026).
@@ -297,11 +300,12 @@ export function buyerLabel(slug: string): string {
 }
 
 // One sentence of what the page holds, for the page, its link preview and the index.
-export function orgSummaryLine(o: Pick<OrgIndexRow, 'name' | 'donations' | 'donated_accepted' | 'contracts' | 'contract_value' | 'framework_places' | 'grants' | 'grant_value' | 'meetings' | 'lobbying_quarters'>): string {
+export function orgSummaryLine(o: Pick<OrgIndexRow, 'name' | 'donations' | 'donated_accepted' | 'contracts' | 'contract_value' | 'framework_places' | 'panel_places' | 'grants' | 'grant_value' | 'meetings' | 'lobbying_quarters'>): string {
   const parts: string[] = [];
   if (o.donations) parts.push(`${money(o.donated_accepted)} in political donations accepted`);
   if (o.contracts) parts.push(`${money(o.contract_value)} in public contracts awarded`);
   else if (o.framework_places) parts.push(`${o.framework_places.toLocaleString('en-GB')} public framework place${o.framework_places === 1 ? '' : 's'}`);
+  else if (o.panel_places) parts.push(panelPlacesText(o.panel_places));
   if (o.grants) parts.push(`${money(o.grant_value)} in government grants`);
   if (o.meetings) parts.push(`${o.meetings.toLocaleString('en-GB')} meeting${o.meetings === 1 ? '' : 's'} with ministers`);
   if (o.lobbying_quarters) parts.push(`${o.lobbying_quarters.toLocaleString('en-GB')} quarter${o.lobbying_quarters === 1 ? '' : 's'} as a lobbying client`);

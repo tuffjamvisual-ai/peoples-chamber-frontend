@@ -3,6 +3,7 @@
 // registry's checked spellings. Nothing by name alone. Summary figures from organisation_index (migration 2026-10-27c),
 // the latest five records of each from the source tables (lib/organisations.ts). Rendered on demand, cached a day.
 
+import { panelLine, panelPlacesText, seeAllText, PANEL_NOT_ADDED } from '@/lib/panel-lots';
 import { ShowAll } from '@/app/components/NoJsPager';
 import { skipDataCache } from '@/lib/data-cache-skip';
 import { X_CARD, X_SQUARE_IMAGE } from '@/lib/og/x-card';
@@ -40,6 +41,7 @@ function orgDescription(org: OrgIndexRow): string {
   const facts: ((s: string) => string)[] = [];
   if (org.contracts) facts.push((s) => `${s} was awarded ${countOf(org.contracts, 'public contract')}${org.contract_value ? ` worth ${money(org.contract_value)}` : ''}.`);
   else if (org.framework_places) facts.push((s) => `${s} holds ${countOf(org.framework_places, 'public framework place')}.`);
+  else if (org.panel_places) facts.push((s) => `${s} holds ${panelPlacesText(org.panel_places)}.`);
   if (org.grants) facts.push((s) => `${s} received ${countOf(org.grants, 'government grant')}${org.grant_value ? ` worth ${money(org.grant_value)}` : ''}.`);
   if (org.donations) facts.push((s) => `${s} gave ${countOf(org.donations, 'political donation')}${org.donated_accepted ? ` worth ${money(org.donated_accepted)}` : ''}, as accepted.`);
   if (org.meetings) facts.push((s) => `${s} had ${countOf(org.meetings, 'meeting')} with ministers.`);
@@ -55,7 +57,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
   // An old address of a company page goes on, permanently, to the page (ENTRY 771 fix 3); anything else is a real 404.
   if (!org) { const to = await oldSlugTarget(slug); if (to) permanentRedirect(`/organisations/${to}`); notFound(); }
-  const held = [org.donations && 'donations', (org.contracts || org.framework_places) && 'contracts', org.grants && 'grants', org.meetings && 'meetings with ministers', org.lobbying_quarters && 'lobbying'].filter(Boolean) as string[];
+  const held = [org.donations && 'donations', (org.contracts || org.framework_places || org.panel_places) && 'contracts', org.grants && 'grants', org.meetings && 'meetings with ministers', org.lobbying_quarters && 'lobbying'].filter(Boolean) as string[];
   const heldText = held.length > 1 ? `${held.slice(0, -1).join(', ')} and ${held[held.length - 1]}` : held[0] || 'public records';
   // With no number held, the type we hold.
   // T1-NOCODE (owner approved 13 Nov 2026): no Companies House number in the title ('Deloitte LLP', not 'Deloitte LLP (OC303675)').
@@ -93,11 +95,11 @@ export default async function OrganisationPage({ params }: { params: Promise<{ s
   if (!org) { const to = await oldSlugTarget(slug); if (to) permanentRedirect(`/organisations/${to}`); notFound(); }
   const [donations, contracts, grants, registry, heldBack, alsoSee, byName] = await Promise.all([
     org.donations ? getOrgDonations(org, LATEST) : Promise.resolve([]),
-    org.contracts + org.framework_places ? getOrgContracts(org.company_number, LATEST) : Promise.resolve([]),
+    org.contracts + org.framework_places + org.panel_places ? getOrgContracts(org.company_number, LATEST) : Promise.resolve([]),
     org.grants ? getOrgGrants(org, LATEST) : Promise.resolve([]),
     getOrgRegistryRecords(org),
     // A failed read of the held back count shows no note rather than failing the page.
-    org.contracts + org.framework_places ? getOrgHeldBack(org.company_number).catch((e) => {
+    org.contracts + org.framework_places + org.panel_places ? getOrgHeldBack(org.company_number).catch((e) => {
       console.error(`/organisations/${org.slug} held back contracts:`, e instanceof Error ? e.message : String(e));
       return 0;
     }) : Promise.resolve(0),
@@ -178,7 +180,7 @@ export default async function OrganisationPage({ params }: { params: Promise<{ s
           </Section>
         )}
 
-        {org.contracts + org.framework_places > 0 && (
+        {org.contracts + org.framework_places + org.panel_places > 0 && (
           <Section id="org-contracts" title="Public contracts">
             {/* Counted once per contract (OCID, award and supplier; contract_awards, owner's yes, 3 Nov 2026). */}
             <p style={para}>
@@ -186,13 +188,14 @@ export default async function OrganisationPage({ params }: { params: Promise<{ s
                 {org.contracts_unpublished > 0 && <> ({org.contracts_unpublished.toLocaleString('en-GB')} with no value published, not counted)</>}. </>}
               {org.contracts === 0 && <>Since July 2023 (Find a Tender): </>}
               {org.framework_places > 0 && <>{org.framework_places.toLocaleString('en-GB')} framework place{org.framework_places === 1 ? '' : 's'}.</>}
+              {org.panel_places > 0 && <> {panelPlacesText(org.panel_places)}.</>}
               {heldBack > 0 && <> {heldBack.toLocaleString('en-GB')} very large value{heldBack === 1 ? '' : 's'} (over £1 billion each) held back until checked.</>}
             </p>
             <ShowAll id="org-contracts" count={contracts.length} rows="> li" first={3}>
             <ul style={list}>
               {contracts.map((c) => (
                 <li key={c.id} style={item}>
-                  <span style={{ fontWeight: 'bold' }}>{fmtDay(c.awarded_date)}</span> · {c.is_framework ? `framework, up to ${c.value != null ? money(c.value) : 'a value not published'}` : c.value != null ? money(c.value) : 'value not published'} · {buyerLabel(c.dept_slug)}
+                  <span style={{ fontWeight: 'bold' }}>{fmtDay(c.awarded_date)}</span> · {c.panel_lot ? panelLine(money(Number(c.lot_value ?? c.value ?? 0)), c.lot_suppliers ?? 0) : c.is_framework ? `framework, up to ${c.value != null ? money(c.value) : 'a value not published'}` : c.value != null ? money(c.value) : 'value not published'} · {buyerLabel(c.dept_slug)}
                   <div style={sub}>
                     {c.title || 'Untitled contract'}
                     {c.ocid && <> · {withPage.has(c.ocid) ? <Link href={`/contracts/${c.ocid}`} style={{ color: ACCENT }}>Contract history</Link> : <>procurement {c.ocid}</>}</>}
@@ -201,8 +204,8 @@ export default async function OrganisationPage({ params }: { params: Promise<{ s
               ))}
             </ul>
             </ShowAll>
-            <p style={{ ...para, marginTop: '8px' }}>Joint awards are shared equally between suppliers. Framework ceilings and estimates are not added.</p>
-            {org.contracts + org.framework_places > contracts.length && <SeeAll href={`/organisations/${org.slug}/contracts`} text={`All ${(org.contracts + org.framework_places).toLocaleString('en-GB')} contracts and framework places`} />}
+            <p style={{ ...para, marginTop: '8px' }}>Joint awards are shared equally between suppliers. Framework ceilings and estimates are not added.{org.panel_places > 0 && <> {PANEL_NOT_ADDED}</>}</p>
+            {org.contracts + org.framework_places + org.panel_places > contracts.length && <SeeAll href={`/organisations/${org.slug}/contracts`} text={org.panel_places > 0 ? seeAllText(org.contracts + org.framework_places + org.panel_places) : `All ${(org.contracts + org.framework_places).toLocaleString('en-GB')} contracts and framework places`} />}
           </Section>
         )}
 
@@ -295,7 +298,7 @@ export default async function OrganisationPage({ params }: { params: Promise<{ s
       <PageSources sources={[
         org.company_number && { label: `Companies House record for ${org.name} (company ${org.company_number})`, href: companiesHouseUrl(org.company_number) },
         org.donations > 0 && { label: 'Donations: the Electoral Commission\u2019s register of donations', href: EC_DONATIONS_SEARCH },
-        (org.contracts > 0 || org.framework_places > 0 || byName.length > 0) && { label: 'Contracts: Find a Tender', href: FIND_TENDER_HOME },
+        (org.contracts > 0 || org.framework_places > 0 || org.panel_places > 0 || byName.length > 0) && { label: 'Contracts: Find a Tender', href: FIND_TENDER_HOME },
         org.grants > 0 && { label: 'Grants: government grants published through 360Giving (GrantNav)', href: GRANTNAV_HOME },
         org.meetings > 0 && { label: 'Meetings: GOV.UK, ministers\u2019 meetings transparency returns', href: 'https://www.gov.uk/government/collections/ministers-transparency-publications' },
         org.lobbying_quarters > 0 && { label: 'Lobbying: Registrar of Consultant Lobbyists, quarterly returns', href: 'https://registrarofconsultantlobbyists.org.uk/' },
