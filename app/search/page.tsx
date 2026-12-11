@@ -228,7 +228,7 @@ function DonorRow({ d }: { d: DonorNameResult }) {
 // An organisation page (report 71): name, Companies House number and what the page holds.
 const ORG_META = { label: 'Organisation', color: '#3a4a1a' };
 function OrgRow({ o }: { o: OrgListRow }) {
-  const held = [o.donations && 'donations', (o.contracts || o.framework_places) && 'contracts', o.grants && 'grants', o.meetings && 'meetings with ministers', o.lobbying_quarters && 'lobbying'].filter(Boolean).join(', ');
+  const held = [o.donations && 'donations', (o.contracts || o.framework_places || o.panel_places) && 'contracts', o.grants && 'grants', o.meetings && 'meetings with ministers', o.lobbying_quarters && 'lobbying'].filter(Boolean).join(', ');
   return (
     <li style={{ borderBottom: `1px dotted ${HAIRLINE}`, padding: '12px 0' }}>
       <div className="srch-r" style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>

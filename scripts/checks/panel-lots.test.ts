@@ -33,3 +33,17 @@ test('the owner-approved wording strings (ENTRY 1318c) are in one place', () => 
   assert.equal(seeAllText(12), 'All 12 contracts, framework places and panel lots');
   assert.equal(PANEL_NOT_ADDED, "Panel lots, where several suppliers share one contract's value, are not added.");
 });
+
+// T2, 11 Dec 2026: a panel-only organisation (contracts 0, framework places 0, panel places > 0) must keep its index status
+// and listing, as before the migration counted those rows as contracts.
+import { orgHasCompanyRecords, thinSupplier } from '../../lib/index-rules';
+const company = { kind: 'company' as const, lobby_org_id: null, donations: 0, contracts: 0, framework_places: 0, grants: 0, meetings: 0, lobbying_quarters: 0 };
+test('a panel-only organisation still has company records', () => {
+  assert.equal(orgHasCompanyRecords({ ...company, panel_places: 2 }), true);
+  assert.equal(orgHasCompanyRecords({ ...company, panel_places: 0 }), false);
+});
+test('panel places count towards the thin supplier rule as contracts did', () => {
+  assert.equal(thinSupplier({ ...company, panel_places: 2 }, { linked: false, heldBack: 0 }), true);
+  assert.equal(thinSupplier({ ...company, panel_places: 4 }, { linked: false, heldBack: 0 }), false);
+  assert.equal(thinSupplier({ ...company, contracts: 2, panel_places: 2 }, { linked: false, heldBack: 0 }), false);
+});

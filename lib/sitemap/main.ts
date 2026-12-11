@@ -588,8 +588,8 @@ export async function buildMainEntries(): Promise<MetadataRoute.Sitemap> {
   // the sitemap.
   // The date is the organisation's most recent donation, contract, grant, meeting or lobbying quarter.
   type OrgRow = OrgCanonicalFields & ThinSupplierFields & { slug: string; company_number: string | null; last_donation: string | null; last_contract: string | null; last_grant: string | null; last_meeting: string | null; last_lobbying_quarter: string | null };
-  const orgSlugs = (await fetchAllRows<OrgRow>('organisation_index', 'slug, kind, lobby_org_id, company_number, donations, contracts, framework_places, grants, meetings, lobbying_quarters, last_donation, last_contract, last_grant, last_meeting, last_lobbying_quarter', (q) => q.order('slug')).catch(() => [] as OrgRow[]))
-    .map((o) => ({ ...o, donations: Number(o.donations) || 0, contracts: Number(o.contracts) || 0, framework_places: Number(o.framework_places) || 0, grants: Number(o.grants) || 0, meetings: Number(o.meetings) || 0, lobbying_quarters: Number(o.lobbying_quarters) || 0 }));
+  const orgSlugs = (await fetchAllRows<OrgRow>('organisation_index', 'slug, kind, lobby_org_id, company_number, donations, contracts, framework_places, panel_places, grants, meetings, lobbying_quarters, last_donation, last_contract, last_grant, last_meeting, last_lobbying_quarter', (q) => q.order('slug')).catch(() => [] as OrgRow[]))
+    .map((o) => ({ ...o, donations: Number(o.donations) || 0, contracts: Number(o.contracts) || 0, framework_places: Number(o.framework_places) || 0, panel_places: Number(o.panel_places) || 0, grants: Number(o.grants) || 0, meetings: Number(o.meetings) || 0, lobbying_quarters: Number(o.lobbying_quarters) || 0 }));
   // Cowork ENTRY 367 item 5 (lib/index-rules.ts): only the canonical one of an organisation's two pages is listed, and no
   // supplier with 1 to 3 contracts and no other record (noindex). Two small reads, not one per page: the companies with a
   // checked link to a registry organisation (organisation_links, 45 rows on 19 Nov 2026) and those with a contract held back.

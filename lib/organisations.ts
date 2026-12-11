@@ -76,6 +76,8 @@ const NUMERIC: (keyof OrgIndexRow)[] = ['donations', 'donations_accepted', 'dona
 function numbers<T extends Partial<OrgIndexRow>>(r: T): T {
   const out = { ...r } as Record<string, unknown>;
   for (const k of NUMERIC) if (k in out) out[k] = Number(out[k]) || 0;
+  // ENTRY 1318: a row read before panel_places existed (an old cache entry) counts as none, so no sum becomes NaN.
+  if (!('panel_places' in out) && ('contracts' in out || 'framework_places' in out)) out.panel_places = 0;
   return out as T;
 }
 
@@ -144,7 +146,7 @@ export const listOrganisations = cache(async (): Promise<OrgListRow[]> => {
 });
 
 // The same list cached for an hour across requests, for /organisations and the Organisations group on /search.
-export const cachedOrganisationList = unstable_cache(async () => listOrganisations(), ['organisation-list-v2'], { revalidate: false, tags: tableTags('organisation_index') }); // F04 batch 1 (A16): no timer; refreshed by its tag
+export const cachedOrganisationList = unstable_cache(async () => listOrganisations(), ['organisation-list-v3'], { revalidate: false, tags: tableTags('organisation_index') }); // F04 batch 1 (A16): no timer; refreshed by its tag
 
 // A Companies House number as Companies House writes it, and its address: lib/companies-house.ts (shared with client code).
 export { normaliseCompanyNumber, companiesHouseUrl };

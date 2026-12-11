@@ -25,7 +25,7 @@ const PER_PAGE = 100;
 
 // Filter buttons, shown under 640px only (owner, 4 Nov 2026), in the address as ?has=. Contracts include framework places, as the counts do.
 export const FILTERS: { key: string; label: string; has: (r: OrgListRow) => boolean }[] = [
-  { key: 'contracts', label: 'Contracts', has: (r: OrgListRow) => r.contracts + r.framework_places > 0 },
+  { key: 'contracts', label: 'Contracts', has: (r: OrgListRow) => r.contracts + r.framework_places + r.panel_places > 0 },
   { key: 'donations', label: 'Donations', has: (r: OrgListRow) => r.donations > 0 },
   { key: 'grants', label: 'Grants', has: (r: OrgListRow) => r.grants > 0 },
   { key: 'meetings', label: 'Ministerial meetings', has: (r: OrgListRow) => r.meetings > 0 },
@@ -35,13 +35,13 @@ export const FILTERS: { key: string; label: string; has: (r: OrgListRow) => bool
 // Phones: the counts alone on one line, for example "12 contracts · 3 donations · 5 meetings" (owner, 4 Nov 2026).
 function phoneCountsLine(r: OrgListRow): string {
   const count = (n: number, one: string) => (n ? `${n.toLocaleString('en-GB')} ${one}${n === 1 ? '' : 's'}` : '');
-  return [count(r.contracts + r.framework_places, 'contract'), count(r.donations, 'donation'), count(r.grants, 'grant'), count(r.meetings, 'meeting'), count(r.lobbying_quarters, 'lobbying quarter')].filter(Boolean).join(' · ');
+  return [count(r.contracts + r.framework_places + r.panel_places, 'contract'), count(r.donations, 'donation'), count(r.grants, 'grant'), count(r.meetings, 'meeting'), count(r.lobbying_quarters, 'lobbying quarter')].filter(Boolean).join(' · ');
 }
 
 function datasetsLine(r: OrgListRow): string {
   const parts: string[] = [];
   if (r.donations) parts.push(`${r.donations.toLocaleString('en-GB')} donation${r.donations === 1 ? '' : 's'}`);
-  const c = r.contracts + r.framework_places;
+  const c = r.contracts + r.framework_places + r.panel_places; // ENTRY 1318: panel lots count here as before (no new listing text)
   if (c) parts.push(`${c.toLocaleString('en-GB')} contract${c === 1 ? '' : 's'}`);
   if (r.grants) parts.push(`${r.grants.toLocaleString('en-GB')} grant${r.grants === 1 ? '' : 's'}`);
   if (r.meetings) parts.push(`${r.meetings.toLocaleString('en-GB')} meeting${r.meetings === 1 ? '' : 's'} with ministers`);

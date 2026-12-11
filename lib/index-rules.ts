@@ -16,12 +16,13 @@ export type OrgCanonicalFields = {
   donations: number;
   contracts: number;
   framework_places: number;
+  panel_places: number; // ENTRY 1318: per-supplier panel lots, counted with contracts here as before the migration
   grants: number;
 };
 
 // Records the organisation page shows that the lobbying page does not.
-export const orgHasCompanyRecords = (o: Pick<OrgCanonicalFields, 'donations' | 'contracts' | 'framework_places' | 'grants'>) =>
-  o.donations + o.contracts + o.framework_places + o.grants > 0;
+export const orgHasCompanyRecords = (o: Pick<OrgCanonicalFields, 'donations' | 'contracts' | 'framework_places' | 'panel_places' | 'grants'>) =>
+  o.donations + o.contracts + o.framework_places + o.panel_places + o.grants > 0;
 
 // For an organisation page whose lobbying page is the same organisation (same slug, same lobby_orgs id): which of the two is canonical.
 export function orgCanonical(o: OrgCanonicalFields, lobbyOrgId: number | null | undefined): 'organisations' | 'lobbying' {
@@ -40,7 +41,7 @@ export const THIN_SUPPLIER_MAX_CONTRACTS = 3;
 export type ThinSupplierFields = OrgCanonicalFields & { meetings: number; lobbying_quarters: number };
 export function thinSupplier(o: ThinSupplierFields, other: { linked: boolean; heldBack: number }): boolean {
   if (o.kind !== 'company') return false;
-  const n = o.contracts + o.framework_places;
+  const n = o.contracts + o.framework_places + o.panel_places;
   if (n < 1 || n > THIN_SUPPLIER_MAX_CONTRACTS) return false;
   if (o.donations || o.grants || o.meetings || o.lobbying_quarters) return false;
   return !other.linked && other.heldBack === 0;
