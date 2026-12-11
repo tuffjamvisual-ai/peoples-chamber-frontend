@@ -113,7 +113,7 @@ async function queryEditorials(
     standfirst: listSummary(r) || undefined,
     date: publishedDay(r.published_at),
     url: `/editorials/${r.slug}`,
-    kicker: listingKicker(r.kicker), // ENTRY 1325: no plain 'Investigation' label in listings
+    kicker: listingKicker(r.kicker), // ENTRY 1325, 1328a: no 'Investigation', 'News' or 'EXCLUSIVE INVESTIGATION' label in listings
   }));
 }
 
