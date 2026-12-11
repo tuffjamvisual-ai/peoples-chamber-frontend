@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { orgCanonical, thinSupplier, peerHasPosts, peerNoActivity, type ThinSupplierFields } from '../../lib/index-rules';
 
 const org = (o: Partial<ThinSupplierFields>): ThinSupplierFields => ({
-  kind: 'company', lobby_org_id: null, donations: 0, contracts: 0, framework_places: 0, grants: 0, meetings: 0, lobbying_quarters: 0, ...o,
+  kind: 'company', lobby_org_id: null, donations: 0, contracts: 0, framework_places: 0, panel_places: 0, grants: 0, meetings: 0, lobbying_quarters: 0, ...o,
 });
 
 test('registry organisation with meetings only: the lobbying page is canonical', () => {
