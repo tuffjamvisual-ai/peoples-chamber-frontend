@@ -16,6 +16,7 @@ import DataBlock from './DataBlock';
 import type { Block, EditorialEntry } from '@/lib/editorials/types';
 import ContentBadge from './ContentBadge';
 import SourcesFold from './SourcesFold';
+import AnswerCompare from './AnswerCompare';
 import { isCorrection } from '@/lib/corrections';
 import BodyFold, { foldHref } from './BodyFold';
 import { SourcesList } from './SourcesList';
@@ -306,6 +307,8 @@ function renderBlock(block: Block, i: number): React.ReactNode {
           {block.text}
         </p>
       );
+    case 'answerCompare':
+      return <AnswerCompare key={i} block={block} />;
     case 'pullQuote':
       return (
         <blockquote key={i} style={{ borderLeft: `4px solid ${ACCENT}`, margin: '28px 0', padding: '8px 0 8px 22px', fontFamily: 'var(--font-special-elite), monospace', fontSize: 'clamp(20px, 2.2vw, 26px)', fontStyle: 'italic', lineHeight: 1.45, color: INK }}>

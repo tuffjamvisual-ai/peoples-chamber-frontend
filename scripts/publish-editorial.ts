@@ -99,6 +99,14 @@ function ourWording(p: EditorialEntry): [string, string][] {
   (p.explore ?? []).forEach((e, i) => { add(`explore[${i}].label`, e.label); add(`explore[${i}].note`, e.note); });
   const skip = new Set(['type', 'url', 'href', 'src', 'image', 'imageUrl', 'photo', 'date', 'slug', 'id']);
   const walk = (where: string, v: unknown) => {
+    // ENTRY 1343: an answerCompare block's answers (and their highlight) are official text word for word from the record,
+    // like a quotation, so they are not our wording; its heading, footnote, column labels, questions and link words are.
+    if (v && typeof v === 'object' && !Array.isArray(v) && (v as { type?: unknown }).type === 'answerCompare') {
+      const b = v as Extract<EditorialEntry['body'][number], { type: 'answerCompare' }>;
+      add(`${where}.heading`, b.heading); add(`${where}.footnote`, b.footnote);
+      b.columns.forEach((c, j) => { add(`${where}.columns[${j}].meta`, c.meta); add(`${where}.columns[${j}].question`, c.question); add(`${where}.columns[${j}].link.text`, c.link.text); });
+      return;
+    }
     if (typeof v === 'string') add(where, v);
     else if (Array.isArray(v)) v.forEach((x, i) => walk(`${where}[${i}]`, x));
     else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (!skip.has(k)) walk(`${where}.${k}`, x);

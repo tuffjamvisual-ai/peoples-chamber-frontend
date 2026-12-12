@@ -58,6 +58,14 @@ export type EditorialEntry = {
 
 export type Block =
   | { type: 'paragraph'; text: string }
+  // ENTRY 1343 (12 Dec 2026): two official texts side by side (stacked on phones), each word for word from its record,
+  // with the wording they share highlighted. highlight must occur in that column's answer exactly; it is the only marking.
+  | {
+      type: 'answerCompare';
+      heading: string;
+      columns: { meta: string; question: string; answer: string[]; highlight?: string; link: { text: string; url: string } }[];
+      footnote?: string;
+    }
   // A bulleted list (T1-PUB-ASY, 13 Nov 2026): each item is one line, with the same [text](url) links as a paragraph.
   | { type: 'list'; items: string[] }
   // A small table (ENTRY 878, 30 Nov 2026): header cells, then rows of cells as plain text (no links), drawn as a real table; on a

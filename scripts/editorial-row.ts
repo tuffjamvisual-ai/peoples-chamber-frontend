@@ -36,6 +36,9 @@ export function extractBodyText(blocks: Block[]): string {
       case 'mpEntry':
         parts.push([block.name, block.topLine, ...block.paragraphs, block.verdict].join(' '));
         break;
+      case 'answerCompare':
+        parts.push([block.heading, ...block.columns.flatMap((c) => [c.meta, c.question, ...c.answer]), block.footnote].filter(Boolean).join('\n'));
+        break;
       // signature: no readable text
     }
   }
