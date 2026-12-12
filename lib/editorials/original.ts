@@ -20,7 +20,7 @@ export const CREDIT_TEXT =
 
 // The owner's rule, 12 Dec 2026 17:31 GMT (COWORK-STANDING-RULES.md).
 export const RULE_FROM = '2026-12-12T17:31:00Z';
-// Older pieces the owner has approved for the byline, time and credit notice (none yet).
+// Older pieces the owner has approved for the original publication time and credit notice (none yet); the byline is on every piece regardless.
 export const BACK_APPLIED: ReadonlySet<string> = new Set<string>([]);
 
 type Flaggable = Pick<EditorialEntry, 'kicker' | 'kind' | 'opinion'> & Partial<Pick<EditorialEntry, 'slug' | 'publishedTime'>>;
