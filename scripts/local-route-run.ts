@@ -94,10 +94,14 @@ const ROUTES: Record<string, () => Promise<{ GET: (req: Request) => Promise<Resp
   //   sync-person-cache: slugs of dept_ministers and dept_officials (352), stalest first, 240 s budget, upsert person_cache.
   'sync-agency-cache': () => import('@/app/api/sync-agency-cache/route'),
   'sync-person-cache': () => import('@/app/api/sync-person-cache/route'),
+  // ENTRY 1332d (Cowork 12 Dec 2026 03:03, option (a); pause lifted in ec28a75a with T2's unpause OK): the contracts catch-up.
+  // Find a Tender's OCDS feed newest first down to the saved position (sync_cursor), 240 s budget, at most 40 pages a run;
+  // writes government_contracts (keep-supplier key), contract_notices and contract_lots by upsert. NO dry mode (--dry refused).
+  'sync-government-contracts': () => import('@/app/api/sync-government-contracts/route'),
 };
 const REQUIRED_QUERY: Record<string, string[]> = { 'sync-parliament-archive': ['source', 'date'] };
 // Routes whose dry switch is not ?dry=1: --dry is refused for them, so a wrong flag can never mean a silent write.
-const DRY_PARAM: Record<string, string | null> = { 'sync-committee-memberships': null, 'sync-committees': null, 'sync-mp-roster': null, 'sync-spad-roster': null, 'sync-spad-transparency': null, 'sync-debates': null, 'sync-agency-cache': null, 'sync-person-cache': null };
+const DRY_PARAM: Record<string, string | null> = { 'sync-committee-memberships': null, 'sync-committees': null, 'sync-mp-roster': null, 'sync-spad-roster': null, 'sync-spad-transparency': null, 'sync-debates': null, 'sync-agency-cache': null, 'sync-person-cache': null, 'sync-government-contracts': null };
 // --query=<k=v&k=v> is passed through to the route unchanged (T2 22:2x: source=speeches&date=YYYY-MM-DD[&dry=1]).
 function queryArg(): URLSearchParams {
   const q = process.argv.find((a) => a.startsWith('--query='));
