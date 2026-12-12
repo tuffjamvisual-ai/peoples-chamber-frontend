@@ -13,6 +13,7 @@ import EditorialArticle from '../../components/EditorialArticle';
 import { editorialRelated, namedMps } from '@/lib/related-links';
 import { getEditorial, editorialSlugsFor, editorialVersion } from '@/lib/editorials-source';
 import type { EditorialEntry } from '@/lib/editorials/types';
+import { bylineName } from '@/lib/editorials/original';
 import JsonLd, { buildEditorialArticle, buildBreadcrumbs, editorialArticleDates } from '@/lib/JsonLd';
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
@@ -102,6 +103,7 @@ export default async function EditorialPage({ params }: { params: Promise<{ slug
           datePublished: piece.publishedAt ?? null,
           publishedTime: piece.publishedTime ?? null,
           author: piece.authorByline ?? null,
+          authorPerson: bylineName(piece),
           updateNote: piece.updateNote ?? null,
           mentions: mps,
         })}

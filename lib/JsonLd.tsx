@@ -165,6 +165,8 @@ export function buildEditorialArticle(opts: {
   /** ENTRY 898: the stored publish time (editorials.published_time); used for datePublished when present. */
   publishedTime?: string | null;
   author?: string | null;
+  /** ENTRY 1344c: the article's byline name (lib/editorials/original.ts bylineName); when set, author is that Person. */
+  authorPerson?: string | null;
   /** The report's stored updates (update_note); dateModified is the latest, or datePublished (editorialModifiedIso). */
   updateNote?: { date: string }[] | null;
   /** The MPs the piece names (relatedMemberIds), each with their opengovt page (owner's brief, 3 Nov 2026). */
@@ -186,7 +188,7 @@ export function buildEditorialArticle(opts: {
     // The piece's own share image (app/editorials/[slug]/opengraph-image.tsx). ENTRY 1011 (2): an array (Google's form), at
     // the versioned address og:image uses (ENTRY 974). Only this 1200 x 630 card: the site has no other ratios to list.
     image: [{ '@type': 'ImageObject', url: opts.imageUrl || `${SITE}/editorials/${opts.slug}/opengraph-image`, width: 1200, height: 630 }],
-    author: { '@type': 'Organization', name: opts.author || 'opengovt', url: `${SITE}/` },
+    author: opts.authorPerson ? { '@type': 'Person', name: opts.authorPerson } : { '@type': 'Organization', name: opts.author || 'opengovt', url: `${SITE}/` },
     publisher: {
       '@type': 'Organization',
       name: 'opengovt',

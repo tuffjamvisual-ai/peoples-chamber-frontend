@@ -1,11 +1,18 @@
-// ENTRY 1344/1344a/1344b (owner rule 12 Dec 2026 17:31, scope 17:35; no byline, owner 21:42): original investigations carry
-// their original publication date and time and a standard credit notice. No named byline; the NewsArticle author stays
-// the organisation.
+// ENTRY 1344/1344a/1344c (owner rule 12 Dec 2026 17:31, scope 17:35; byline on every article, owner 21:46, superseding 1344b):
+// every editorial (reports, analysis, briefings, opinion) shows 'By John Sanders' and its NewsArticle author is that Person;
+// original investigations also carry their original publication date and time and a standard credit notice.
 // Which pieces: those whose kicker is INVESTIGATION or EXCLUSIVE INVESTIGATION (any case), first published at or after the
 // owner's rule (RULE_FROM, by the stored first publish time), or named in BACK_APPLIED; never briefings or commentary.
 // Pieces published before the rule are unchanged until the owner approves a back-apply (ENTRY 1344a): add their slugs to
 // BACK_APPLIED. (A per-piece override needs a new editorials column; proposed separately so no read runs ahead of it.)
 import type { Block, EditorialEntry } from './types';
+
+// The byline on every editorial (ENTRY 1344c); a named author other than 'opengovt' is kept instead (none today).
+export const SITE_AUTHOR = 'John Sanders';
+export function bylineName(p: Pick<EditorialEntry, 'authorByline'>): string {
+  const named = p.authorByline?.trim();
+  return named && !/^opengovt$/i.test(named) ? named : SITE_AUTHOR;
+}
 
 export const CREDIT_LABEL = 'Original opengovt investigation';
 export const CREDIT_TEXT =
