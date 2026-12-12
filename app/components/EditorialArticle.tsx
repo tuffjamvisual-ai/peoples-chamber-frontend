@@ -17,7 +17,7 @@ import type { Block, EditorialEntry } from '@/lib/editorials/types';
 import ContentBadge from './ContentBadge';
 import SourcesFold from './SourcesFold';
 import AnswerCompare from './AnswerCompare';
-import { bylineName, hasCreditInText, isOriginalInvestigation, publishedDateTimeLabel, CREDIT_LABEL, CREDIT_TEXT } from '@/lib/editorials/original';
+import { hasCreditInText, isOriginalInvestigation, publishedDateTimeLabel, CREDIT_LABEL, CREDIT_TEXT } from '@/lib/editorials/original';
 import { isCorrection } from '@/lib/corrections';
 import BodyFold, { foldHref } from './BodyFold';
 import { SourcesList } from './SourcesList';
@@ -40,11 +40,11 @@ export default function EditorialArticle({ piece, stamp, backHref, basePath, rea
   const showStandfirst = !!piece.standfirst?.trim() && !standfirstRepeatsOpening(piece.standfirst, piece.body);
   // Briefings keep their publish date only (T1-UPDATED, Cowork 13 Nov 2026).
   const updatedIso = basePath === '/briefings' ? null : shownUpdateIso(piece.updateNote, piece.publishedAt);
-  // ENTRY 1344/1344a (owner rule 12 Dec 2026): an original investigation (lib/editorials/original.ts) shows a named byline, its
-  // original publication date and time (the stored first publish time, never moved by updates; date only when none is
+  // ENTRY 1344/1344a/1344b (owner rule 12 Dec 2026; no byline, owner 21:42): an original investigation (lib/editorials/original.ts)
+  // shows its original publication date and time (the stored first publish time, never moved by updates; date only when none is
   // stored) and the credit notice under the text, unless its text already carries it. Reports only, not briefings.
   const original = basePath === '/editorials' && isOriginalInvestigation(piece);
-  const byline = original ? bylineName(piece) : (piece.authorByline && !/^opengovt$/i.test(piece.authorByline.trim()) ? piece.authorByline : null);
+  const byline = piece.authorByline && !/^opengovt$/i.test(piece.authorByline.trim()) ? piece.authorByline : null;
   const publishedLabel = (original && publishedDateTimeLabel(piece.publishedTime)) || (piece.publishedAt ? new Date(piece.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }) : null);
   const showCredit = original && !hasCreditInText(piece.body);
   // The article text (ART-SUMMARY's tabs taken out again, owner approved 18 Nov 2026, Cowork ENTRY 292: the standfirst is the summary).

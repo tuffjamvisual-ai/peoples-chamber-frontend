@@ -1,12 +1,12 @@
-// ENTRY 1344/1344a (owner rule 12 Dec 2026 17:31, scope 17:35): original investigations carry a named byline, their original
-// publication date and time, and a standard credit notice; their NewsArticle data names the author.
+// ENTRY 1344/1344a/1344b (owner rule 12 Dec 2026 17:31, scope 17:35; no byline, owner 21:42): original investigations carry
+// their original publication date and time and a standard credit notice. No named byline; the NewsArticle author stays
+// the organisation.
 // Which pieces: those whose kicker is INVESTIGATION or EXCLUSIVE INVESTIGATION (any case), first published at or after the
 // owner's rule (RULE_FROM, by the stored first publish time), or named in BACK_APPLIED; never briefings or commentary.
 // Pieces published before the rule are unchanged until the owner approves a back-apply (ENTRY 1344a): add their slugs to
 // BACK_APPLIED. (A per-piece override needs a new editorials column; proposed separately so no read runs ahead of it.)
 import type { Block, EditorialEntry } from './types';
 
-export const ORIGINAL_AUTHOR = 'John Sanders';
 export const CREDIT_LABEL = 'Original opengovt investigation';
 export const CREDIT_TEXT =
   'This investigation is based on original research and analysis by opengovt.uk. Media organisations reporting findings from this investigation are requested to credit and link to the original article.';
@@ -24,14 +24,6 @@ export function isOriginalInvestigation(p: Flaggable): boolean {
   if (p.slug && BACK_APPLIED.has(p.slug)) return true;
   const t = p.publishedTime ? new Date(p.publishedTime).getTime() : NaN;
   return Number.isFinite(t) && t >= new Date(RULE_FROM).getTime();
-}
-
-// The byline name for a piece: a named author other than 'opengovt' is kept; an original investigation otherwise shows
-// ORIGINAL_AUTHOR; anything else shows no byline (null), as before.
-export function bylineName(p: Flaggable & Pick<EditorialEntry, 'authorByline'>): string | null {
-  const named = p.authorByline?.trim();
-  if (named && !/^opengovt$/i.test(named)) return named;
-  return isOriginalInvestigation(p) ? ORIGINAL_AUTHOR : null;
 }
 
 // True when the text already carries the credit notice (the MoJ nationality article has it in its body, ENTRY 1343e/f),
