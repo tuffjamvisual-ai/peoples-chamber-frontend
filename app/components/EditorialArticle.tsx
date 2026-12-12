@@ -17,6 +17,7 @@ import type { Block, EditorialEntry } from '@/lib/editorials/types';
 import ContentBadge from './ContentBadge';
 import SourcesFold from './SourcesFold';
 import AnswerCompare from './AnswerCompare';
+import { bylineName, hasCreditInText, isOriginalInvestigation, publishedDateTimeLabel, CREDIT_LABEL, CREDIT_TEXT } from '@/lib/editorials/original';
 import { isCorrection } from '@/lib/corrections';
 import BodyFold, { foldHref } from './BodyFold';
 import { SourcesList } from './SourcesList';
@@ -39,6 +40,13 @@ export default function EditorialArticle({ piece, stamp, backHref, basePath, rea
   const showStandfirst = !!piece.standfirst?.trim() && !standfirstRepeatsOpening(piece.standfirst, piece.body);
   // Briefings keep their publish date only (T1-UPDATED, Cowork 13 Nov 2026).
   const updatedIso = basePath === '/briefings' ? null : shownUpdateIso(piece.updateNote, piece.publishedAt);
+  // ENTRY 1344/1344a (owner rule 12 Dec 2026): an original investigation (lib/editorials/original.ts) shows a named byline, its
+  // original publication date and time (the stored first publish time, never moved by updates; date only when none is
+  // stored) and the credit notice under the text, unless its text already carries it. Reports only, not briefings.
+  const original = basePath === '/editorials' && isOriginalInvestigation(piece);
+  const byline = original ? bylineName(piece) : (piece.authorByline && !/^opengovt$/i.test(piece.authorByline.trim()) ? piece.authorByline : null);
+  const publishedLabel = (original && publishedDateTimeLabel(piece.publishedTime)) || (piece.publishedAt ? new Date(piece.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }) : null);
+  const showCredit = original && !hasCreditInText(piece.body);
   // The article text (ART-SUMMARY's tabs taken out again, owner approved 18 Nov 2026, Cowork ENTRY 292: the standfirst is the summary).
   const articleText = (
     <>
@@ -50,6 +58,12 @@ export default function EditorialArticle({ piece, stamp, backHref, basePath, rea
         {/* The main action (UX3a, A6): the standfirst when it shows, otherwise the start of the text. */}
         <article id="article-text" data-own-folds="" data-article-body="" data-main-action={showStandfirst ? undefined : ''} style={{ scrollMarginTop: '24px',  fontFamily: 'var(--font-special-elite), monospace', fontSize: '16px', lineHeight: 1.75, color: INK }}>
           <ReportBody body={piece.body} paragraphs={showStandfirst ? 2 : 3} />
+          {showCredit && (
+            <aside aria-label={CREDIT_LABEL} data-credit-notice="" style={{ borderTop: `1px solid ${HAIRLINE}`, margin: '20px 0 24px', paddingTop: '12px', fontSize: '14px', lineHeight: 1.6, color: INK }}>
+              <p style={{ margin: '0 0 4px', fontWeight: 'bold', color: ACCENT, letterSpacing: '0.02em' }}>{CREDIT_LABEL}</p>
+              <p style={{ margin: 0 }}>{CREDIT_TEXT}</p>
+            </aside>
+          )}
           {/* Updates to a published piece, newest first, after the text and before the evidence (owner's approval, 29 Oct 2026). */}
           {piece.updateNote && piece.updateNote.length > 0 && (
             <section aria-labelledby="article-updates" style={{ borderTop: `1px solid ${HAIRLINE}`, paddingTop: '16px', margin: '8px 0 24px' }}>
@@ -149,14 +163,14 @@ export default function EditorialArticle({ piece, stamp, backHref, basePath, rea
           {/* One Sources list per report, at the end of the article (owner, 10 Nov 2026, T1-5r). The share control ("Copy
               link") is at the end of the article (T1-5x, owner 10 Nov 2026). No "By opengovt" line: every report is by
               opengovt; another author is still named. */}
-          {piece.authorByline && !/^opengovt$/i.test(piece.authorByline.trim()) && (
+          {byline && (
             <div className="art-after" style={{ marginTop: '20px', fontSize: '15px', color: INK_SOFT, fontFamily: 'var(--font-special-elite), monospace', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-              By {piece.authorByline}
+              By {byline}
             </div>
           )}
-          {piece.publishedAt && (
+          {publishedLabel && (
             <div className="art-after" style={{ marginTop: '8px', fontSize: '15px', color: INK_SOFT, fontFamily: 'var(--font-special-elite), monospace', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-              {new Date(piece.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' })}
+              {original && piece.publishedTime ? <time dateTime={new Date(piece.publishedTime).toISOString()}>{publishedLabel}</time> : publishedLabel}
               {/* T1-UPDATED (owner approved 12 Nov, Cowork 13 Nov 2026): the latest stored update date, only when later than the
                   publish date; the same on phones and wider screens. */}
               {updatedIso && <> · Updated {new Date(updatedIso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</>}
