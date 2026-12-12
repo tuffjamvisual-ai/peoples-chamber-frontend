@@ -41,6 +41,8 @@ let gateChain: Promise<void> = Promise.resolve();
 // the run exits 1. Refused requests are counted in refused_after_stop, not in requests_per_host.
 let stoppedOn: { host: string; status: number; at: string } | null = null;
 let refusedAfterStop = 0;
+// Read through a function so TypeScript does not narrow it across the await below (another request can set it meanwhile).
+const currentStop = () => stoppedOn;
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
@@ -50,9 +52,10 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     hostCounts.set(host, (hostCounts.get(host) ?? 0) + 1);
     return realFetch(input, init);
   }
-  if (stoppedOn) {
+  const before = currentStop();
+  if (before) {
     refusedAfterStop += 1;
-    throw new Error(`local-route-run: outside requests stopped after ${stoppedOn.status} from ${stoppedOn.host}`);
+    throw new Error(`local-route-run: outside requests stopped after ${before.status} from ${before.host}`);
   }
   const turn = gateChain.then(async () => {
     const wait = nextStart - Date.now();
@@ -61,13 +64,14 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   });
   gateChain = turn.catch(() => undefined);
   await turn;
-  if (stoppedOn) { // another request in the queue was answered 429/403 while this one waited
+  const during = currentStop(); // another request in the queue was answered 429/403 while this one waited
+  if (during) {
     refusedAfterStop += 1;
-    throw new Error(`local-route-run: outside requests stopped after ${stoppedOn.status} from ${stoppedOn.host}`);
+    throw new Error(`local-route-run: outside requests stopped after ${during.status} from ${during.host}`);
   }
   hostCounts.set(host, (hostCounts.get(host) ?? 0) + 1);
   const res = await realFetch(input, init);
-  if ((res.status === 429 || res.status === 403) && !stoppedOn) {
+  if ((res.status === 429 || res.status === 403) && !currentStop()) {
     stoppedOn = { host, status: res.status, at: new Date().toISOString() };
     console.error(`STOP: ${res.status} from ${host}; no further outside requests this run (host stopped for the day)`);
   }
