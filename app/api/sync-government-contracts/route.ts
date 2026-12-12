@@ -11,7 +11,7 @@ import { refreshTables } from '@/lib/source-tags';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
-const CONTRACTS_SYNC_PAUSED = true; // ENTRY 1296
+const CONTRACTS_SYNC_PAUSED = false; // ENTRY 1296 pause lifted by ENTRY 1332d (Cowork 12 Dec 2026 03:03; T2 unpause OK)
 
 // Daily sync of UK public contracts from the Find a Tender OCDS API into
 // government_contracts. Ported from scripts/sync-government-contracts.js, with
