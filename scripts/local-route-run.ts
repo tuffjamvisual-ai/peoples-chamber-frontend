@@ -34,13 +34,26 @@ const GAP_MS = 1050; // 1 s plus a margin: timers can fire a few ms early (test:
 const hostCounts = new Map<string, number>();
 let nextStart = 0;
 let gateChain: Promise<void> = Promise.resolve();
+// ENTRY 1332g (2) (12 Dec 2026): a 429 or 403 from any outside host ends the run's outside requests. Our rule: a 429 or
+// 403 stops that host for the day. After the first one, every later outside request (any host) is refused here without
+// being sent: the gate throws, so the route sees a failed fetch and stops as it does on a network error. Requests to our
+// database host still pass, so the route can save its position and its heartbeat. The stop is printed (stopped_on) and
+// the run exits 1. Refused requests are counted in refused_after_stop, not in requests_per_host.
+let stoppedOn: { host: string; status: number; at: string } | null = null;
+let refusedAfterStop = 0;
 const realFetch = globalThis.fetch;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   let host = '';
   try { host = new URL(url).host; } catch { /* relative or bad URL: gated like any other */ }
-  hostCounts.set(host, (hostCounts.get(host) ?? 0) + 1);
-  if (host && host === SUPABASE_HOST) return realFetch(input, init);
+  if (host && host === SUPABASE_HOST) {
+    hostCounts.set(host, (hostCounts.get(host) ?? 0) + 1);
+    return realFetch(input, init);
+  }
+  if (stoppedOn) {
+    refusedAfterStop += 1;
+    throw new Error(`local-route-run: outside requests stopped after ${stoppedOn.status} from ${stoppedOn.host}`);
+  }
   const turn = gateChain.then(async () => {
     const wait = nextStart - Date.now();
     if (wait > 0) await new Promise((r) => setTimeout(r, wait));
@@ -48,7 +61,17 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   });
   gateChain = turn.catch(() => undefined);
   await turn;
-  return realFetch(input, init);
+  if (stoppedOn) { // another request in the queue was answered 429/403 while this one waited
+    refusedAfterStop += 1;
+    throw new Error(`local-route-run: outside requests stopped after ${stoppedOn.status} from ${stoppedOn.host}`);
+  }
+  hostCounts.set(host, (hostCounts.get(host) ?? 0) + 1);
+  const res = await realFetch(input, init);
+  if ((res.status === 429 || res.status === 403) && !stoppedOn) {
+    stoppedOn = { host, status: res.status, at: new Date().toISOString() };
+    console.error(`STOP: ${res.status} from ${host}; no further outside requests this run (host stopped for the day)`);
+  }
+  return res;
 }) as typeof fetch;
 const hostReport = () => Object.fromEntries([...hostCounts.entries()].sort((a, b) => b[1] - a[1]));
 
@@ -144,14 +167,14 @@ async function main() {
   else if (name === 'route') ({ status, body } = await runRoute(process.argv[3], process.argv.includes('--dry')));
   else throw new Error(`unknown name '${name}' (known: si-treaties, route)`);
   const secs = Math.round((Date.now() - t0) / 1000);
-  console.log(JSON.stringify({ name, status, secs, requests_per_host: hostReport(), supabase_host_exempt: SUPABASE_HOST || null, body }, null, 1));
+  console.log(JSON.stringify({ name, status, secs, requests_per_host: hostReport(), supabase_host_exempt: SUPABASE_HOST || null, stopped_on: stoppedOn, refused_after_stop: refusedAfterStop, body }, null, 1));
   if (process.argv.includes('--dry')) return;
   const { error } = await supabase.from('sync_heartbeat').upsert(
     { route: `/local/${name}`, last_ran_at: new Date().toISOString(), last_status: status },
     { onConflict: 'route' },
   );
   if (error) console.log(`heartbeat not written: ${error.message}`);
-  process.exitCode = status >= 200 && status < 300 ? 0 : 1;
+  process.exitCode = status >= 200 && status < 300 && !stoppedOn ? 0 : 1;
 }
 
 main().catch((e) => { console.error(`STOPPED: ${(e as Error).message}`); process.exitCode = 1; });
