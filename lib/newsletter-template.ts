@@ -106,13 +106,15 @@ type Section = { heading: string; blocks: string[] };
 // webUrl: the issue's web copy, shown as "View in your browser" under the byline (ENTRY 80), only when the send has
 // checked that the page exists. web: render that web copy itself (no link to itself, noindex, and the footer's
 // unsubscribe link goes to the newsletter page, as a web copy belongs to no subscriber).
-export type HtmlOptions = { webUrl?: string; web?: boolean };
+// layout: 'restrained' renders the ENTRY 1351 layout (lib/newsletter-restrained.ts); the send route sets it ONLY in test mode
+// (ENTRY 1351d, owner 13 Dec 2026: "i need to see it in email first"). Without it every email is the folder layout.
+export type HtmlOptions = { webUrl?: string; web?: boolean; layout?: 'restrained' };
 // ENTRY 1123 (owner 6 Dec 2026, "i want to use the old layout from then"): the email is the folder layout again (issueHtmlFolder,
 // as sent 15 to 29 Nov). The ENTRY 865 magazine layout stays in lib/newsletter-layout.ts, unused (layoutHtml), so either can be chosen here.
-// ENTRY 1351 (owner 13 Dec 2026, "1st one", from Issue 6, 20 Dec): the RESTRAINED layout (lib/newsletter-restrained.ts).
-// The folder layout stays here as issueHtmlFolder, the way back.
+// ENTRY 1351 (owner 13 Dec 2026, "1st one", for Issue 6): the RESTRAINED layout is built (lib/newsletter-restrained.ts) but
+// is NOT the default (ENTRY 1351d): only a test email asks for it (opts.layout 'restrained'); everything else stays folder.
 export function issueHtml(issue: Issue, people: Person[] = [], opts: HtmlOptions = {}): string {
-  return issueHtmlRestrained(issue, people, opts);
+  return opts.layout === 'restrained' ? issueHtmlRestrained(issue, people, opts) : issueHtmlFolder(issue, people, opts);
 }
 export function issueHtmlFolder(issue: Issue, people: Person[] = [], opts: HtmlOptions = {}): string {
   let signoff = '';

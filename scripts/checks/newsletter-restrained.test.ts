@@ -65,7 +65,7 @@ A footer line.
 `;
 
 const tok = '11111111-2222-3333-4444-555555555555';
-const e = emailFor(parseIssue(issue), tok, '', '2026-12-20');
+const e = emailFor(parseIssue(issue), tok, '', '2026-12-20', [], { layout: 'restrained' });
 const h = e.html;
 const visible = (s: string) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/&rarr;|&middot;|&nbsp;|&bull;/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
 
@@ -127,12 +127,12 @@ test('Outlook tables, 600px, light colour scheme, folder and logo as now', () =>
 });
 
 test('people get their caricature beside the first paragraph naming them', () => {
-  const withPerson = emailFor(parseIssue(issue.replace('A plain lead paragraph.', 'A plain lead paragraph about Jane Example.')), tok, '', '2026-12-20', [{ name: 'Jane Example', id: 9999 }]).html;
+  const withPerson = emailFor(parseIssue(issue.replace('A plain lead paragraph.', 'A plain lead paragraph about Jane Example.')), tok, '', '2026-12-20', [{ name: 'Jane Example', id: 9999 }], { layout: 'restrained' }).html;
   assert.ok(withPerson.includes('newsletter/mps/9999.jpg'));
   assert.ok(!h.includes('ogw-ph"'), 'no people, no pictures');
 });
 
 test('a link that is not http(s) keeps its words (T2 nit)', () => {
-  const odd = emailFor(parseIssue(issue.replace('[Tell your MP](https://www.opengovt.uk/find-your-mp)', '[Tell your MP](javascript:void0)')), tok, '', '2026-12-20').html;
+  const odd = emailFor(parseIssue(issue.replace('[Tell your MP](https://www.opengovt.uk/find-your-mp)', '[Tell your MP](javascript:void0)')), tok, '', '2026-12-20', [], { layout: 'restrained' }).html;
   assert.ok(odd.includes('>Tell your MP</p>') && !odd.includes('href="javascript'));
 });

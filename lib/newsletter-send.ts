@@ -45,7 +45,7 @@ export function authorised(header: string | null, secret: string | undefined): b
 export async function handleSendIssue(authHeader: string | null, input: unknown, deps: SendDeps): Promise<Result> {
   if (!deps.secret) return { status: 503, body: { error: 'not configured' } };
   if (!authorised(authHeader, deps.secret)) return { status: 401, body: { error: 'unauthorised' } };
-  const req = (input ?? {}) as { mode?: unknown; issue?: unknown; issueDate?: unknown; allowUnchecked?: unknown };
+  const req = (input ?? {}) as { mode?: unknown; issue?: unknown; issueDate?: unknown; allowUnchecked?: unknown; layout?: unknown };
   const mode = req.mode;
   if (mode !== 'preview' && mode !== 'test' && mode !== 'send') return { status: 400, body: { error: "mode must be 'preview', 'test' or 'send'" } };
   if (typeof req.issue !== 'string' || !req.issue.trim()) return { status: 400, body: { error: 'issue (the markdown) is required' } };
@@ -73,7 +73,9 @@ export async function handleSendIssue(authHeader: string | null, input: unknown,
 
   if (mode === 'test') {
     const token = (await deps.tokenFor(TEST_ADDRESS)) ?? DEAD_TOKEN;
-    const e = emailFor(issue, token, '[TEST] ', today, people, opts);
+    // ENTRY 1351d: layout 'restrained' is honoured HERE ONLY (one test email to the fixed test address); preview and send
+    // ignore it and stay the folder layout.
+    const e = emailFor(issue, token, '[TEST] ', today, people, req.layout === 'restrained' ? { ...opts, layout: 'restrained' } : opts);
     const { id } = await deps.sendOne({ ...e, to: TEST_ADDRESS });
     return { status: 200, body: { mode, sent: 1, to: TEST_ADDRESS, id, unsubscribeLink: token === DEAD_TOKEN ? 'dead test link (address not on the list)' : "that subscriber's own" } };
   }

@@ -7,6 +7,7 @@
 //                                                                                       prints the recipient COUNT
 //   node scripts/newsletter/send-issue.mjs <issue.md> --date 2026-11-15 --mode test     ONE email to contact@opengovt.uk
 //   node scripts/newsletter/send-issue.mjs <issue.md> --date 2026-11-15 --mode send     every confirmed subscriber
+//   ... --mode test --layout restrained                                                the ONE test email in the ENTRY 1351 layout
 // --people "Name=id,..." adds the named MPs' caricatures (see below).
 // --no-sent-check: send even though the site cannot read Resend's list of sent emails (its key is sending-only); the
 //   same issue is still not sent twice within 24 hours (Resend's Idempotency-Key). Only on the owner's explicit word.
@@ -29,6 +30,9 @@ const site = opt('--site', 'https://www.opengovt.uk');
 const out = opt('--out', path.join(process.cwd(), 'scripts/newsletter/preview/preview.html'));
 if (!file || !issueDate) { console.error('Give the issue file (.md) and --date YYYY-MM-DD.'); process.exit(1); }
 if (!['preview', 'test', 'send'].includes(mode)) { console.error("--mode is 'preview', 'test' or 'send'."); process.exit(1); }
+// ENTRY 1351d: --layout restrained asks for the restrained layout, and only with --mode test (the route ignores it otherwise).
+const layout = opt('--layout', null);
+if (layout !== null && (layout !== 'restrained' || mode !== 'test')) { console.error('--layout restrained goes with --mode test only.'); process.exit(1); }
 // --people "Danny Kruger=4858,Andy Burnham=1427": the MPs and peers named in the issue with their Members API ids, for
 // their caricatures (ENTRY 71). Each name is checked against the Members API (the send stops on a mismatch, never
 // guesses), and a person whose picture is not yet on www.opengovt.uk/newsletter/mps/ is left without one.
@@ -52,7 +56,7 @@ if (!secret) { console.error('CRON_SECRET is not in .env.local.'); process.exit(
 const res = await fetch(new URL('/api/newsletter/send-issue', site), {
   method: 'POST',
   headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },
-  body: JSON.stringify({ mode, issueDate, people, allowUnchecked: args.includes('--no-sent-check'), issue: fs.readFileSync(file, 'utf8') }),
+  body: JSON.stringify({ mode, issueDate, people, allowUnchecked: args.includes('--no-sent-check'), issue: fs.readFileSync(file, 'utf8'), ...(layout ? { layout } : {}) }),
 });
 const body = await res.json().catch(() => ({}));
 if (!res.ok) { console.error(`Stopped (${res.status}): ${body.error ?? 'no answer'}`); process.exit(1); }
