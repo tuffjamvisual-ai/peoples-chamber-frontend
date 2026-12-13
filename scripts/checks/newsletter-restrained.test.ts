@@ -117,12 +117,12 @@ test('the subscriber\'s own unsubscribe link, the one click headers and the prev
   assert.equal(e.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
   assert.ok(h.includes('mso-hide:all">The preview line.</div>'));
   assert.equal(e.text, render(parseIssue(issue).body.split('{{unsubscribe_url}}').join(unsubscribeUrl(tok))).text);
-  assert.ok(h.includes('bgcolor="#f6ecd4"'), 'the lighter reading card');
+  assert.ok(!h.includes('#f6ecd4'), 'ENTRY 1354f: no lighter reading area; the text sits on the folder parchment');
 });
 
 test('lead: red rule and headline 34px typewriter, bold paragraph 19px, Our view bar, links 16px darker red on their own lines', () => {
   assert.ok(/border-top:2px solid #7a1612;padding-top:14px[\s\S]*font-size:34px[^"]*color:#7a1612">THE LEAD HEADLINE/.test(h));
-  assert.ok(/font-size:16px;line-height:1.4;font-weight:bold"><a class="ogw-ln"[^>]*color:#4a0c0a;text-decoration:underline;font-weight:bold">Read the investigation &rarr;/.test(h));
+  assert.ok(/font-family:Georgia,'Times New Roman',Times,serif;font-size:16px;line-height:1.4;font-weight:bold"><a class="ogw-ln"[^>]*color:#4a0c0a;text-decoration:underline;font-weight:bold">Read the investigation &rarr;/.test(h));
   assert.ok(/font-size:19px[^"]*"><strong>A bold opening paragraph\.<\/strong>/.test(h));
   assert.ok(/border-left:4px solid #7a1612[^>]*><p[^>]*><strong>Our view\.<\/strong> An opinion line\./.test(h));
   assert.ok(h.includes('>Read the investigation &rarr;</a></p>') && h.includes('>Tell your MP &rarr;</a></p>'));

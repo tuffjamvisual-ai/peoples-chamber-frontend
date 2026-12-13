@@ -35,7 +35,8 @@ const LINKRED = '#4a0c0a'; // links: a darker red (ENTRY 1354; one step stronger
 const MUTED = '#5b4a3a';
 const RULE = '#c9ad78';
 const PANEL = '#e6d3a6';
-const CARD = '#f6ecd4'; // the lighter reading area: ink on it 16.1:1, red 9.2:1, muted 7.2:1, link red 11.5:1; on the panel the lowest is muted 5.7:1 (WCAG AA needs 4.5:1)
+// ENTRY 1354f (owner): no lighter reading area; the text sits on the folder's parchment again, as before 2c1ab963.
+// Contrast on the parchment #e8d3a2: body ink 12.9:1, red headings 7.3:1, links #4a0c0a 10.6:1, muted 5.7:1 (WCAG AA 4.5:1).
 const STATBOX = '#efe0bd';
 const PAPER = '#e8d3a2';
 const SURROUND = '#2a221c';
@@ -51,8 +52,9 @@ const para = (html: string, margin = '0 0 12px', style = P) => `<p style="margin
 // Links in the text: underlined, the darker link red (inlineHtml gives the site red only).
 const ul = (html: string) => html.replace(/style="color:#7a1612"/g, `style="color:${LINKRED};text-decoration:underline"`);
 const inline = (md: string) => ul(inlineHtml(md));
+// ENTRY 1354f: article link lines in Georgia bold (were typewriter), the same colour, underline and 16px.
 const linkLine = (label: string, url: string) =>
-  `<p style="margin:0 0 4px;font-family:${TYPE};font-size:16px;line-height:1.4;font-weight:bold"><a class="ogw-ln" href="${esc(url)}" style="display:inline-block;padding:5px 0;color:${LINKRED};text-decoration:underline;font-weight:bold">${inlineHtml(label)} &rarr;</a></p>`;
+  `<p style="margin:0 0 4px;font-family:${SERIF};font-size:16px;line-height:1.4;font-weight:bold"><a class="ogw-ln" href="${esc(url)}" style="display:inline-block;padding:5px 0;color:${LINKRED};text-decoration:underline;font-weight:bold">${inlineHtml(label)} &rarr;</a></p>`;
 const gap = (px: number) => `<div style="height:${px}px;line-height:${px}px;font-size:1px">&nbsp;</div>`;
 const storyRule = `<div style="border-top:1px solid ${RULE};height:1px;line-height:1px;font-size:1px;margin:10px 0 20px">&nbsp;</div>`;
 const sectionHead = (text: string, colour: string) =>
@@ -71,7 +73,7 @@ function trailingLinks(md: string): { text: string; links: { label: string; url:
   return { text: md.slice(0, m.index).trim(), links: all };
 }
 // Each link of a links-only paragraph on its own line; a link that is not http(s) or mailto keeps its words as text.
-const linkLines = (md: string) => [...md.matchAll(LINK_G)].map((x) => (safe(x[2]) ? linkLine(x[1], x[2]) : `<p style="margin:0 0 4px;font-family:${TYPE};font-size:16px;line-height:1.4;color:${INK}">${inlineHtml(x[1])}</p>`)).join('');
+const linkLines = (md: string) => [...md.matchAll(LINK_G)].map((x) => (safe(x[2]) ? linkLine(x[1], x[2]) : `<p style="margin:0 0 4px;font-family:${SERIF};font-size:16px;line-height:1.4;color:${INK}">${inlineHtml(x[1])}</p>`)).join('');
 const linksOnly = (md: string) => md.replace(LINK_G, '').replace(/[\s·]/g, '') === '' && LINK.test(md);
 const allBold = (md: string) => /^\*\*[^*]+\*\*$/.test(md.trim());
 const allItalic = (md: string) => /^\*[^*].*\*$/.test(md.trim()) && !/^\*\*/.test(md.trim());
@@ -281,7 +283,7 @@ export function issueHtmlRestrained(issue: Issue, people: Person[] = [], opts: H
 <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${PAPER}" background="${FOLDER_MID}" style="max-width:600px;width:100%;background-color:${PAPER};background-image:url(${FOLDER_TOP}),url(${FOLDER_MID});background-repeat:no-repeat,repeat-y;background-size:100% auto,100% auto;background-position:top,top"><tr><td class="ogw-fold" style="padding:30px 18px 24px;text-align:left">
 ${head.join('\n')}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${CARD}" style="background:${CARD};border:1px solid ${RULE}"><tr><td class="ogw-card" style="padding:24px 22px 20px;text-align:left">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="ogw-card" style="padding:24px 22px 20px;text-align:left">
 ${body.join('\n')}
 </td></tr></table>
 </td></tr></table>
