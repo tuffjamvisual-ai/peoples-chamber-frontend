@@ -27,7 +27,8 @@ type Flaggable = Pick<EditorialEntry, 'kicker' | 'kind' | 'opinion'> & Partial<P
 
 export function isOriginalInvestigation(p: Flaggable): boolean {
   if (p.kind === 'briefing' || p.opinion) return false;
-  if (!/^(exclusive )?investigation$/i.test((p.kicker ?? '').trim())) return false;
+  // ENTRY 1347e (owner rule 17:31 names 'EXCLUSIVE or EXCLUSIVE INVESTIGATION'): a plain EXCLUSIVE kicker counts too.
+  if (!/^(exclusive( investigation)?|investigation)$/i.test((p.kicker ?? '').trim())) return false;
   if (p.slug && BACK_APPLIED.has(p.slug)) return true;
   const t = p.publishedTime ? new Date(p.publishedTime).getTime() : NaN;
   return Number.isFinite(t) && t >= new Date(RULE_FROM).getTime();
