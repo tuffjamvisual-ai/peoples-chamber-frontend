@@ -17,7 +17,9 @@ export const CONSENT_HEAD_SCRIPT = `try{if(document.cookie.split('; ').some(func
 
 export function readConsent(): ConsentPolicy | null {
   if (typeof document === 'undefined') return null;
-  const raw = document.cookie.split('; ').find((c) => c.startsWith(`${CONSENT_COOKIE}=`));
+  // ENTRY 1347h: a browser that blocks cookies throws on document.cookie (archive.today's renderer did); no choice then.
+  let raw: string | undefined;
+  try { raw = document.cookie.split('; ').find((c) => c.startsWith(`${CONSENT_COOKIE}=`)); } catch { return null; }
   if (!raw) return null;
   try {
     const v = JSON.parse(decodeURIComponent(raw.slice(CONSENT_COOKIE.length + 1)));
@@ -29,7 +31,7 @@ export function readConsent(): ConsentPolicy | null {
 
 export function writeConsent(analytics: boolean): void {
   const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-  document.cookie = `${CONSENT_COOKIE}=${encodeURIComponent(JSON.stringify({ analytics }))}; Max-Age=${ONE_YEAR_SEC}; Path=/; SameSite=Lax${secure}`;
+  try { document.cookie = `${CONSENT_COOKIE}=${encodeURIComponent(JSON.stringify({ analytics }))}; Max-Age=${ONE_YEAR_SEC}; Path=/; SameSite=Lax${secure}`; } catch { /* cookies blocked: the choice holds for this page only */ }
   document.documentElement.classList.add('og-cookies-set');
   window.dispatchEvent(new CustomEvent<ConsentPolicy>(CONSENT_EVENT, { detail: { analytics } }));
 }
@@ -42,13 +44,18 @@ export function clearAnalyticsStorage(): void {
   const parts = host.split('.');
   const domains = [''];
   for (let i = 0; i < parts.length - 1; i++) domains.push(`; Domain=.${parts.slice(i).join('.')}`);
-  for (const c of document.cookie.split('; ')) {
-    const name = c.split('=')[0];
-    if (!name.startsWith('ph_')) continue;
-    for (const d of domains) document.cookie = `${name}=; Max-Age=0; Path=/${d}`;
+  try {
+    for (const c of document.cookie.split('; ')) {
+      const name = c.split('=')[0];
+      if (!name.startsWith('ph_')) continue;
+      for (const d of domains) document.cookie = `${name}=; Max-Age=0; Path=/${d}`;
+    }
+  } catch {
+    // Cookies blocked (ENTRY 1347h): none of ours to remove then.
   }
-  for (const store of [window.localStorage, window.sessionStorage]) {
+  for (const pick of [() => window.localStorage, () => window.sessionStorage]) {
     try {
+      const store = pick(); // ENTRY 1347h: reading window.localStorage itself throws where storage is blocked
       for (const k of Object.keys(store)) if (k.startsWith('ph_')) store.removeItem(k);
     } catch {
       // Storage can be unavailable (private browsing); nothing to remove then.

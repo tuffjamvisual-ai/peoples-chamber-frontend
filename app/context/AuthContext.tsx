@@ -20,6 +20,19 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+// ENTRY 1347h (13 Dec 2026): a browser that blocks storage or cookies (archive.today's renderer did) throws a SecurityError
+// on localStorage and document.cookie; unguarded, that threw inside the effect below and app/error.tsx replaced every page.
+// These helpers treat blocked storage or cookies as empty, so such a visitor is simply signed out.
+function storedUserRead(): User | null {
+  try { const v = localStorage.getItem('user'); return v ? (JSON.parse(v) as User) : null; } catch { return null; }
+}
+function storedUserWrite(u: User | null): void {
+  try { if (u) localStorage.setItem('user', JSON.stringify(u)); else localStorage.removeItem('user'); } catch { /* storage blocked */ }
+}
+function signedInMarker(): boolean {
+  try { return document.cookie.split('; ').some((c) => c.startsWith('og_signed_in=')); } catch { return false; }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   // True until the /api/auth/me check resolves. Vote handlers must not redirect
@@ -31,9 +44,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [authLoading, setAuthLoading] = useState(true);
 
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
+    const storedUser = storedUserRead();
     if (storedUser) {
-      setUser(JSON.parse(storedUser));
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from storage, which the server cannot see (as before 1347h)
+      setUser(storedUser);
     }
     // Hydrate from the og_session cookie. Three outcomes:
     //   1. /me returns a user (200): update state + localStorage (authoritative).
@@ -45,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     //      a passing outage never signs anyone out.
     // Visitors who have never signed in (no stored user, no og_signed_in marker from lib/session.ts) have no session
     // to check, so they make no call (owner's approval, 21 Oct 2026).
-    const hasSignedInMarker = document.cookie.split('; ').some((c) => c.startsWith('og_signed_in='));
+    const hasSignedInMarker = signedInMarker();
     if (!storedUser && !hasSignedInMarker) {
       setAuthLoading(false);
       return;
@@ -56,13 +70,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const data = await res.json();
           if (data.user) {
             setUser(data.user);
-            localStorage.setItem('user', JSON.stringify(data.user));
+            storedUserWrite(data.user);
           }
         }
         else if (res.status === 401) {
           setUser(null);
-          localStorage.removeItem('user');
-          document.cookie = 'og_signed_in=; Path=/; Max-Age=0; SameSite=Lax';
+          storedUserWrite(null);
+          try { document.cookie = 'og_signed_in=; Path=/; Max-Age=0; SameSite=Lax'; } catch { /* cookies blocked */ }
         }
         // Other responses: leave user/localStorage unchanged.
       })
@@ -97,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     setUser(data.user);
-    localStorage.setItem('user', JSON.stringify(data.user));
+    storedUserWrite(data.user);
   };
 
   const signup = async (email: string, password: string, postcode?: string, username?: string, returnTo?: string, newsletterOptIn?: boolean) => {
@@ -118,19 +132,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     setUser(data.user);
-    localStorage.setItem('user', JSON.stringify(data.user));
+    storedUserWrite(data.user);
     return { needsVerification: false };
   };
 
   const logout = () => {
     fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
     setUser(null);
-    localStorage.removeItem('user');
+    storedUserWrite(null);
   };
 
   const setAuthedUser = (u: User) => {
     setUser(u);
-    localStorage.setItem('user', JSON.stringify(u));
+    storedUserWrite(u);
   };
 
   return (
