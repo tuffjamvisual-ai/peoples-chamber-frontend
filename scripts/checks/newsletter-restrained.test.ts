@@ -78,7 +78,14 @@ test('every word of the text is in the email, and nothing but the masthead line 
   const words = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*#>\-·]/g, ' ').split(/\s+/).filter((w) => /\w/.test(w) && !w.includes('{{'));
   const body = parseIssue(issue).body.replace(/^# .*$/m, '');
   const v = visible(h);
-  for (const w of words(body)) { const bare = w.replace(/[.,:;!?"]+$/, '').replace(/^["(]+/, ''); assert.ok(v.includes(bare), `missing word: ${w}`); }
+  // In order (T2): each word is found after the one before it.
+  let at = 0;
+  for (const w of words(body)) {
+    const bare = w.replace(/[.,:;!?"]+$/, '').replace(/^["(]+/, '');
+    const i = v.indexOf(bare, at);
+    assert.ok(i >= 0, `missing or out of order: ${w}`);
+    at = i + bare.length;
+  }
 });
 
 test('the subscriber\'s own unsubscribe link, the one click headers and the preview text are as before', () => {
@@ -123,4 +130,9 @@ test('people get their caricature beside the first paragraph naming them', () =>
   const withPerson = emailFor(parseIssue(issue.replace('A plain lead paragraph.', 'A plain lead paragraph about Jane Example.')), tok, '', '2026-12-20', [{ name: 'Jane Example', id: 9999 }]).html;
   assert.ok(withPerson.includes('newsletter/mps/9999.jpg'));
   assert.ok(!h.includes('ogw-ph"'), 'no people, no pictures');
+});
+
+test('a link that is not http(s) keeps its words (T2 nit)', () => {
+  const odd = emailFor(parseIssue(issue.replace('[Tell your MP](https://www.opengovt.uk/find-your-mp)', '[Tell your MP](javascript:void0)')), tok, '', '2026-12-20').html;
+  assert.ok(odd.includes('>Tell your MP</p>') && !odd.includes('href="javascript'));
 });

@@ -58,9 +58,13 @@ const safe = (u: string) => /^(https?:|mailto:)/i.test(u);
 function trailingLinks(md: string): { text: string; links: { label: string; url: string }[] } {
   const m = md.match(/((?:\s*(?:·\s*)?\[[^\]]+\]\([^)\s]+\))+)\s*$/);
   if (!m) return { text: md, links: [] };
-  const links = [...m[1].matchAll(LINK_G)].map((x) => ({ label: x[1], url: x[2] })).filter((l) => safe(l.url));
-  return { text: md.slice(0, m.index).trim(), links };
+  const all = [...m[1].matchAll(LINK_G)].map((x) => ({ label: x[1], url: x[2] }));
+  // A link that is not http(s) or mailto stays in the text as its words (inlineHtml shows it as written).
+  if (all.some((l) => !safe(l.url))) return { text: md, links: [] };
+  return { text: md.slice(0, m.index).trim(), links: all };
 }
+// Each link of a links-only paragraph on its own line; a link that is not http(s) or mailto keeps its words as text.
+const linkLines = (md: string) => [...md.matchAll(LINK_G)].map((x) => (safe(x[2]) ? linkLine(x[1], x[2]) : `<p style="margin:0 0 8px;font-family:${TYPE};font-size:15px;line-height:1.4;color:${INK}">${inlineHtml(x[1])}</p>`)).join('');
 const linksOnly = (md: string) => md.replace(LINK_G, '').replace(/[\s·]/g, '') === '' && LINK.test(md);
 const allBold = (md: string) => /^\*\*[^*]+\*\*$/.test(md.trim());
 const allItalic = (md: string) => /^\*[^*].*\*$/.test(md.trim()) && !/^\*\*/.test(md.trim());
@@ -79,7 +83,7 @@ function plain(b: string): string {
   if (isList(b)) return listItems(b).map((i) => para(`&bull; ${inline(i)}`, '0 0 6px')).join('');
   if (/^###\s/.test(b)) return para(`<strong>${inline(b.replace(/^###\s+/, ''))}</strong>`, '18px 0 8px');
   if (/^-{3,}$/.test(b.trim())) return thinRule;
-  if (linksOnly(b)) return [...b.matchAll(LINK_G)].filter((x) => safe(x[2])).map((x) => linkLine(x[1], x[2])).join('') + gap(1);
+  if (linksOnly(b)) return linkLines(b) + gap(1);
   if (allItalic(b)) return para(inline(b), '0 0 12px', `font-family:${SERIF};font-size:15px;line-height:1.55;color:${MUTED}`);
   return para(inline(b).replace(/\n/g, '<br>'));
 }
@@ -99,7 +103,7 @@ function leadSection(heading: string, blocks: string[], frame: (parts: string[])
   for (const b of blocks) {
     if (allBold(b)) out.push(para(inline(b), '0 0 14px', `font-family:${SERIF};font-size:19px;line-height:1.55;color:${INK}`));
     else if (/^\*\*Our view\.?\*\*/i.test(b)) out.push(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 16px"><tr><td style="border-left:4px solid ${ACCENT};padding:4px 0 4px 14px">${para(inline(b), '0')}</td></tr></table>`);
-    else if (linksOnly(b)) out.push([...b.matchAll(LINK_G)].filter((x) => safe(x[2])).map((x) => linkLine(x[1], x[2])).join('') + gap(6));
+    else if (linksOnly(b)) out.push(linkLines(b) + gap(6));
     else if (/^Also worth reading/i.test(b)) out.push(para(inline(b), '0 0 4px', `font-family:${SERIF};font-size:15px;line-height:1.55;color:${MUTED}`));
     else if (isList(b) || isQuote(b) || /^###\s|^-{3,}$/.test(b)) out.push(plain(b));
     else out.push(para(inline(b), '0 0 14px'));
