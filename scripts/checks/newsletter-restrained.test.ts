@@ -71,9 +71,11 @@ const e = emailFor(parseIssue(issue), tok, '', '2026-12-20', [], { layout: 'rest
 const h = e.html;
 const visible = (s: string) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/&rarr;|&middot;|&nbsp;|&bull;/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
 
-test('masthead: larger logo, WEEKLY · ISSUE NN, date and byline from the file', () => {
+test('masthead: larger logo, WEEKLY (no issue number), date and byline from the file', () => {
   assert.ok(h.includes('width="281" height="90"'));
-  assert.ok(h.includes('letter-spacing:1px;color:#7a1612">WEEKLY &middot; ISSUE 06</p>'));
+  // ENTRY 1354h: no issue number anywhere; the file's 'Issue: 6' line is accepted and never printed.
+  assert.ok(h.includes('letter-spacing:1px;color:#7a1612">WEEKLY</p>'));
+  assert.ok(!/ISSUE 0?6|Issue 0?6/.test(h) && !/ISSUE|Issue \d/.test(e.text), 'no issue number in the HTML or the plain text');
   assert.ok(h.includes('20 DECEMBER 2026 &middot; BY JOHN SANDERS</p>'));
 });
 

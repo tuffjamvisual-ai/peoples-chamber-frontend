@@ -5,10 +5,11 @@
 // The folder, its aged edges and the dark surround stay; the text sits on a lighter parchment card inside the folder.
 // Typewriter face (Special Elite, then Courier New) for the masthead, headings, figures and link lines; Georgia 17px for the
 // text. Every word comes from the issue file: its body, and the optional header lines 'Kicker:' and 'Stats:'. The only words
-// the layout itself writes are 'WEEKLY', 'ISSUE NN', 'BY' and the '→' after each link.
+// the layout itself writes are 'WEEKLY', 'BY' and the '→' after each link (no issue number: owner, ENTRY 1354h).
 //
 // How the issue maps:
-//   header 'Issue: 5' and the title line's date   masthead: 'WEEKLY · ISSUE 05' and '13 DECEMBER 2026 · BY JOHN SANDERS'
+//   the title line's date                          masthead: 'WEEKLY' and '13 DECEMBER 2026 · BY JOHN SANDERS'; an
+//                                                  'Issue:' header line is accepted and never printed (ENTRY 1354h)
 //                                                  (the name from the sign-off), under a logo 25 per cent larger
 //   text before the first '##'                     plain Georgia paragraphs (an all-italic paragraph loses its italics)
 //   the FIRST '##' section (the lead)              optional kicker ('Kicker:' line), the headline in typewriter 34px red,
@@ -206,13 +207,12 @@ function photoFramer(people: Person[]): (blocks: string[]) => string[] {
   };
 }
 
-// The masthead lines: 'WEEKLY · ISSUE 05' and '13 DECEMBER 2026 · BY JOHN SANDERS', from the 'Issue:' line, the title line's
+// The masthead lines: 'WEEKLY' and '13 DECEMBER 2026 · BY JOHN SANDERS', from the title line's
 // date and the sign-off's name; a part that is missing is left out.
 function mastheadLines(issue: Issue, name: string): [string, string] {
-  const n = (issue.number ?? '').trim();
   const title = splitBlocks(issue.body).find((b) => /^#\s/.test(b)) ?? '';
   const date = title.match(/(\d{1,2}\s+[A-Za-z]+\s+\d{4})\s*$/)?.[1] ?? '';
-  const one = ['WEEKLY', n ? `ISSUE ${/^\d$/.test(n) ? `0${n}` : n}` : ''].filter(Boolean).map(esc).join(' &middot; ');
+  const one = 'WEEKLY'; // ENTRY 1354h (owner 13 Dec 2026, "no longer number them"): no issue number
   const two = [date.toUpperCase(), name ? `BY ${name.toUpperCase()}` : ''].filter(Boolean).map(esc).join(' &middot; ');
   return [one, two];
 }
