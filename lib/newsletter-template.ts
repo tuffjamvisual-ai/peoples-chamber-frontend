@@ -27,6 +27,7 @@
 //   the sign-off ("John Sanders" / "opengovt") and everything after it: the footer
 import { esc, inlineHtml, splitBlocks, type Issue } from '@/lib/newsletter-issue';
 import { layoutHtml } from '@/lib/newsletter-layout';
+import { issueHtmlRestrained } from '@/lib/newsletter-restrained';
 
 const INK = '#14100d';
 const ACCENT = '#7a1612';
@@ -108,8 +109,10 @@ type Section = { heading: string; blocks: string[] };
 export type HtmlOptions = { webUrl?: string; web?: boolean };
 // ENTRY 1123 (owner 6 Dec 2026, "i want to use the old layout from then"): the email is the folder layout again (issueHtmlFolder,
 // as sent 15 to 29 Nov). The ENTRY 865 magazine layout stays in lib/newsletter-layout.ts, unused (layoutHtml), so either can be chosen here.
+// ENTRY 1351 (owner 13 Dec 2026, "1st one", from Issue 6, 20 Dec): the RESTRAINED layout (lib/newsletter-restrained.ts).
+// The folder layout stays here as issueHtmlFolder, the way back.
 export function issueHtml(issue: Issue, people: Person[] = [], opts: HtmlOptions = {}): string {
-  return issueHtmlFolder(issue, people, opts);
+  return issueHtmlRestrained(issue, people, opts);
 }
 export function issueHtmlFolder(issue: Issue, people: Person[] = [], opts: HtmlOptions = {}): string {
   let signoff = '';
