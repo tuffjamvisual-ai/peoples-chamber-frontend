@@ -52,7 +52,7 @@ const para = (html: string, margin = '0 0 12px', style = P) => `<p style="margin
 const ul = (html: string) => html.replace(/style="color:#7a1612"/g, `style="color:${LINKRED};text-decoration:underline"`);
 const inline = (md: string) => ul(inlineHtml(md));
 const linkLine = (label: string, url: string) =>
-  `<p style="margin:0 0 4px;font-family:${TYPE};font-size:16px;line-height:1.4"><a class="ogw-ln" href="${esc(url)}" style="display:inline-block;padding:5px 0;color:${LINKRED};text-decoration:underline">${inlineHtml(label)} &rarr;</a></p>`;
+  `<p style="margin:0 0 4px;font-family:${TYPE};font-size:16px;line-height:1.4;font-weight:bold"><a class="ogw-ln" href="${esc(url)}" style="display:inline-block;padding:5px 0;color:${LINKRED};text-decoration:underline;font-weight:bold">${inlineHtml(label)} &rarr;</a></p>`;
 const gap = (px: number) => `<div style="height:${px}px;line-height:${px}px;font-size:1px">&nbsp;</div>`;
 const storyRule = `<div style="border-top:1px solid ${RULE};height:1px;line-height:1px;font-size:1px;margin:10px 0 20px">&nbsp;</div>`;
 const sectionHead = (text: string, colour: string) =>
@@ -115,12 +115,13 @@ function item(b: string): string | null {
     + links.map((x) => linkLine(x.label, x.url)).join('');
 }
 
-// Statistic boxes from the 'Stats:' header line: one row of up to four; on phones each box takes the full width.
+// Statistic boxes from the 'Stats:' header line: one row of up to four, side by side on every screen (ENTRY 1354b); the
+// figure 30px on desktop, 24px on phones, 20px at 360px and under, so three fit at 320px.
 function statBoxes(stats: { figure: string; label: string }[]): string {
   const row = stats.slice(0, 4);
   const w = Math.floor(100 / row.length);
   const cells = row.map((s, i) =>
-    `${i ? `<td class="ogw-sg" width="10" style="width:10px;font-size:1px">&nbsp;</td>` : ''}<td class="ogw-st" width="${w}%" valign="top" bgcolor="${STATBOX}" style="background:${STATBOX};border:1px solid ${RULE};padding:12px 10px 10px;text-align:center"><p style="margin:0 0 4px;font-family:${TYPE};font-size:28px;line-height:1.05;color:${ACCENT}">${esc(s.figure)}</p><p style="margin:0;font-family:${SERIF};font-size:13px;line-height:1.35;color:${MUTED}">${esc(s.label)}</p></td>`).join('');
+    `${i ? `<td width="8" style="width:8px;font-size:1px">&nbsp;</td>` : ''}<td class="ogw-st" width="${w}%" valign="top" bgcolor="${STATBOX}" style="background:${STATBOX};border:1px solid ${RULE};padding:12px 8px 10px;text-align:center"><p class="ogw-sf" style="margin:0 0 4px;font-family:${TYPE};font-size:30px;line-height:1.05;color:${ACCENT};white-space:nowrap">${esc(s.figure)}</p><p class="ogw-sl" style="margin:0;font-family:${SERIF};font-size:13px;line-height:1.3;color:${MUTED}">${esc(s.label)}</p></td>`).join('');
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px"><tr>${cells}</tr></table>`;
 }
 
@@ -236,7 +237,7 @@ export function issueHtmlRestrained(issue: Issue, people: Person[] = [], opts: H
   const head: string[] = [];
   head.push(`<p align="center" style="margin:0 0 12px;text-align:center"><img class="ogw-logo" src="${LOGO_URL}" width="281" height="90" alt="opengovt" style="display:block;margin:0 auto;border:0;width:281px;height:90px;color:${ACCENT};font-family:${TYPE};font-weight:bold;font-size:24px"></p>`);
   const [m1, m2] = mastheadLines(issue, name);
-  if (m1) head.push(`<p align="center" style="margin:0 0 4px;text-align:center;font-family:${TYPE};font-size:18px;letter-spacing:3px;color:${ACCENT}">${m1}</p>`);
+  if (m1) head.push(`<p align="center" style="margin:0 0 4px;text-align:center;font-family:${TYPE};font-size:18px;letter-spacing:1px;color:${ACCENT}">${m1}</p>`);
   if (m2) head.push(`<p align="center" style="margin:0 0 ${opts.webUrl && !opts.web ? '6' : '22'}px;text-align:center;font-family:${TYPE};font-size:15px;letter-spacing:1px;color:${INK}">${m2}</p>`);
   if (opts.webUrl && !opts.web) head.push(`<p align="center" style="margin:0 0 22px;text-align:center;font-family:${TYPE};font-size:13px;color:${MUTED}"><a href="${esc(opts.webUrl)}" style="color:${LINKRED};text-decoration:underline">View in your browser</a></p>`);
 
@@ -269,7 +270,8 @@ export function issueHtmlRestrained(issue: Issue, people: Person[] = [], opts: H
 
   const preheader = issue.preview ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${esc(issue.preview)}</div>` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">${opts.web ? '<meta name="robots" content="noindex">' : ''}<title>${esc(issue.subject)}</title><link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet"><style>
-@media only screen and (max-width:599px){td.ogw-ph{display:none!important;width:0!important;padding:0!important}img.ogw-logo{width:231px!important;height:74px!important}td.ogw-dd{width:96px!important}td.ogw-card{padding:20px 16px 18px!important}td.ogw-fold{padding:26px 10px 20px!important}p.ogw-lh{font-size:30px!important}td.ogw-st{display:block!important;width:auto!important;margin:0 0 8px!important}td.ogw-sg{display:none!important}}
+@media only screen and (max-width:599px){td.ogw-ph{display:none!important;width:0!important;padding:0!important}img.ogw-logo{width:231px!important;height:74px!important}td.ogw-dd{width:96px!important}td.ogw-card{padding:20px 16px 18px!important}td.ogw-fold{padding:26px 10px 20px!important}p.ogw-lh{font-size:30px!important}td.ogw-st{padding:10px 4px 8px!important}p.ogw-sf{font-size:24px!important}p.ogw-sl{font-size:12px!important}}
+@media only screen and (max-width:360px){p.ogw-sf{font-size:20px!important}}
 </style></head><body style="margin:0;padding:0;background:${SURROUND}" bgcolor="${SURROUND}">${preheader}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${SURROUND}" style="background:${SURROUND}"><tr><td align="center" style="padding:16px 0">
 <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${PAPER}" background="${FOLDER_MID}" style="max-width:600px;width:100%;background-color:${PAPER};background-image:url(${FOLDER_TOP}),url(${FOLDER_MID});background-repeat:no-repeat,repeat-y;background-size:100% auto,100% auto;background-position:top,top"><tr><td class="ogw-fold" style="padding:30px 18px 24px;text-align:left">

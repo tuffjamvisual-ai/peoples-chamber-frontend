@@ -73,7 +73,7 @@ const visible = (s: string) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace
 
 test('masthead: larger logo, WEEKLY · ISSUE NN, date and byline from the file', () => {
   assert.ok(h.includes('width="281" height="90"'));
-  assert.ok(h.includes('WEEKLY &middot; ISSUE 06</p>'));
+  assert.ok(h.includes('letter-spacing:1px;color:#7a1612">WEEKLY &middot; ISSUE 06</p>'));
   assert.ok(h.includes('20 DECEMBER 2026 &middot; BY JOHN SANDERS</p>'));
 });
 
@@ -83,7 +83,9 @@ test('intro paragraphs in plain Georgia (an all-italic one loses its italics)', 
 
 test('kicker, statistic boxes and counter come only from the file; none without their lines', () => {
   assert.ok(/letter-spacing:2px;color:#7a1612;text-transform:uppercase">EXCLUSIVE INVESTIGATION<\/p>/.test(h));
-  assert.ok(/font-size:28px[^"]*">£1m<\/p><p[^>]*>Loans<\/p>/.test(h) && /">0<\/p><p[^>]*>Homes<\/p>/.test(h));
+  assert.ok(/font-size:30px[^"]*">£1m<\/p><p[^>]*>Loans<\/p>/.test(h) && /">0<\/p><p[^>]*>Homes<\/p>/.test(h));
+  // ENTRY 1354b: side by side on phones too (no stacking rule), smaller figures on phones.
+  assert.ok(!/td\.ogw-st\{display:block/.test(h) && h.includes('p.ogw-sf{font-size:24px!important}') && h.includes('@media only screen and (max-width:360px){p.ogw-sf{font-size:20px!important}}'));
   assert.ok(/font-size:40px;color:#7a1612">53<\/span> <span[^>]*>DAYS OVERDUE<\/span>/.test(h));
   const bare = emailFor(parseIssue(issue.replace(/^Kicker:.*\n|^Stats:.*\n/gm, '').replace('[[53|days overdue]] ', '')), tok, '', '2026-12-20', [], { layout: 'restrained' }).html;
   assert.ok(!bare.includes('EXCLUSIVE INVESTIGATION') && !bare.includes('class="ogw-st"') && !bare.includes('font-size:40px'));
@@ -120,7 +122,7 @@ test('the subscriber\'s own unsubscribe link, the one click headers and the prev
 
 test('lead: red rule and headline 34px typewriter, bold paragraph 19px, Our view bar, links 16px darker red on their own lines', () => {
   assert.ok(/border-top:2px solid #7a1612;padding-top:14px[\s\S]*font-size:34px[^"]*color:#7a1612">THE LEAD HEADLINE/.test(h));
-  assert.ok(/font-size:16px;line-height:1.4"><a class="ogw-ln"[^>]*color:#5e100d;text-decoration:underline">Read the investigation &rarr;/.test(h));
+  assert.ok(/font-size:16px;line-height:1.4;font-weight:bold"><a class="ogw-ln"[^>]*color:#5e100d;text-decoration:underline;font-weight:bold">Read the investigation &rarr;/.test(h));
   assert.ok(/font-size:19px[^"]*"><strong>A bold opening paragraph\.<\/strong>/.test(h));
   assert.ok(/border-left:4px solid #7a1612[^>]*><p[^>]*><strong>Our view\.<\/strong> An opinion line\./.test(h));
   assert.ok(h.includes('>Read the investigation &rarr;</a></p>') && h.includes('>Tell your MP &rarr;</a></p>'));
