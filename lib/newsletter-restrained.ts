@@ -5,7 +5,7 @@
 // The folder, its aged edges and the dark surround stay; the text sits on a lighter parchment card inside the folder.
 // Typewriter face (Special Elite, then Courier New) for the masthead, headings, figures and link lines; Georgia 17px for the
 // text. Every word comes from the issue file: its body, and the optional header lines 'Kicker:' and 'Stats:'. The only words
-// the layout itself writes are 'WEEKLY', 'BY' and the '→' after each link (no issue number: owner, ENTRY 1354h).
+// the layout itself writes are 'WEEKLY' and 'BY' (no issue number, ENTRY 1354h; no arrows after links, ENTRY 1354j).
 //
 // How the issue maps:
 //   the title line's date                          masthead: 'WEEKLY' and '13 DECEMBER 2026 · BY JOHN SANDERS'; an
@@ -16,7 +16,7 @@
 //                                                  optional statistic boxes ('Stats: figure | label ; ...'), then an all-bold
 //                                                  paragraph 19px, '**Our view.**' with a red bar, links each on their own line,
 //                                                  'Also worth reading' 15px muted
-//   '**Headline.** text [Label](url)'              bold Georgia 20px headline, the text, each trailing link on its own line;
+//   '**Headline.** text [Label](url)'              bold Georgia 20px headline, the text, each trailing link on its own line (no arrow, no underline);
 //                                                  a leading '[[53|days overdue]]' draws a large red number and its label
 //                                                  above the headline (no marker, no counter); thin rules between stories
 //   'WARNINGS FROM CORONERS'                       heading and rule in ink, not red
@@ -32,7 +32,9 @@ import type { HtmlOptions, Person } from '@/lib/newsletter-template';
 
 const INK = '#14100d';
 const ACCENT = '#7a1612';
-const LINKRED = '#4a0c0a'; // links: a darker red (ENTRY 1354; one step stronger, ENTRY 1354c): 13.3:1 on the card, 10.6:1 on the panel
+// Link lines and footer links (ENTRY 1354j, owner): the heading red, bold, no underline and no arrow; contrast 7.3:1 on the
+// parchment, 8.2:1 on a stat box, 7.3:1 on the Minutes panel. Links inside running text keep their underline (see ul).
+const LINKRED = '#7a1612';
 const MUTED = '#5b4a3a';
 const RULE = '#c9ad78';
 const PANEL = '#e6d3a6';
@@ -55,7 +57,7 @@ const ul = (html: string) => html.replace(/style="color:#7a1612"/g, `style="colo
 const inline = (md: string) => ul(inlineHtml(md));
 // ENTRY 1354f: article link lines in Georgia bold (were typewriter), the same colour, underline and 16px.
 const linkLine = (label: string, url: string) =>
-  `<p style="margin:0 0 4px;font-family:${SERIF};font-size:16px;line-height:1.4;font-weight:bold"><a class="ogw-ln" href="${esc(url)}" style="display:inline-block;padding:5px 0;color:${LINKRED};text-decoration:underline;font-weight:bold">${inlineHtml(label)} &rarr;</a></p>`;
+  `<p style="margin:0 0 4px;font-family:${SERIF};font-size:16px;line-height:1.4;font-weight:bold"><a class="ogw-ln" href="${esc(url)}" style="display:inline-block;padding:5px 0;color:${LINKRED};text-decoration:none;font-weight:bold">${inlineHtml(label)}</a></p>`;
 const gap = (px: number) => `<div style="height:${px}px;line-height:${px}px;font-size:1px">&nbsp;</div>`;
 const storyRule = `<div style="border-top:1px solid ${RULE};height:1px;line-height:1px;font-size:1px;margin:10px 0 20px">&nbsp;</div>`;
 const sectionHead = (text: string, colour: string) =>
@@ -90,7 +92,7 @@ function counterOf(md: string): { n: string; label: string; rest: string } | nul
   return m ? { n: m[1].trim(), label: m[2].trim(), rest: m[3] } : null;
 }
 const counterHtml = (n: string, label: string) =>
-  `<p style="margin:0 0 4px;font-family:${TYPE};line-height:1"><span style="font-size:40px;color:${ACCENT}">${esc(n)}</span> <span style="font-size:14px;letter-spacing:1px;color:${ACCENT};text-transform:uppercase">${esc(label.toUpperCase())}</span></p>`;
+  `<p style="margin:0 0 4px;font-family:${TYPE};line-height:1.1"><span style="font-family:${SERIF};font-size:24px;font-weight:bold;color:${ACCENT}">${esc(n)}</span> <span style="font-size:14px;letter-spacing:1px;color:${ACCENT};text-transform:uppercase">${esc(label.toUpperCase())}</span></p>`;
 
 // The default rendering of any block no rule below names (a future issue may use them).
 function plain(b: string): string {
@@ -119,12 +121,12 @@ function item(b: string): string | null {
 }
 
 // Statistic boxes from the 'Stats:' header line: one row of up to four, side by side on every screen (ENTRY 1354b); the
-// figure 30px on desktop, 24px on phones, 20px at 360px and under, so three fit at 320px.
+// figure in Georgia bold (ENTRY 1354k, was the typewriter face at 30px), 24px, 20px at 360px and under, so three fit at 320px.
 function statBoxes(stats: { figure: string; label: string }[]): string {
   const row = stats.slice(0, 4);
   const w = Math.floor(100 / row.length);
   const cells = row.map((s, i) =>
-    `${i ? `<td width="8" style="width:8px;font-size:1px">&nbsp;</td>` : ''}<td class="ogw-st" width="${w}%" valign="top" bgcolor="${STATBOX}" style="background:${STATBOX};border:1px solid ${RULE};padding:12px 8px 10px;text-align:center"><p class="ogw-sf" style="margin:0 0 4px;font-family:${TYPE};font-size:30px;line-height:1.05;color:${ACCENT};white-space:nowrap">${esc(s.figure)}</p><p class="ogw-sl" style="margin:0;font-family:${SERIF};font-size:13px;line-height:1.3;color:${MUTED}">${esc(s.label)}</p></td>`).join('');
+    `${i ? `<td width="8" style="width:8px;font-size:1px">&nbsp;</td>` : ''}<td class="ogw-st" width="${w}%" valign="top" bgcolor="${STATBOX}" style="background:${STATBOX};border:1px solid ${RULE};padding:12px 8px 10px;text-align:center"><p class="ogw-sf" style="margin:0 0 4px;font-family:${SERIF};font-size:24px;font-weight:bold;line-height:1.1;color:${ACCENT};white-space:nowrap">${esc(s.figure)}</p><p class="ogw-sl" style="margin:0;font-family:${SERIF};font-size:13px;line-height:1.3;color:${MUTED}">${esc(s.label)}</p></td>`).join('');
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px"><tr>${cells}</tr></table>`;
 }
 
@@ -268,7 +270,7 @@ export function issueHtmlRestrained(issue: Issue, people: Person[] = [], opts: H
     // ENTRY 1354c: each footer link a comfortable tap target (15px text, 13px padding above and below: about 44px tall),
     // spaced apart; the separator between them kept as written.
     const tap = (md: string) => md.split(/\s*·\s*/).map((part) => part.replace(LINK_G, (all, label: string, url: string) => (safe(url)
-      ? `<a class="ogw-ft" href="${esc(url)}" style="display:inline-block;padding:13px 0;font-size:15px;font-weight:bold;color:${LINKRED};text-decoration:underline">${inlineHtml(label)}</a>`
+      ? `<a class="ogw-ft" href="${esc(url)}" style="display:inline-block;padding:13px 0;font-size:15px;font-weight:bold;color:${LINKRED};text-decoration:none">${inlineHtml(label)}</a>`
       : inlineHtml(all)))).join(`<span style="display:inline-block;padding:0 14px;color:${MUTED}">&middot;</span>`);
     body.push(isLinks
       ? `<p style="margin:0;font-family:${TYPE};font-size:15px;line-height:1.2;color:${MUTED}">${tap(b)}</p>`

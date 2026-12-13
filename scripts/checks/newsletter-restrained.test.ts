@@ -85,12 +85,12 @@ test('intro paragraphs in plain Georgia (an all-italic one loses its italics)', 
 
 test('kicker, statistic boxes and counter come only from the file; none without their lines', () => {
   assert.ok(/letter-spacing:2px;color:#7a1612;text-transform:uppercase">EXCLUSIVE INVESTIGATION<\/p>/.test(h));
-  assert.ok(/font-size:30px[^"]*">£1m<\/p><p[^>]*>Loans<\/p>/.test(h) && /">0<\/p><p[^>]*>Homes<\/p>/.test(h));
+  assert.ok(/font-family:Georgia[^"]*font-size:24px;font-weight:bold[^"]*">£1m<\/p><p[^>]*>Loans<\/p>/.test(h) && /">0<\/p><p[^>]*>Homes<\/p>/.test(h));
   // ENTRY 1354b: side by side on phones too (no stacking rule), smaller figures on phones.
   assert.ok(!/td\.ogw-st\{display:block/.test(h) && h.includes('p.ogw-sf{font-size:24px!important}') && h.includes('@media only screen and (max-width:360px){p.ogw-sf{font-size:20px!important}}'));
-  assert.ok(/font-size:40px;color:#7a1612">53<\/span> <span[^>]*>DAYS OVERDUE<\/span>/.test(h));
+  assert.ok(/font-family:Georgia[^"]*font-size:24px;font-weight:bold;color:#7a1612">53<\/span> <span[^>]*>DAYS OVERDUE<\/span>/.test(h));
   const bare = emailFor(parseIssue(issue.replace(/^Kicker:.*\n|^Stats:.*\n/gm, '').replace('[[53|days overdue]] ', '')), tok, '', '2026-12-20', [], { layout: 'restrained' }).html;
-  assert.ok(!bare.includes('EXCLUSIVE INVESTIGATION') && !bare.includes('class="ogw-st"') && !bare.includes('font-size:40px'));
+  assert.ok(!bare.includes('EXCLUSIVE INVESTIGATION') && !bare.includes('class="ogw-st"') && !bare.includes('DAYS OVERDUE'));
 });
 
 test('a counter marker never shows as written; the plain text writes it as words', () => {
@@ -128,15 +128,15 @@ test('the subscriber\'s own unsubscribe link, the one click headers and the prev
 
 test('lead: red rule and headline 34px typewriter, bold paragraph 19px, Our view bar, links 16px darker red on their own lines', () => {
   assert.ok(/border-top:2px solid #7a1612;padding-top:14px[\s\S]*font-size:34px[^"]*color:#7a1612">THE LEAD HEADLINE/.test(h));
-  assert.ok(/font-family:Georgia,'Times New Roman',Times,serif;font-size:16px;line-height:1.4;font-weight:bold"><a class="ogw-ln"[^>]*color:#4a0c0a;text-decoration:underline;font-weight:bold">Read the investigation &rarr;/.test(h));
+  assert.ok(/font-family:Georgia,'Times New Roman',Times,serif;font-size:16px;line-height:1.4;font-weight:bold"><a class="ogw-ln"[^>]*color:#7a1612;text-decoration:none;font-weight:bold">Read the investigation/.test(h));
   assert.ok(/font-size:19px[^"]*"><strong>A bold opening paragraph\.<\/strong>/.test(h));
   assert.ok(/border-left:4px solid #7a1612[^>]*><p[^>]*><strong>Our view\.<\/strong> An opinion line\./.test(h));
-  assert.ok(h.includes('>Read the investigation &rarr;</a></p>') && h.includes('>Tell your MP &rarr;</a></p>'));
+  assert.ok(h.includes('>Read the investigation</a></p>') && h.includes('>Tell your MP</a></p>'));
   assert.ok(/font-size:15px;line-height:1.55;color:#5b4a3a">Also worth reading/.test(h));
 });
 
 test('items: bold headline, text, link line; thin rule between items in OUR INVESTIGATIONS', () => {
-  assert.ok(/font-size:20px;line-height:1.3;font-weight:bold[^"]*">First item headline\.<\/p><p[^>]*>First item text\.<\/p><p[^>]*><a class="ogw-ln" href="https:\/\/www.opengovt.uk\/editorials\/c"[^>]*>Read the first &rarr;/.test(h));
+  assert.ok(/font-size:20px;line-height:1.3;font-weight:bold[^"]*">First item headline\.<\/p><p[^>]*>First item text\.<\/p><p[^>]*><a class="ogw-ln" href="https:\/\/www.opengovt.uk\/editorials\/c"[^>]*>Read the first/.test(h));
   const inv = h.slice(h.indexOf('OUR INVESTIGATIONS THIS WEEK'), h.indexOf('WARNINGS FROM CORONERS'));
   assert.equal((inv.match(/border-top:1px solid #c9ad78;height:1px/g) || []).length, 1, 'one rule between two stories');
 });
@@ -171,7 +171,15 @@ test('a link that is not http(s) keeps its words (T2 nit)', () => {
 test('ENTRY 1354c: diary dates bold, space before each speaker, stronger links, footer tap targets', () => {
   assert.ok(/class="ogw-dd"[^>]*font-weight:bold;color:#7a1612">14 December<\/td>/.test(h));
   assert.ok(/<p style="margin:0 0 13px;[^"]*"><strong>PRIME MINISTER:<\/strong> A first line\./.test(h));
-  assert.ok(h.includes('color:#4a0c0a;text-decoration:underline;font-weight:bold">Read the first &rarr;'));
+  assert.ok(h.includes('color:#7a1612;text-decoration:none;font-weight:bold">Read the first</a>'));
   assert.ok(new RegExp(`<a class="ogw-ft" href="${unsubscribeUrl(tok).replace(/[.?]/g, '\\$&')}" style="display:inline-block;padding:13px 0;font-size:15px`).test(h), 'unsubscribe: a 44px tap target');
   assert.ok(/<a class="ogw-ft" href="https:\/\/www.opengovt.uk\/privacy"[^>]*>Privacy policy<\/a>/.test(h));
+});
+
+test('ENTRY 1354j/k: no arrows or chevrons, link lines and footer links not underlined, numbers in Georgia bold', () => {
+  for (const g of ['&rarr;', '\u2192', '\u203a', '\u00bb', '\u25b8', '\u2197', '&rsaquo;', '&raquo;']) assert.ok(!h.includes(g) && !e.text.includes(g), `no ${g}`);
+  assert.ok(!/class="ogw-ln"[^>]*text-decoration:underline/.test(h) && !/class="ogw-ft"[^>]*text-decoration:underline/.test(h));
+  assert.ok(/class="ogw-ft"[^>]*color:#7a1612;text-decoration:none">Unsubscribe/.test(h.replace(/href="[^"]*"/g, '')) || /class="ogw-ft"[^>]*text-decoration:none">Unsubscribe/.test(h));
+  // links inside running text keep their underline (the colour alone would be 1.76:1 against the body ink)
+  assert.ok(/text-decoration:underline">a link<\/a>/.test(h));
 });
