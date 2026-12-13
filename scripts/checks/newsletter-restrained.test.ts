@@ -180,6 +180,9 @@ test('ENTRY 1354j/k: no arrows or chevrons, link lines and footer links not unde
   for (const g of ['&rarr;', '\u2192', '\u203a', '\u00bb', '\u25b8', '\u2197', '&rsaquo;', '&raquo;']) assert.ok(!h.includes(g) && !e.text.includes(g), `no ${g}`);
   assert.ok(!/class="ogw-ln"[^>]*text-decoration:underline/.test(h) && !/class="ogw-ft"[^>]*text-decoration:underline/.test(h));
   assert.ok(/class="ogw-ft"[^>]*color:#7a1612;text-decoration:none">Unsubscribe/.test(h.replace(/href="[^"]*"/g, '')) || /class="ogw-ft"[^>]*text-decoration:none">Unsubscribe/.test(h));
-  // links inside running text keep their underline (the colour alone would be 1.76:1 against the body ink)
-  assert.ok(/text-decoration:underline">a link<\/a>/.test(h));
+  // ENTRY 1354l: links inside running text and 'View in your browser' are bold, no underline (bold is the non-colour cue)
+  assert.ok(/color:#7a1612;text-decoration:none;font-weight:bold">a link<\/a>/.test(h));
+  assert.ok(!h.includes('text-decoration:underline'), 'no underline anywhere');
+  const web = emailFor(parseIssue(issue), tok, '', '2026-12-20', [], { layout: 'restrained', webUrl: 'https://www.opengovt.uk/newsletter/issues/2026-12-20.html' }).html;
+  assert.ok(/text-decoration:none;font-weight:bold">View in your browser<\/a>/.test(web) && !web.includes('text-decoration:underline'));
 });

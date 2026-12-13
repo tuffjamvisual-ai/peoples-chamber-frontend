@@ -33,7 +33,7 @@ import type { HtmlOptions, Person } from '@/lib/newsletter-template';
 const INK = '#14100d';
 const ACCENT = '#7a1612';
 // Link lines and footer links (ENTRY 1354j, owner): the heading red, bold, no underline and no arrow; contrast 7.3:1 on the
-// parchment, 8.2:1 on a stat box, 7.3:1 on the Minutes panel. Links inside running text keep their underline (see ul).
+// parchment, 8.2:1 on a stat box, 7.3:1 on the Minutes panel. Links inside running text are bold instead (see ul).
 const LINKRED = '#7a1612';
 const MUTED = '#5b4a3a';
 const RULE = '#c9ad78';
@@ -52,8 +52,9 @@ const SERIF = "Georgia,'Times New Roman',Times,serif";
 
 const P = `font-family:${SERIF};font-size:17px;line-height:1.55;color:${INK}`;
 const para = (html: string, margin = '0 0 12px', style = P) => `<p style="margin:${margin};${style}">${html}</p>`;
-// Links in the text: underlined, the darker link red (inlineHtml gives the site red only).
-const ul = (html: string) => html.replace(/style="color:#7a1612"/g, `style="color:${LINKRED};text-decoration:underline"`);
+// Links inside running text: bold, in the link red, no underline (ENTRY 1354l, owner: no underlines; bold is the non-colour
+// cue, since red on the body ink alone is 1.76:1, under WCAG 1.4.1's 3:1).
+const ul = (html: string) => html.replace(/style="color:#7a1612"/g, `style="color:${LINKRED};text-decoration:none;font-weight:bold"`);
 const inline = (md: string) => ul(inlineHtml(md));
 // ENTRY 1354f: article link lines in Georgia bold (were typewriter), the same colour, underline and 16px.
 const linkLine = (label: string, url: string) =>
@@ -243,7 +244,7 @@ export function issueHtmlRestrained(issue: Issue, people: Person[] = [], opts: H
   const [m1, m2] = mastheadLines(issue, name);
   if (m1) head.push(`<p align="center" style="margin:0 0 4px;text-align:center;font-family:${TYPE};font-size:18px;letter-spacing:1px;color:${ACCENT}">${m1}</p>`);
   if (m2) head.push(`<p align="center" style="margin:0 0 ${opts.webUrl && !opts.web ? '6' : '22'}px;text-align:center;font-family:${TYPE};font-size:15px;letter-spacing:1px;color:${INK}">${m2}</p>`);
-  if (opts.webUrl && !opts.web) head.push(`<p align="center" style="margin:0 0 22px;text-align:center;font-family:${TYPE};font-size:13px;color:${MUTED}"><a href="${esc(opts.webUrl)}" style="color:${LINKRED};text-decoration:underline">View in your browser</a></p>`);
+  if (opts.webUrl && !opts.web) head.push(`<p align="center" style="margin:0 0 22px;text-align:center;font-family:${TYPE};font-size:13px;color:${MUTED}"><a href="${esc(opts.webUrl)}" style="color:${LINKRED};text-decoration:none;font-weight:bold">View in your browser</a></p>`);
 
   // The reading card.
   const body: string[] = [];
