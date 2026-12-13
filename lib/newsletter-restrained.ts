@@ -12,7 +12,7 @@
 //                                                  'Issue:' header line is accepted and never printed (ENTRY 1354h)
 //                                                  (the name from the sign-off), under a logo 25 per cent larger
 //   text before the first '##'                     plain Georgia paragraphs (an all-italic paragraph loses its italics)
-//   the FIRST '##' section (the lead)              optional kicker ('Kicker:' line), the headline in typewriter 34px red,
+//   the FIRST '##' section (the lead)              optional kicker ('Kicker:' line), the headline in typewriter 26px red (22px at 360 and under),
 //                                                  optional statistic boxes ('Stats: figure | label ; ...'), then an all-bold
 //                                                  paragraph 19px, '**Our view.**' with a red bar, links each on their own line,
 //                                                  'Also worth reading' 15px muted
@@ -134,7 +134,8 @@ function statBoxes(stats: { figure: string; label: string }[]): string {
 function leadSection(heading: string, blocks: string[], issue: Issue, frame: (parts: string[]) => string[]): string {
   const out: string[] = [];
   if (issue.kicker) out.push(`<p style="margin:0 0 8px;font-family:${TYPE};font-size:14px;letter-spacing:2px;color:${ACCENT};text-transform:uppercase">${esc(issue.kicker.toUpperCase())}</p>`);
-  out.push(`<p class="ogw-lh" style="margin:0 0 14px;font-family:${TYPE};font-size:34px;line-height:1.08;color:${ACCENT}">${esc(heading)}</p>`);
+  // ENTRY 1354m (owner: "the headline font is too large"): 26px (was 34px), 22px at 360px and under; same font and colour.
+  out.push(`<p class="ogw-lh" style="margin:0 0 14px;font-family:${TYPE};font-size:26px;line-height:1.1;color:${ACCENT}">${esc(heading)}</p>`);
   if (issue.stats?.length) out.push(statBoxes(issue.stats));
   const body: string[] = [];
   for (const b of blocks) {
@@ -280,8 +281,8 @@ export function issueHtmlRestrained(issue: Issue, people: Person[] = [], opts: H
 
   const preheader = issue.preview ? `<div style="display:none;max-height:0;overflow:hidden;mso-hide:all">${esc(issue.preview)}</div>` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">${opts.web ? '<meta name="robots" content="noindex">' : ''}<title>${esc(issue.subject)}</title><link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet"><style>
-@media only screen and (max-width:599px){td.ogw-ph{display:none!important;width:0!important;padding:0!important}img.ogw-logo{width:231px!important;height:74px!important}td.ogw-dd{width:96px!important}td.ogw-card{padding:20px 16px 18px!important}td.ogw-fold{padding:26px 10px 20px!important}p.ogw-lh{font-size:30px!important}td.ogw-st{padding:10px 4px 8px!important}p.ogw-sf{font-size:24px!important}p.ogw-sl{font-size:12px!important}}
-@media only screen and (max-width:360px){p.ogw-sf{font-size:20px!important}}
+@media only screen and (max-width:599px){td.ogw-ph{display:none!important;width:0!important;padding:0!important}img.ogw-logo{width:231px!important;height:74px!important}td.ogw-dd{width:96px!important}td.ogw-card{padding:20px 16px 18px!important}td.ogw-fold{padding:26px 10px 20px!important}td.ogw-st{padding:10px 4px 8px!important}p.ogw-sf{font-size:24px!important}p.ogw-sl{font-size:12px!important}}
+@media only screen and (max-width:360px){p.ogw-sf{font-size:20px!important}p.ogw-lh{font-size:22px!important}}
 </style></head><body style="margin:0;padding:0;background:${SURROUND}" bgcolor="${SURROUND}">${preheader}<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${SURROUND}" style="background:${SURROUND}"><tr><td align="center" style="padding:16px 0">
 <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${PAPER}" background="${FOLDER_MID}" style="max-width:600px;width:100%;background-color:${PAPER};background-image:url(${FOLDER_TOP}),url(${FOLDER_MID});background-repeat:no-repeat,repeat-y;background-size:100% auto,100% auto;background-position:top,top"><tr><td class="ogw-fold" style="padding:30px 18px 24px;text-align:left">
