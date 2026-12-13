@@ -10,7 +10,7 @@ export const revalidate = false;
 
 export const metadata: Metadata = {
   title: 'Newsletter',
-  description: 'opengovt Weekly: the week’s investigations, overlooked documents and public spending stories, by email every Sunday.',
+  description: 'opengovt Weekly: our pick of the week’s investigations, overlooked documents and public spending stories, by email every Sunday.',
   alternates: { canonical: '/newsletter' },
 };
 

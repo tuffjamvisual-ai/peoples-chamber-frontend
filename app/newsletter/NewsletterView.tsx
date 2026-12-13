@@ -34,8 +34,9 @@ export default function NewsletterView({ status }: { status?: string }) {
         )}
         <h1 style={{ fontFamily: FONT, fontSize: 'clamp(26px, 3.2vw, 40px)', fontWeight: 'bold', margin: '0 0 12px' }}>opengovt Weekly</h1>
         <p style={{ fontSize: '17px', lineHeight: 1.7, margin: '0 0 10px' }}>What government announced. What the evidence shows. What happened next.</p>
-        <p style={{ fontSize: '16px', lineHeight: 1.7, margin: '0 0 10px' }}>The most important investigations, overlooked documents, questionable claims and public spending stories from the week.</p>
-        <p style={{ fontSize: '16px', lineHeight: 1.7, margin: '0 0 10px', fontWeight: 700 }}>Delivered every Sunday.</p>
+        <p style={{ fontSize: '16px', lineHeight: 1.7, margin: '0 0 10px' }}>Our pick of the week’s investigations, overlooked documents, questionable claims and public spending stories.</p>
+        <p style={{ fontSize: '16px', lineHeight: 1.7, margin: '0 0 10px' }}>We follow the money and keep asking the questions that went unanswered.</p>
+        <p style={{ fontSize: '16px', lineHeight: 1.7, margin: '0 0 10px', fontWeight: 700 }}>Free, every Sunday.</p>
         <NewsletterSignup source="newsletter-page" />
       </article>
     </OpenGovShell>

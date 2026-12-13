@@ -456,10 +456,11 @@ export default async function HomePage() {
               <Link className="og-news-line" href="/newsletter" style={{ display: 'none' }}>Sign up for opengovt Weekly, the weekly newsletter &rarr;</Link>
               <div className="og-block og-card" id="newsletter">
                 <div className="og-kicker" style={{ color: 'var(--ink-soft)', letterSpacing: '0.18em' }}>Weekly newsletter</div>
-                <div className="og-head">What government announced. What the evidence shows. What happened next.</div>
-                <p>opengovt Weekly brings you the most important investigations, overlooked documents, questionable claims and public spending stories from the week.</p>
-                <p style={{ marginTop: '8px' }}>No Westminster gossip. No rewritten press releases. Just the facts worth knowing.</p>
-                <p style={{ marginTop: '8px', fontWeight: 700 }}>Delivered every Sunday.</p>
+                <div className="og-head">opengovt Weekly</div>
+                <p>What government announced. What the evidence shows. What happened next.</p>
+                <p style={{ marginTop: '8px' }}>Our pick of the week’s investigations, overlooked documents, questionable claims and public spending stories.</p>
+                <p style={{ marginTop: '8px' }}>We follow the money and keep asking the questions that went unanswered.</p>
+                <p style={{ marginTop: '8px', fontWeight: 700 }}>Free, every Sunday.</p>
                 <NewsletterSignup source="homepage" />
               </div>
             </div>
