@@ -7,6 +7,8 @@ import { parseIssue, emailFor, unsubscribeUrl, render } from '../../lib/newslett
 const issue = `Subject: A test issue
 Preview text: The preview line.
 Issue: 6
+Kicker: Exclusive investigation
+Stats: £1m | Loans ; 0 | Homes
 
 # opengovt Weekly · 20 December 2026
 
@@ -30,7 +32,7 @@ Also worth reading: something else. [The other piece](https://www.opengovt.uk/ed
 
 **First item headline.** First item text. [Read the first](https://www.opengovt.uk/editorials/c)
 
-**Second item headline.** Second item text. [Read the second](https://www.opengovt.uk/editorials/d)
+[[53|days overdue]] **Second item headline.** Second item text. [Read the second](https://www.opengovt.uk/editorials/d)
 
 ## WARNINGS FROM CORONERS
 
@@ -69,13 +71,32 @@ const e = emailFor(parseIssue(issue), tok, '', '2026-12-20', [], { layout: 'rest
 const h = e.html;
 const visible = (s: string) => s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>]+>/g, ' ').replace(/&rarr;|&middot;|&nbsp;|&bull;/g, ' ').replace(/&#x27;|&#39;/g, "'").replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/\s+/g, ' ');
 
-test('masthead line from the Issue line and the title date', () => {
-  assert.ok(h.includes('ISSUE 06 &middot; 20 DECEMBER 2026'));
-  assert.ok(h.includes('By JOHN SANDERS'));
+test('masthead: larger logo, WEEKLY · ISSUE NN, date and byline from the file', () => {
+  assert.ok(h.includes('width="281" height="90"'));
+  assert.ok(h.includes('WEEKLY &middot; ISSUE 06</p>'));
+  assert.ok(h.includes('20 DECEMBER 2026 &middot; BY JOHN SANDERS</p>'));
+});
+
+test('intro paragraphs in plain Georgia (an all-italic one loses its italics)', () => {
+  assert.ok(/<p style="margin:0 0 12px;font-family:Georgia[^"]*">An italic summary line\.<\/p>/.test(h));
+});
+
+test('kicker, statistic boxes and counter come only from the file; none without their lines', () => {
+  assert.ok(/letter-spacing:2px;color:#7a1612;text-transform:uppercase">EXCLUSIVE INVESTIGATION<\/p>/.test(h));
+  assert.ok(/font-size:28px[^"]*">£1m<\/p><p[^>]*>Loans<\/p>/.test(h) && /">0<\/p><p[^>]*>Homes<\/p>/.test(h));
+  assert.ok(/font-size:40px;color:#7a1612">53<\/span> <span[^>]*>DAYS OVERDUE<\/span>/.test(h));
+  const bare = emailFor(parseIssue(issue.replace(/^Kicker:.*\n|^Stats:.*\n/gm, '').replace('[[53|days overdue]] ', '')), tok, '', '2026-12-20', [], { layout: 'restrained' }).html;
+  assert.ok(!bare.includes('EXCLUSIVE INVESTIGATION') && !bare.includes('class="ogw-st"') && !bare.includes('font-size:40px'));
+});
+
+test('a counter marker never shows as written: not in the folder email, not in the plain text', () => {
+  const folder = emailFor(parseIssue(issue), tok, '', '2026-12-20');
+  assert.ok(!folder.html.includes('[[') && !folder.text.includes('[['));
+  assert.ok(!e.text.includes('[[') && e.text.includes('Second item headline.'));
 });
 
 test('every word of the text is in the email, and nothing but the masthead line is added', () => {
-  const words = (s: string) => s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*#>\-·]/g, ' ').split(/\s+/).filter((w) => /\w/.test(w) && !w.includes('{{'));
+  const words = (s: string) => s.replace(/\[\[[^\]]+\]\]/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/[*#>\-·]/g, ' ').split(/\s+/).filter((w) => /\w/.test(w) && !w.includes('{{'));
   const body = parseIssue(issue).body.replace(/^# .*$/m, '');
   const v = visible(h);
   // In order (T2): each word is found after the one before it.
@@ -94,10 +115,12 @@ test('the subscriber\'s own unsubscribe link, the one click headers and the prev
   assert.equal(e.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
   assert.ok(h.includes('mso-hide:all">The preview line.</div>'));
   assert.equal(e.text, render(parseIssue(issue).body.split('{{unsubscribe_url}}').join(unsubscribeUrl(tok))).text);
+  assert.ok(h.includes('bgcolor="#f6ecd4"'), 'the lighter reading card');
 });
 
-test('lead: red rule and headline, bold paragraph 19px, Our view bar, each lead link on its own line', () => {
-  assert.ok(/border-top:2px solid #7a1612;padding-top:16px[\s\S]*font-size:26px[^"]*color:#7a1612">THE LEAD HEADLINE/.test(h));
+test('lead: red rule and headline 34px typewriter, bold paragraph 19px, Our view bar, links 16px darker red on their own lines', () => {
+  assert.ok(/border-top:2px solid #7a1612;padding-top:14px[\s\S]*font-size:34px[^"]*color:#7a1612">THE LEAD HEADLINE/.test(h));
+  assert.ok(/font-size:16px;line-height:1.4"><a class="ogw-ln"[^>]*color:#5e100d;text-decoration:underline">Read the investigation &rarr;/.test(h));
   assert.ok(/font-size:19px[^"]*"><strong>A bold opening paragraph\.<\/strong>/.test(h));
   assert.ok(/border-left:4px solid #7a1612[^>]*><p[^>]*><strong>Our view\.<\/strong> An opinion line\./.test(h));
   assert.ok(h.includes('>Read the investigation &rarr;</a></p>') && h.includes('>Tell your MP &rarr;</a></p>'));
@@ -107,15 +130,15 @@ test('lead: red rule and headline, bold paragraph 19px, Our view bar, each lead 
 test('items: bold headline, text, link line; thin rule between items in OUR INVESTIGATIONS', () => {
   assert.ok(/font-size:20px;line-height:1.3;font-weight:bold[^"]*">First item headline\.<\/p><p[^>]*>First item text\.<\/p><p[^>]*><a class="ogw-ln" href="https:\/\/www.opengovt.uk\/editorials\/c"[^>]*>Read the first &rarr;/.test(h));
   const inv = h.slice(h.indexOf('OUR INVESTIGATIONS THIS WEEK'), h.indexOf('WARNINGS FROM CORONERS'));
-  assert.equal((inv.match(/border-top:1px solid #b89a63/g) || []).length, 1, 'one rule between two items');
+  assert.equal((inv.match(/border-top:1px solid #c9ad78;height:1px/g) || []).length, 1, 'one rule between two stories');
 });
 
 test('coroners heading in ink; numbers, diary and minutes as designed', () => {
   assert.ok(/border-top:2px solid #14100d;[^"]*color:#14100d;text-transform:uppercase">WARNINGS FROM CORONERS/.test(h));
-  assert.ok(/font-size:22px;line-height:1.1;color:#7a1612">77 of 11,141<\/p>/.test(h));
+  assert.ok(/font-size:30px;line-height:1.05;color:#7a1612">77 of 11,141<\/p>/.test(h));
   assert.ok(/class="ogw-dd"[^>]*>14 December<\/td>/.test(h) && /class="ogw-dd"[^>]*>End of December<\/td>/.test(h));
-  const panel = h.slice(h.indexOf('bgcolor="#dcc38d"'));
-  assert.ok(/color:#7a1612">PRIME MINISTER<\/span><br>A first line\./.test(panel));
+  const panel = h.slice(h.indexOf('bgcolor="#e6d3a6"'));
+  assert.ok(/><strong>PRIME MINISTER:<\/strong> A first line\./.test(panel));
   assert.ok(panel.indexOf('A closing paragraph') > panel.indexOf('</table>'), 'the closing paragraph is outside the panel');
 });
 

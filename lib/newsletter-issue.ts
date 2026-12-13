@@ -7,7 +7,9 @@
 
 import { issueHtml, withOverdue, type HtmlOptions, type Person } from '@/lib/newsletter-template';
 
-export type Issue = { subject: string; preview: string; body: string; number?: string }; // number: the header's 'Issue: <n>' (ENTRY 865)
+// number: the header's 'Issue: <n>' (ENTRY 865). kicker and stats (ENTRY 1354, optional header lines, used by the restrained
+// layout only): 'Kicker: EXCLUSIVE INVESTIGATION' and 'Stats: £43.9m | Government loans ; 860 | Homes'.
+export type Issue = { subject: string; preview: string; body: string; number?: string; kicker?: string; stats?: { figure: string; label: string }[] };
 export type IssueEmail = { subject: string; html: string; text: string; headers: Record<string, string> };
 
 export const SITE = 'https://www.opengovt.uk';
@@ -25,8 +27,12 @@ export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 // Only http(s) and mailto links become links; anything else is shown as text.
 const safeUrl = (u: string) => (/^(https?:|mailto:)/i.test(u) ? u : null);
 
+// ENTRY 1354: a counter marker '[[53|days overdue]]' (the restrained layout draws it as a large number) is dropped from every
+// other rendering (the folder email and the plain text), so it never shows as written.
+export const COUNTER = /\[\[([^|\]]+)\|([^\]]+)\]\]\s*/g;
+const noCounters = (s: string) => s.replace(COUNTER, '');
 export function inlineHtml(s: string): string {
-  return esc(s)
+  return esc(noCounters(s))
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, t: string, u: string) => {
       const url = safeUrl(u.replace(/&amp;/g, '&'));
       return url ? `<a href="${esc(url)}" style="color:${ACCENT}">${t}</a>` : m;
@@ -35,7 +41,7 @@ export function inlineHtml(s: string): string {
     .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
 }
 const inlineText = (s: string) =>
-  s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1 ($2)').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(^|[^*])\*([^*]+)\*/g, '$1$2');
+  noCounters(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1 ($2)').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(^|[^*])\*([^*]+)\*/g, '$1$2');
 
 // The body's blocks: split on blank lines, but a quote's lines stay together (a ">" line that is empty inside a quote
 // is not a break).
@@ -102,7 +108,11 @@ export function parseIssue(raw: string): Issue {
   if (!meta.subject) throw new Error('The issue needs a "Subject:" line at the top.');
   const body = cut < 0 ? '' : src.slice(cut + 2);
   if (!body.includes(UNSUBSCRIBE_PLACEHOLDER)) throw new Error(`The issue has no ${UNSUBSCRIBE_PLACEHOLDER} placeholder.`);
-  return { subject: meta.subject, preview: meta['preview text'] || '', body, ...(meta.issue ? { number: meta.issue } : {}) };
+  const stats = (meta.stats ?? '').split(';').map((x) => x.split('|').map((y) => y.trim())).filter((x) => x.length === 2 && x[0] && x[1]).map(([figure, label]) => ({ figure, label }));
+  return {
+    subject: meta.subject, preview: meta['preview text'] || '', body,
+    ...(meta.issue ? { number: meta.issue } : {}), ...(meta.kicker ? { kicker: meta.kicker } : {}), ...(stats.length ? { stats } : {}),
+  };
 }
 
 // Today's date in the UK (YYYY-MM-DD), the day an email is sent, for the overdue count.
