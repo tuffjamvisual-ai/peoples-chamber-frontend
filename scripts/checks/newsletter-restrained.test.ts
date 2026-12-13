@@ -91,10 +91,14 @@ test('kicker, statistic boxes and counter come only from the file; none without 
   assert.ok(!bare.includes('EXCLUSIVE INVESTIGATION') && !bare.includes('class="ogw-st"') && !bare.includes('font-size:40px'));
 });
 
-test('a counter marker never shows as written: not in the folder email, not in the plain text', () => {
+test('a counter marker never shows as written; the plain text writes it as words', () => {
   const folder = emailFor(parseIssue(issue), tok, '', '2026-12-20');
   assert.ok(!folder.html.includes('[[') && !folder.text.includes('[['));
   assert.ok(!e.text.includes('[[') && e.text.includes('Second item headline.'));
+  // ENTRY 1354g: the plain text writes the counter as its figure and label before the headline, in both layouts.
+  assert.ok(e.text.includes('53 days overdue: Second item headline.'), 'restrained plain text');
+  assert.ok(folder.text.includes('53 days overdue: Second item headline.'), 'folder plain text');
+  assert.ok(!folder.html.includes('53 days overdue'), 'the folder HTML still drops the marker');
 });
 
 test('every word of the text is in the email, and nothing but the masthead line is added', () => {

@@ -27,8 +27,8 @@ export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 // Only http(s) and mailto links become links; anything else is shown as text.
 const safeUrl = (u: string) => (/^(https?:|mailto:)/i.test(u) ? u : null);
 
-// ENTRY 1354: a counter marker '[[53|days overdue]]' (the restrained layout draws it as a large number) is dropped from every
-// other rendering (the folder email and the plain text), so it never shows as written.
+// ENTRY 1354: a counter marker '[[53|days overdue]]' (the restrained layout draws it as a large number) is dropped from the
+// folder email's HTML, so it never shows as written; the plain text writes it as words (textCounters, ENTRY 1354g).
 export const COUNTER = /\[\[([^|\]]+)\|([^\]]+)\]\]\s*/g;
 const noCounters = (s: string) => s.replace(COUNTER, '');
 export function inlineHtml(s: string): string {
@@ -40,8 +40,11 @@ export function inlineHtml(s: string): string {
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
 }
+// ENTRY 1354g: in the plain text a counter is written as its own figure and label, then ': ', before the headline
+// ('53 days overdue: The MOD's overdue answer.'); nothing else is added. The HTML layouts draw (restrained) or drop (folder) it.
+const textCounters = (s: string) => s.replace(COUNTER, (_m, n: string, label: string) => `${n.trim()} ${label.trim()}: `);
 const inlineText = (s: string) =>
-  noCounters(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1 ($2)').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(^|[^*])\*([^*]+)\*/g, '$1$2');
+  textCounters(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '$1 ($2)').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/(^|[^*])\*([^*]+)\*/g, '$1$2');
 
 // The body's blocks: split on blank lines, but a quote's lines stay together (a ">" line that is empty inside a quote
 // is not a break).
