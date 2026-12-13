@@ -122,7 +122,7 @@ test('the subscriber\'s own unsubscribe link, the one click headers and the prev
 
 test('lead: red rule and headline 34px typewriter, bold paragraph 19px, Our view bar, links 16px darker red on their own lines', () => {
   assert.ok(/border-top:2px solid #7a1612;padding-top:14px[\s\S]*font-size:34px[^"]*color:#7a1612">THE LEAD HEADLINE/.test(h));
-  assert.ok(/font-size:16px;line-height:1.4;font-weight:bold"><a class="ogw-ln"[^>]*color:#5e100d;text-decoration:underline;font-weight:bold">Read the investigation &rarr;/.test(h));
+  assert.ok(/font-size:16px;line-height:1.4;font-weight:bold"><a class="ogw-ln"[^>]*color:#4a0c0a;text-decoration:underline;font-weight:bold">Read the investigation &rarr;/.test(h));
   assert.ok(/font-size:19px[^"]*"><strong>A bold opening paragraph\.<\/strong>/.test(h));
   assert.ok(/border-left:4px solid #7a1612[^>]*><p[^>]*><strong>Our view\.<\/strong> An opinion line\./.test(h));
   assert.ok(h.includes('>Read the investigation &rarr;</a></p>') && h.includes('>Tell your MP &rarr;</a></p>'));
@@ -160,4 +160,12 @@ test('people get their caricature beside the first paragraph naming them', () =>
 test('a link that is not http(s) keeps its words (T2 nit)', () => {
   const odd = emailFor(parseIssue(issue.replace('[Tell your MP](https://www.opengovt.uk/find-your-mp)', '[Tell your MP](javascript:void0)')), tok, '', '2026-12-20', [], { layout: 'restrained' }).html;
   assert.ok(odd.includes('>Tell your MP</p>') && !odd.includes('href="javascript'));
+});
+
+test('ENTRY 1354c: diary dates bold, space before each speaker, stronger links, footer tap targets', () => {
+  assert.ok(/class="ogw-dd"[^>]*font-weight:bold;color:#7a1612">14 December<\/td>/.test(h));
+  assert.ok(/<p style="margin:0 0 13px;[^"]*"><strong>PRIME MINISTER:<\/strong> A first line\./.test(h));
+  assert.ok(h.includes('color:#4a0c0a;text-decoration:underline;font-weight:bold">Read the first &rarr;'));
+  assert.ok(new RegExp(`<a class="ogw-ft" href="${unsubscribeUrl(tok).replace(/[.?]/g, '\\$&')}" style="display:inline-block;padding:13px 0;font-size:15px`).test(h), 'unsubscribe: a 44px tap target');
+  assert.ok(/<a class="ogw-ft" href="https:\/\/www.opengovt.uk\/privacy"[^>]*>Privacy policy<\/a>/.test(h));
 });

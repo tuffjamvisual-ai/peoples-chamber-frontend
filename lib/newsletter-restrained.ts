@@ -31,7 +31,7 @@ import type { HtmlOptions, Person } from '@/lib/newsletter-template';
 
 const INK = '#14100d';
 const ACCENT = '#7a1612';
-const LINKRED = '#5e100d'; // links: a darker red (ENTRY 1354)
+const LINKRED = '#4a0c0a'; // links: a darker red (ENTRY 1354; one step stronger, ENTRY 1354c): 13.3:1 on the card, 10.6:1 on the panel
 const MUTED = '#5b4a3a';
 const RULE = '#c9ad78';
 const PANEL = '#e6d3a6';
@@ -157,7 +157,7 @@ function diary(b: string): string {
     const l = lead(i);
     const date = l ? l.head.replace(/:$/, '') : '';
     const text = l ? l.rest : i;
-    return `<tr><td class="ogw-dd" width="130" valign="top" style="padding:8px 12px 8px 0;border-bottom:1px solid ${RULE};font-family:${TYPE};font-size:15px;color:${ACCENT}">${inline(date)}</td><td valign="top" style="padding:8px 0;border-bottom:1px solid ${RULE};font-family:${SERIF};font-size:16px;line-height:1.5;color:${INK}">${inline(text)}</td></tr>`;
+    return `<tr><td class="ogw-dd" width="130" valign="top" style="padding:8px 12px 8px 0;border-bottom:1px solid ${RULE};font-family:${TYPE};font-size:15px;font-weight:bold;color:${ACCENT}">${inline(date)}</td><td valign="top" style="padding:8px 0;border-bottom:1px solid ${RULE};font-family:${SERIF};font-size:16px;line-height:1.5;color:${INK}">${inline(text)}</td></tr>`;
   });
   return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px;border-collapse:collapse">${rows.join('')}</table>`;
 }
@@ -175,7 +175,7 @@ function minutes(blocks: string[]): string {
     else if (isDialogue(b)) {
       for (const line of b.split('\n')) {
         const m = line.trim().match(SPEAKER)!;
-        inPanel.push(para(`<strong>${esc(m[1].trim())}:</strong> ${inline(m[2])}`, '0 0 6px', `font-family:${SERIF};font-size:17px;line-height:1.45;color:${INK}`));
+        inPanel.push(para(`<strong>${esc(m[1].trim())}:</strong> ${inline(m[2])}`, '0 0 13px', `font-family:${SERIF};font-size:17px;line-height:1.45;color:${INK}`));
       }
     } else break;
   }
@@ -263,8 +263,13 @@ export function issueHtmlRestrained(issue: Issue, people: Person[] = [], opts: H
   if (name) body.push(`<p style="margin:10px 0 22px;font-family:${TYPE};font-size:16px;line-height:1.55;color:${INK}">${esc(name)}${signRest.length ? `<br>${esc(signRest.join(' '))}` : ''}</p>`);
   footer.forEach((b) => {
     const isLinks = linksOnly(b.replace(/\s*·\s*/g, ' '));
+    // ENTRY 1354c: each footer link a comfortable tap target (15px text, 13px padding above and below: about 44px tall),
+    // spaced apart; the separator between them kept as written.
+    const tap = (md: string) => md.split(/\s*·\s*/).map((part) => part.replace(LINK_G, (all, label: string, url: string) => (safe(url)
+      ? `<a class="ogw-ft" href="${esc(url)}" style="display:inline-block;padding:13px 0;font-size:15px;font-weight:bold;color:${LINKRED};text-decoration:underline">${inlineHtml(label)}</a>`
+      : inlineHtml(all)))).join(`<span style="display:inline-block;padding:0 14px;color:${MUTED}">&middot;</span>`);
     body.push(isLinks
-      ? `<p style="margin:0;font-family:${TYPE};font-size:13px;line-height:1.55;color:${MUTED}">${inline(b)}</p>`
+      ? `<p style="margin:0;font-family:${TYPE};font-size:15px;line-height:1.2;color:${MUTED}">${tap(b)}</p>`
       : para(inline(b), '0 0 10px', `font-family:${SERIF};font-size:13px;line-height:1.55;color:${MUTED}`));
   });
 
