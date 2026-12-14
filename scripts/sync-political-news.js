@@ -111,7 +111,7 @@ async function buildContextBlock() {
   ] = await Promise.all([
     sb.from('government_contracts').select('title, supplier, value').not('value','is',null).order('value', { ascending: false }).limit(50),
     sb.from('political_donations').select('donor_name, recipient_name, amount').not('amount','is',null).order('amount', { ascending: false }).limit(50),
-    sb.from('revolving_door').select('person_name, previous_role, organisation').order('id', { ascending: false }).limit(5),
+    sb.from('revolving_door').select('person_name, previous_role, organisation').is('gone_at', null).order('id', { ascending: false }).limit(5),
     sb.from('mp_outside_earnings_summary').select('member_id, total_extracted').order('total_extracted', { ascending: false }).limit(5),
     sb.from('mp_expenses_summary').select('member_id, total_spend').eq('year', '24_25').order('total_spend', { ascending: false }).limit(5),
   ])

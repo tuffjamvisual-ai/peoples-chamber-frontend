@@ -49,7 +49,7 @@ const longDate = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateStrin
 const revolvingDoorRange = () => tagged(['revolving-door-range-v1'], tableTags('revolving_door'), revolvingDoorRangeRead)
 async function revolvingDoorRangeRead() {
   const oneDate = async (asc: boolean, cmp?: ['lte' | 'gt', string]) => {
-    let q = supabase.from('revolving_door').select('approval_date').not('approval_date', 'is', null).order('approval_date', { ascending: asc }).limit(1)
+    let q = supabase.from('revolving_door').select('approval_date').is('gone_at', null).not('approval_date', 'is', null).order('approval_date', { ascending: asc }).limit(1)
     if (cmp) q = cmp[0] === 'lte' ? q.lte('approval_date', cmp[1]) : q.gt('approval_date', cmp[1])
     const { data, error } = await q
     if (error) throw new Error(`revolving_door range: ${error.message}`)

@@ -122,12 +122,13 @@ async function GET_impl(req: Request) {
 
     const dry = new URL(req.url).searchParams.get('dry') === '1';
     // Skip any person already present in the same year-month (handover overlap guard).
-    // ENTRY 1358l: read in pages of 1,000 by id (the client returns at most 1,000 rows a request).
+    // ENTRY 1358l: read in pages of 1,000 by id (the client returns at most 1,000 rows a request). ENTRY 1358o: current rows
+    // only (copies marked gone are neither the guard nor filled).
     type Stored = { id: number; person_name: string; previous_role: string | null; approval_date: string; conditions: string | null; description: string | null };
     const existing: Stored[] = [];
     for (let from = 0; ; from += 1000) {
       const { data, error: exErr } = await supabase.from('revolving_door')
-        .select('id, person_name, previous_role, approval_date, conditions, description').order('id').range(from, from + 999);
+        .select('id, person_name, previous_role, approval_date, conditions, description').is('gone_at', null).order('id').range(from, from + 999);
       if (exErr) return NextResponse.json({ ok: false, error: `revolving_door read: ${exErr.message}` }, { status: 502 });
       existing.push(...((data ?? []) as Stored[]));
       if (!data || data.length < 1000) break;

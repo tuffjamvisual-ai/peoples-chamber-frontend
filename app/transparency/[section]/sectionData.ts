@@ -68,6 +68,8 @@ function filtered(section: string, searchTerm: string | null, q: any) { // eslin
   if (section === 'hospitality') q = q.lte('hospitality_date', todayIso())
   // ENTRY 1358e(4)/1358f: rows the source no longer lists are marked gone (gone_at), kept, and not shown or counted.
   if (section === 'ministers-meetings' || section === 'hospitality') q = q.is('gone_at', null)
+  // ENTRY 1358o (owner yes 14 Dec): revolving_door copies made by the old sync are marked gone, kept, and not shown or counted.
+  if (section === 'revolving-door') q = q.is('gone_at', null)
   return q
 }
 
