@@ -1,4 +1,7 @@
 #!/usr/bin/env node
+// ENTRY 1358i/1358j (Cowork 14 Dec 2026): en.wikipedia.org's robots.txt bars /w/ (this script's /w/api.php) for every agent.
+// This script must never run again; a council refresh comes back as a new job on an allowed path.
+console.error('barred by en.wikipedia.org robots (/w/), see 1358i'); process.exit(1);
 // One-off: backfill councils.wikipedia_url + description + population
 // from Wikipedia for the 382 rows.
 //
