@@ -73,7 +73,7 @@ export default async function MotabilityPage() {
         <section style={section} aria-label="Sources">
           <h2 style={h2}>Sources</h2>
           <p style={para}>
-            Department for Work and Pensions, Freedom of Information response FOI2026/117867, 10 December 2026, to a request from opengovt.uk: <a href="/foi/dwp-foi2026-117867-response.pdf" style={{ color: INK }}>DWP’s response (PDF)</a>.
+            Department for Work and Pensions, Freedom of Information response FOI2026/117867, 10 December 2026, to a request from opengovt.uk: <a href="/foi/dwp-foi2026-117867-response.pdf" style={{ color: INK }}>DWP’s response (PDF)</a> and <a href="/foi/dwp-foi2026-117867-tables.xlsx" download style={{ color: INK }}>DWP’s original spreadsheet (Excel)</a>.
             {' '}The figures as a spreadsheet: <a href="/data/motability-117867.csv" download style={{ color: INK }}>download the CSV</a> (both tables, July 2025 and July 2026, with DWP’s area codes).
           </p>
         </section>
