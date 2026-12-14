@@ -16,7 +16,7 @@ import { metaDescription } from '@/lib/meta-description';
 import Link from 'next/link';
 import PageSources from '@/app/components/PageSources';
 import { supabase } from '@/lib/supabase';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
 import { ShowAll } from '../../components/NoJsPager';
@@ -56,6 +56,7 @@ export { secretariatNameToSlug };
 
 interface PageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 async function findCanonicalName(slug: string): Promise<string | null> {
@@ -77,12 +78,50 @@ async function findCanonicalName(slug: string): Promise<string | null> {
   return [...counts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+// The slug rule before 16 Oct 2026 (c6ea4c11) removed only straight apostrophes, so a curly one
+// became '-s' ('children-s-society'). Those old addresses were linked and indexed; they now
+// redirect permanently to the current slug (ENTRY 1362, Search Console 404, 14 Dec 2026).
+function legacySecretariatSlug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/'/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 100);
+}
+
+async function legacySlugTarget(slug: string): Promise<string | null> {
+  if (!slug) return null;
+  const { data, error } = await cachedQuery(['q:app/secretariats/[slug]/page.tsx:71e43b3145'], tableTags('appgs'), () => supabase.from('appgs').select('secretariat').not('secretariat', 'is', null).order('slug').limit(5000));
+  if (error) throw new Error(`secretariat lookup: ${error.message}`);
+  const targets = new Set<string>();
+  for (const r of (data ?? []) as Array<{ secretariat: string | null }>) {
+    const name = (r.secretariat || '').trim();
+    if (!name) continue;
+    const now = secretariatNameToSlug(name);
+    if (now !== slug && legacySecretariatSlug(name) === slug) targets.add(now);
+  }
+  // Only an exact, single target: two names with the same old slug get no redirect.
+  return targets.size === 1 ? [...targets][0] : null;
+}
+
+// The old address's query is kept on the redirect (?page=2 etc.).
+async function legacyRedirect(slug: string, searchParams: PageProps['searchParams']): Promise<void> {
+  const to = await legacySlugTarget(slug);
+  if (!to) return;
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(await searchParams)) for (const one of Array.isArray(v) ? v : v === undefined ? [] : [v]) q.append(k, one);
+  const qs = q.toString();
+  permanentRedirect(`/secretariats/${to}${qs ? `?${qs}` : ''}`);
+}
+
+export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
   await noVercelSave();
   const { slug } = await params;
   const name = await findCanonicalName(slug);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
-  if (!name) notFound();
+  if (!name) { await legacyRedirect(slug, searchParams); notFound(); }
   return {
     title: namedTitle(name, (n) => [`${n}: every All-Party Parliamentary Group it runs`, `${n}: All-Party Groups it runs`, `${n}: APPG secretariat`, n]),
     description: metaDescription(`${name} runs the secretariat for APPGs in Westminster: every group, the MPs officering them and the funders paying the firm.`),
@@ -103,11 +142,11 @@ type AppgRow = {
 type FunderRow = { appg_slug: string; source: string; value_band: string | null; value_exact: number | string | null };
 type OfficerRow = { appg_slug: string; member_id: number | null; name_at_time: string; party: string | null; role: string | null };
 
-export default async function SecretariatPage({ params }: PageProps) {
+export default async function SecretariatPage({ params, searchParams }: PageProps) {
   await noVercelSave();
   const { slug } = await params;
   const canonicalName = await findCanonicalName(slug);
-  if (!canonicalName) notFound();
+  if (!canonicalName) { await legacyRedirect(slug, searchParams); notFound(); }
 
   // All APPGs run by this secretariat, matched by exact name.
   const { data: rawAppgs, error: appgErr } = await cachedQuery(['q:app/secretariats/[slug]/page.tsx:9b56eceb50', JSON.stringify([canonicalName])], tableTags('appgs'), () => supabase.from('appgs').select('slug, title, category, purpose, secretariat, secretariat_url, registrable_benefits, website_url').eq('secretariat', canonicalName).limit(500));

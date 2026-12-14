@@ -10,6 +10,7 @@
 //     written questions (GIN index on search, then the heading checked on the rows found), debates and early day motions
 //     (titles of 11,400 and 4,500 rows), bills (trigram index on title), Commons divisions (GIN index on search_vec) and
 //     their totals (by date and number). Costs measured by EXPLAIN in a READ ONLY transaction: see the commit message.
+import { goneDebateIds, leaveOut } from './gone-debates';
 import { supabase } from '@/lib/supabase';
 import { tagged, keyHash } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
@@ -58,8 +59,12 @@ const reader: NewsRecordReader = {
     return (data || []) as Awaited<ReturnType<NewsRecordReader['questions']>>;
   },
   async debates(ps) {
-    const { data, error } = await supabase.from('debates').select('hansard_ext_id, title, sitting_date, section, house')
-      .ilikeAnyOf('title', ps.map(containsPattern))
+    // Debates Hansard no longer holds answer 404: left out, as the debates list does (ENTRY 1362, 14 Dec 2026).
+    const gone = leaveOut(await goneDebateIds());
+    let q = supabase.from('debates').select('hansard_ext_id, title, sitting_date, section, house')
+      .ilikeAnyOf('title', ps.map(containsPattern));
+    if (gone) q = q.not('id', 'in', gone);
+    const { data, error } = await q
       .order('sitting_date', { ascending: false }).order('id', { ascending: false }).limit(FETCH_MAX);
     fail('debates', error);
     return (data || []) as Awaited<ReturnType<NewsRecordReader['debates']>>;

@@ -1,4 +1,5 @@
 import { noVercelSave, macOnlyParams } from '@/lib/vercel-no-save';
+import { goneDebateGuids } from '@/lib/gone-debates';
 import { pmqsSet } from '@/lib/pmqs';
 import { memberArchiveCounts } from '@/lib/pmqs-archive';
 import { pmqsLinks, type PmqsCounts } from '@/lib/pmqs-counts';
@@ -550,7 +551,12 @@ export default async function MPMagazineProfile({ params }: PageProps) {
 
   // Recent Hansard chamber contributions (mp_contributions), keyed by member_id.
   const { data: contributionsData } = await pContribs;
-  const contributions = contributionsData || [];
+  // A debate Hansard no longer holds answers 404 on its page: its title is shown without a link (ENTRY 1362, 14 Dec 2026).
+  const goneGuids = new Set(await goneDebateGuids());
+  const contributions = (contributionsData || []).map((c) => {
+    const guid = c.hansard_url?.match(/Debate\/([0-9A-Fa-f-]+)\.json/i)?.[1];
+    return guid && goneGuids.has(guid.toUpperCase()) ? { ...c, hansard_url: null } : c;
+  });
   const writtenQuestions = await pQuestions;
   // Questions at PMQs (owner, 5 Nov 2026), current and archive; on a read error that part counts as none.
   const pmqsQuestions = await pmqsContributions(memberId);
