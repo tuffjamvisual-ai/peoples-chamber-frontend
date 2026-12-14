@@ -74,7 +74,7 @@ const CODE_ALIASES = { E08000038: 'E08000016', E08000039: 'E08000019' };
 
   // Schools: % of schools whose latest graded inspection was Good or Outstanding (by the area's education authority).
   {
-    const rows = await all('school_inspections', 'la_gss_code, oeif_overall, oeif_quality, oeif_relates_to_current, rc_category, rc_relates_to_current');
+    const rows = await all('school_inspections', 'la_gss_code, oeif_overall, oeif_quality, oeif_relates_to_current, rc_category, rc_relates_to_current', (q) => q.is('gone_at', null)); // ENTRY 1358f: open schools only
     const t = {}; let rcOnly = 0;
     for (const r of rows) {
       const k = r.la_gss_code; const g = String(r.oeif_overall || '').trim();

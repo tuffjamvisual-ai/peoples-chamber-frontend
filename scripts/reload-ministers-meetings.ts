@@ -104,6 +104,9 @@ type PubReport = { dept: string; title: string; slug: string; published: string 
   if (arg('report')) fs.writeFileSync(arg('report'), JSON.stringify({ today: TODAY, report, rows }, null, 1));
 
   if (!arg('sql')) { console.log('\nDry run: nothing written. Give --sql=file.sql to write the transaction.'); return; }
+  // ENTRY 1358f (owner rule 1358c: no deletes): this tool replaced the whole table (DELETE FROM, then INSERT). It no longer
+  // writes; the daily sync marks dropped rows gone instead. Kept for its dry run report.
+  throw new Error('--sql refused: it deleted the whole table (owner rule 1358c, ENTRY 1358f); the sync keeps the table current');
   const q = (v: unknown) => (v == null ? 'NULL' : `'${String(v).replace(/'/g, "''")}'`);
   const C = ['minister_name', 'minister_dept', 'meeting_date', 'meeting_date_raw', 'date_note', 'organisation', 'purpose', 'quarter', 'source_publication_slug', 'source_publication_url', 'source_csv_url', 'source_published_on', 'govuk_org_slug'] as const;
   const L = ['\\set ON_ERROR_STOP on', 'BEGIN;', '', 'DELETE FROM public.ministers_meetings;'];

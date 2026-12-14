@@ -181,6 +181,7 @@ export const getOrgMeetings = cache((orgId: number): Promise<OrgMeeting[]> => ta
       .select('meeting_key, position, minister_name, minister_dept, meeting_date, meeting_date_raw, date_flag, purpose, raw_name')
       .eq('org_id', orgId)
       .eq('match_type', 'alias')
+      .is('gone_at', null) // ENTRY 1358f: marked-gone mentions not shown
       .order('meeting_date', { ascending: false, nullsFirst: false })
       .order('meeting_key', { ascending: true })
       .order('position', { ascending: true })

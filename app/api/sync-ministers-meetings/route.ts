@@ -9,6 +9,12 @@ import { mpsForMinisterNames } from '@/lib/mp-nightly';
 import { noteChanged } from '@/lib/refresh-count';
 import { refreshTables } from '@/lib/source-tags';
 import { SyncBudget, politeFetch, isPoliteStop } from '@/lib/sync-budget';
+import { diffRows, type StoredRow } from '@/lib/mark-gone';
+
+// Every column this sync writes from the source (MeetingRow plus the department): a stored row equal on all of them is the
+// same published meeting and is kept as it is (ENTRY 1358f).
+const MATCH_COLS = ['minister_name', 'minister_dept', 'meeting_date', 'meeting_date_raw', 'date_note', 'organisation', 'purpose', 'quarter',
+  'source_publication_slug', 'source_publication_url', 'source_csv_url', 'source_published_on', 'govuk_org_slug'] as const;
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
 
@@ -97,7 +103,7 @@ async function GET_impl(req: Request) {
     if (allRows.length === 0) {
       return NextResponse.json({ ok: true, parsed: 0, inserted: 0, note: 'no rows collected, table untouched', perDept });
     }
-    const { count: saved } = await supabase.from('ministers_meetings').select('id', { count: 'exact', head: true });
+    const { count: saved } = await supabase.from('ministers_meetings').select('id', { count: 'exact', head: true }).is('gone_at', null);
     if (saved && allRows.length < saved * 0.8) {
       return NextResponse.json({ ok: false, parsed: allRows.length, saved, note: 'fewer than 80% of the saved rows; table untouched', perDept }, { status: 500 });
     }
@@ -114,11 +120,12 @@ async function GET_impl(req: Request) {
       for (const v of m.values()) v.sort();
       return m;
     };
-    const stored: Record<string, unknown>[] = [];
+    // Current rows only (ENTRY 1358f: rows the source dropped are marked gone and kept).
+    const stored: StoredRow[] = [];
     for (let from = 0; ; from += 1000) {
-      const { data, error } = await supabase.from('ministers_meetings').select(SHOWN.join(', ')).order('id').range(from, from + 999);
+      const { data, error } = await supabase.from('ministers_meetings').select(['id', ...MATCH_COLS].join(', ')).is('gone_at', null).order('id').range(from, from + 999);
       if (error) return NextResponse.json({ ok: false, error: `stored meetings: ${error.message}` }, { status: 500 });
-      stored.push(...((data ?? []) as unknown as Record<string, unknown>[]));
+      stored.push(...((data ?? []) as unknown as StoredRow[]));
       if (!data || data.length < 1000) break;
     }
     const before = byMinister(stored), after = byMinister(allRows as unknown as Record<string, unknown>[]);
@@ -134,27 +141,34 @@ async function GET_impl(req: Request) {
       return NextResponse.json({ ok: true, partial: true, stopped_by: 'not enough time left to write', parsed: allRows.length, inserted: 0, note: 'table untouched', perDept });
     }
 
-    // Re-runs replace the table (there's no natural unique key on a published meeting): new rows first, then the old.
+    // ENTRY 1358f (owner rule 1358c: no deletes). There is no natural unique key on a published meeting, so the stored
+    // current rows are compared with the fresh ones on every column the sync writes (lib/mark-gone.ts): unchanged rows stay
+    // (with their enrichment), new rows are inserted, and only then are the rows the source no longer lists MARKED gone.
+    const { goneIds, toInsert } = diffRows(stored, allRows as unknown as Record<string, unknown>[], MATCH_COLS);
     let inserted = 0;
     let insertError: string | null = null;
-    for (let i = 0; i < allRows.length; i += WRITE_BATCH) {
-      const batch = allRows.slice(i, i + WRITE_BATCH).map((r) => ({ ...r, updated_at: runMark }));
+    for (let i = 0; i < toInsert.length; i += WRITE_BATCH) {
+      const batch = toInsert.slice(i, i + WRITE_BATCH).map((r) => ({ ...r, updated_at: runMark }));
       const { error } = await supabase.from('ministers_meetings').insert(batch);
       if (error) { insertError = error.message; break; }
       inserted += batch.length;
       await sleep(100);
     }
     if (insertError) {
+      // Only this run's own rows, inserted a moment ago, are removed again; nothing stored is touched.
       const { error: undoErr } = await supabase.from('ministers_meetings').delete().eq('updated_at', runMark);
       return NextResponse.json({ ok: false, error: `insert failed after ${inserted} rows: ${insertError}`, undone: !undoErr, ...(undoErr ? { undo_error: undoErr.message } : {}), perDept }, { status: 500 });
     }
-    const { error: delErr } = await supabase.from('ministers_meetings').delete().or(`updated_at.is.null,updated_at.lt."${runMark}"`);
-    if (delErr) return NextResponse.json({ ok: false, error: `old rows not deleted: ${delErr.message}`, inserted, perDept }, { status: 500 });
+    const goneAt = new Date().toISOString();
+    for (let i = 0; i < goneIds.length; i += 200) {
+      const { error: markErr } = await supabase.from('ministers_meetings').update({ gone_at: goneAt }).in('id', goneIds.slice(i, i + 200)).is('gone_at', null);
+      if (markErr) return NextResponse.json({ ok: false, error: `dropped rows not all marked gone: ${markErr.message}`, inserted, perDept }, { status: 500 });
+    }
 
     noteChanged(changedMps.length);
     const mpRefresh = changedMps.length ? refreshMps(changedMps) : null;
     refreshTables('ministers_meetings', 'ministers_meetings_quarters'); // A16: a minister's meetings changed (department pages' latest return)
-    return NextResponse.json({ ok: true, partial: false, parsed: allRows.length, inserted, ministers_changed: changedMinisters.length, mps_changed: changedMps.length, mp_refresh: mpRefresh, perDept, syncedAt: new Date().toISOString() });
+    return NextResponse.json({ ok: true, partial: false, parsed: allRows.length, inserted, marked_gone: goneIds.length, ministers_changed: changedMinisters.length, mps_changed: changedMps.length, mp_refresh: mpRefresh, perDept, syncedAt: new Date().toISOString() });
   } catch (err) {
     if (isPoliteStop(err) || (err as Error).message === 'collect stopped: time budget') {
       return NextResponse.json({ ok: true, partial: true, stopped_by: (err as Error).message, inserted: 0, note: 'stopped while collecting; table untouched' });

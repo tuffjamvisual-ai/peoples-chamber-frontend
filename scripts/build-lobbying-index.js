@@ -49,10 +49,11 @@ const FREQUENT = 10;
 
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
 
-async function readAll(table, cols, order) {
+async function readAll(table, cols, order, filter) {
   const out = [];
   for (let from = 0; ; from += 1000) {
     let q = db.from(table).select(cols);
+    if (filter) q = filter(q);
     for (const c of order) q = q.order(c, { ascending: true, nullsFirst: true });
     const { data, error } = await q.range(from, from + 999);
     if (error) throw new Error(`${table}: ${error.message}`);
@@ -198,7 +199,7 @@ function parseDate(iso) {
   const MCOLS = 'minister_name, minister_dept, meeting_date, meeting_date_raw, date_note, organisation, purpose, quarter, source_publication_slug, source_publication_url';
   const meetings = arg('meetings-json')
     ? JSON.parse(fs.readFileSync(arg('meetings-json'), 'utf8')).rows
-    : await readAll('ministers_meetings', MCOLS, ['minister_name', 'minister_dept', 'meeting_date', 'organisation', 'purpose', 'quarter', 'source_publication_slug', 'meeting_date_raw']);
+    : await readAll('ministers_meetings', MCOLS, ['minister_name', 'minister_dept', 'meeting_date', 'organisation', 'purpose', 'quarter', 'source_publication_slug', 'meeting_date_raw'], (q) => q.is('gone_at', null)); // ENTRY 1358f: current meetings only
   console.log(`\nministers' meetings read: ${meetings.length}`);
   const keyCount = new Map();
   const mentions = [];
@@ -296,10 +297,10 @@ function parseDate(iso) {
   if (dupes.length) throw new Error('duplicate keys');
   if (RENORMALISE) throw new Error('--renormalise rewrites stored spellings: use --sql and run the transaction');
 
-  // Safety: ministers_meetings is deleted and re-inserted on every sync. If this runs in that
-  // gap it reads far fewer meetings, and the stale-row delete below would wipe the index.
+  // Safety: ministers_meetings used to be deleted and re-inserted on every sync (since ENTRY 1358f dropped rows are only
+  // marked gone). A much smaller read would still mark most of the index gone, so the check stays.
   // Refuse to write if the new mentions are fewer than 90% of those saved now.
-  const { count: savedNow, error: cErr } = await db.from('lobby_meeting_mentions').select('id', { count: 'exact', head: true });
+  const { count: savedNow, error: cErr } = await db.from('lobby_meeting_mentions').select('id', { count: 'exact', head: true }).is('gone_at', null);
   if (cErr) throw new Error(`count lobby_meeting_mentions: ${cErr.message}`);
   if (savedNow && mentions.length < savedNow * 0.9) throw new Error(`only ${mentions.length} mentions now against ${savedNow} saved; ministers' meetings may be mid-sync. Nothing written.`);
 
@@ -333,14 +334,16 @@ function parseDate(iso) {
 
   const resolve = (ref) => (ref == null ? null : typeof ref === 'string' && ref.startsWith('new:') ? idBySlug.get(ref.slice(4)) ?? null : ref);
   const runStart = new Date().toISOString();
-  const rows = mentions.map(({ org_ref, ...x }) => ({ ...x, org_id: resolve(org_ref), built_at: runStart }));
+  const rows = mentions.map(({ org_ref, ...x }) => ({ ...x, org_id: resolve(org_ref), built_at: runStart, gone_at: null }));
   for (let i = 0; i < rows.length; i += 1000) {
     const { error } = await db.from('lobby_meeting_mentions').upsert(rows.slice(i, i + 1000), { onConflict: 'meeting_key,position' });
     if (error) throw new Error(`lobby_meeting_mentions upsert: ${error.message}`);
   }
-  const { error: d, count } = await db.from('lobby_meeting_mentions').delete({ count: 'exact' }).lt('built_at', runStart);
-  if (d) throw new Error(`stale delete: ${d.message}`);
-  console.log(`  lobby_meeting_mentions: ${rows.length} saved; ${count || 0} no longer in the meetings data removed`);
+  // ENTRY 1358f (owner rule 1358c: no deletes): mentions not rebuilt this run are MARKED gone (kept; the lobbying views and
+  // pages read only gone_at null); one that comes back is upserted above with gone_at null.
+  const { error: d, count } = await db.from('lobby_meeting_mentions').update({ gone_at: runStart }, { count: 'exact' }).lt('built_at', runStart).is('gone_at', null);
+  if (d) throw new Error(`stale mark: ${d.message}`);
+  console.log(`  lobby_meeting_mentions: ${rows.length} saved; ${count || 0} no longer in the meetings data marked gone`);
   const { data: rv, error: rErr } = await db.rpc('refresh_lobbying_views');
   if (rErr) throw new Error(`refresh_lobbying_views: ${rErr.message}`);
   console.log(`  /lobbying figures refreshed: ${JSON.stringify(rv)}`);
@@ -370,7 +373,7 @@ function writeSql(file, x) {
   for (const a of x.councilAliases) L.push(`INSERT INTO public.lobby_org_aliases (alias_norm, org_id, alias_example, source) VALUES (${q(a.alias_norm)}, ${orgRef(a.ref)}, ${q(a.alias_example)}, 'council');`);
   L.push('', '-- excluded names');
   for (const e of x.newExcluded) L.push(`INSERT INTO public.lobby_excluded_names (norm_name, reason) VALUES (${q(e.norm)}, ${q(e.reason)});`);
-  L.push('', '-- mentions, replaced in full');
+  L.push('', '-- mentions: new set upserted, the rest marked gone (ENTRY 1358f)');
   L.push('CREATE TEMP TABLE new_mentions (LIKE public.lobby_meeting_mentions INCLUDING DEFAULTS) ON COMMIT DROP;');
   L.push('ALTER TABLE new_mentions ADD COLUMN org_slug text;');
   const C = ['meeting_key', 'position', 'minister_name', 'minister_dept', 'meeting_date', 'meeting_date_raw', 'date_flag', 'date_note', 'purpose', 'quarter', 'source_publication_slug', 'source_publication_url', 'raw_name', 'norm_name', 'org_id', 'org_slug', 'match_type'];
@@ -383,13 +386,16 @@ function writeSql(file, x) {
     }).join(',\n') + ';');
   }
   L.push('UPDATE new_mentions n SET org_id = o.id FROM public.lobby_orgs o WHERE n.org_slug IS NOT NULL AND o.slug = n.org_slug;');
-  L.push('DELETE FROM public.lobby_meeting_mentions;');
-  L.push(`INSERT INTO public.lobby_meeting_mentions (${C.filter((c) => c !== 'org_slug').join(', ')}) SELECT ${C.filter((c) => c !== 'org_slug').join(', ')} FROM new_mentions;`);
+  // ENTRY 1358f (owner rule 1358c: no deletes): mentions not in the new set are MARKED gone; the new set is upserted (a mention
+  // that comes back is current again).
+  const CC = C.filter((c) => c !== 'org_slug');
+  L.push('UPDATE public.lobby_meeting_mentions m SET gone_at = now() WHERE m.gone_at IS NULL AND NOT EXISTS (SELECT 1 FROM new_mentions n WHERE n.meeting_key = m.meeting_key AND n.position = m.position);');
+  L.push(`INSERT INTO public.lobby_meeting_mentions (${CC.join(', ')}) SELECT ${CC.join(', ')} FROM new_mentions ON CONFLICT (meeting_key, position) DO UPDATE SET ${CC.filter((c) => c !== 'meeting_key' && c !== 'position').map((c) => `${c} = EXCLUDED.${c}`).join(', ')}, built_at = now(), gone_at = NULL;`);
   const by = (t) => x.mentions.filter((m) => m.match_type === t).length;
   L.push('', 'DO $$', 'DECLARE n int;', 'BEGIN',
-    `  SELECT count(*) INTO n FROM public.lobby_meeting_mentions;`, `  IF n <> ${x.mentions.length} THEN RAISE EXCEPTION 'expected ${x.mentions.length} mentions, found %', n; END IF;`,
-    `  SELECT count(*) INTO n FROM public.lobby_meeting_mentions WHERE match_type = 'alias' AND org_id IS NOT NULL;`, `  IF n <> ${by('alias')} THEN RAISE EXCEPTION 'expected ${by('alias')} matched mentions with an organisation, found %', n; END IF;`,
-    `  SELECT count(*) INTO n FROM public.lobby_meeting_mentions WHERE match_type = 'excluded';`, `  IF n <> ${by('excluded')} THEN RAISE EXCEPTION 'expected ${by('excluded')} excluded mentions, found %', n; END IF;`,
+    `  SELECT count(*) INTO n FROM public.lobby_meeting_mentions WHERE gone_at IS NULL;`, `  IF n <> ${x.mentions.length} THEN RAISE EXCEPTION 'expected ${x.mentions.length} mentions, found %', n; END IF;`,
+    `  SELECT count(*) INTO n FROM public.lobby_meeting_mentions WHERE gone_at IS NULL AND match_type = 'alias' AND org_id IS NOT NULL;`, `  IF n <> ${by('alias')} THEN RAISE EXCEPTION 'expected ${by('alias')} matched mentions with an organisation, found %', n; END IF;`,
+    `  SELECT count(*) INTO n FROM public.lobby_meeting_mentions WHERE gone_at IS NULL AND match_type = 'excluded';`, `  IF n <> ${by('excluded')} THEN RAISE EXCEPTION 'expected ${by('excluded')} excluded mentions, found %', n; END IF;`,
     `  SELECT count(*) INTO n FROM public.lobby_orgs WHERE council_slug IS NOT NULL;`, `  IF n <> ${x.newCouncilOrgs.length + x.councilLinks.length} THEN RAISE EXCEPTION 'expected ${x.newCouncilOrgs.length + x.councilLinks.length} organisations linked to councils, found %', n; END IF;`,
     `  SELECT count(*) INTO n FROM (SELECT council_slug FROM public.lobby_orgs WHERE council_slug IS NOT NULL GROUP BY 1 HAVING count(*) > 1) d;`, `  IF n <> 0 THEN RAISE EXCEPTION '% councils have two organisations', n; END IF;`,
     'END $$;', '', 'COMMIT;');

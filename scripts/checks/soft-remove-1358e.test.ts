@@ -5,6 +5,9 @@ import assert from 'node:assert/strict';
 import { writeLordsDivision } from '../../lib/lords-votes';
 import { writeEdm } from '../../lib/edms';
 import { writePetitionChanges } from '../../lib/petitions';
+import { diffRows } from '../../lib/mark-gone';
+import { replaceRowsMarking } from '../../lib/replace-rows';
+import { writeSnapshot } from '../../lib/school-inspections';
 
 type Call = { table: string; ops: [string, unknown[]][] };
 function fakeDb(reads: Record<string, unknown> = {}) {
@@ -13,7 +16,7 @@ function fakeDb(reads: Record<string, unknown> = {}) {
     from(table: string) {
       const c: Call = { table, ops: [] }; calls.push(c);
       const q: Record<string, unknown> = {};
-      for (const m of ['select', 'upsert', 'update', 'delete', 'insert', 'eq', 'is', 'in', 'not', 'limit', 'order'])
+      for (const m of ['select', 'upsert', 'update', 'delete', 'insert', 'eq', 'neq', 'is', 'in', 'not', 'limit', 'order', 'gt'])
         q[m] = (...a: unknown[]) => { c.ops.push([m, a]); return q; };
       q.maybeSingle = () => { c.ops.push(['maybeSingle', []]); return Promise.resolve({ data: reads[`${table}:one`] ?? null, error: null }); };
       q.then = (res: (v: unknown) => unknown) => res({ data: reads[table] ?? [], error: null });
@@ -60,4 +63,40 @@ test('Petitions: a dropped constituency is marked gone; a returning one is upser
   assert.equal((up.ops[0][1][0] as { gone_at: unknown }[])[0].gone_at, null);
   const mark = calls.find((c) => c.table === t && c.ops[0][0] === 'update')!;
   assert.deepEqual(mark.ops.find(([m]) => m === 'in')![1], ['constituency_gss_code', ['E1']]);
+});
+
+test('diffRows: unchanged kept, dropped marked, new inserted; duplicates counted; 12.50 equals 12.5', () => {
+  const stored = [{ id: 1, a: 'x', v: '12.50' }, { id: 2, a: 'x', v: '12.50' }, { id: 3, a: 'gone', v: null }];
+  const fresh = [{ a: 'x', v: 12.5 }, { a: 'new', v: 1 }];
+  const d = diffRows(stored, fresh, ['a', 'v']);
+  assert.deepEqual(d.keepIds, [1]);
+  assert.deepEqual(d.goneIds.sort(), [2, 3]); // two equal stored rows, one fresh: one of them is gone
+  assert.deepEqual(d.toInsert, [{ a: 'new', v: 1 }]);
+  assert.deepEqual(diffRows(stored.slice(0, 1), [{ a: 'x', v: 12.5 }], ['a', 'v']).toInsert, []); // unchanged source writes nothing
+});
+
+test('hospitality replaceRowsMarking: reads current rows, inserts only new, marks dropped, never deletes', async () => {
+  const { db, calls } = fakeDb({ ministers_hospitality: [{ id: 10, donor: 'A' }, { id: 11, donor: 'B' }] });
+  const r = await replaceRowsMarking(db, 'ministers_hospitality', { col: 'source_publication_slug', val: 's' }, [{ donor: 'A' }, { donor: 'C' }], ['donor']);
+  assert.equal(r.kept, 1); assert.equal(r.marked, 1); // (the stand-in's insert answers with its read rows, so inserted is not checked)
+  const t = 'ministers_hospitality';
+  assert.ok(!ops(calls, t).includes('delete'));
+  const read = calls.find((c) => c.table === t && c.ops[0][0] === 'select')!;
+  assert.deepEqual(read.ops.find(([m]) => m === 'is')![1], ['gone_at', null]);
+  const ins = calls.find((c) => c.table === t && c.ops[0][0] === 'insert')!;
+  assert.deepEqual(ins.ops[0][1][0], [{ donor: 'C' }]);
+  const mark = calls.find((c) => c.table === t && c.ops[0][0] === 'update')!;
+  assert.deepEqual(mark.ops.find(([m]) => m === 'in')![1], ['id', [11]]);
+});
+
+test('schools: closed schools marked gone (not deleted); upserts clear gone_at', async () => {
+  const { db, calls } = fakeDb();
+  await writeSnapshot(db, [{ urn: '1', school_name: 'S' } as never], '2026-12-01');
+  const t = 'school_inspections';
+  assert.ok(!ops(calls, t).includes('delete'));
+  const up = calls.find((c) => c.table === t && c.ops[0][0] === 'upsert')!;
+  assert.equal((up.ops[0][1][0] as { gone_at: unknown }[])[0].gone_at, null);
+  const mark = calls.find((c) => c.table === t && c.ops[0][0] === 'update')!;
+  assert.deepEqual(mark.ops.find(([m]) => m === 'neq')![1], ['snapshot_date', '2026-12-01']);
+  assert.deepEqual(mark.ops.find(([m]) => m === 'is')![1], ['gone_at', null]);
 });

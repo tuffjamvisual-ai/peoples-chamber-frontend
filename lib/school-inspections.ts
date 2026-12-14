@@ -202,15 +202,16 @@ export function parseSnapshot(text: string, snapshot: Snapshot, councils: Counci
   return { rows, unmatchedLAs: [...unmatched].sort(), ambiguousLAs: [...ambiguous].sort(), laCount: laCache.size };
 }
 
-// Upsert the snapshot, then remove schools not in it (closed since the last snapshot).
+// Upsert the snapshot (gone_at null: a school back in it is current again), then MARK schools not in it (closed since the
+// last snapshot) gone instead of deleting them: ENTRY 1358f (owner rule 1358c). Pages list only schools with gone_at null.
 export async function writeSnapshot(db: SupabaseClient, rows: SchoolRow[], snapshotDate: string): Promise<{ written: number; removed: number }> {
   const now = new Date().toISOString();
   for (let i = 0; i < rows.length; i += 1000) {
-    const { error } = await db.from('school_inspections').upsert(rows.slice(i, i + 1000).map((r) => ({ ...r, synced_at: now })), { onConflict: 'urn' });
+    const { error } = await db.from('school_inspections').upsert(rows.slice(i, i + 1000).map((r) => ({ ...r, synced_at: now, gone_at: null })), { onConflict: 'urn' });
     if (error) throw new Error(`school_inspections upsert at ${i}: ${error.message}`);
   }
-  const { count, error } = await db.from('school_inspections').delete({ count: 'exact' }).neq('snapshot_date', snapshotDate);
-  if (error) throw new Error(`school_inspections prune: ${error.message}`);
+  const { count, error } = await db.from('school_inspections').update({ gone_at: now }, { count: 'exact' }).neq('snapshot_date', snapshotDate).is('gone_at', null);
+  if (error) throw new Error(`school_inspections mark closed: ${error.message}`);
   return { written: rows.length, removed: count ?? 0 };
 }
 

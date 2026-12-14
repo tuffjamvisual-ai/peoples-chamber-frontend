@@ -91,7 +91,7 @@ async function fetchSchools(code: string): Promise<School[]> {
   // quietly, so the page keeps its last good version rather than showing part of the figures. urn (the primary key) breaks ties between schools with the same name.
   return readAll<School>(() => tagDb([COUNCIL_DATA_TAG]).from('school_inspections'), {
     columns: SELECT,
-    filter: (q) => q.eq('la_gss_code', code),
+    filter: (q) => q.eq('la_gss_code', code).is('gone_at', null), // ENTRY 1358f: closed schools (marked gone) not listed
     orderBy: [{ column: 'school_name' }, { column: 'urn' }],
     label: 'CouncilSchoolInspectionsSection',
   });

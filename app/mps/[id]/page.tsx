@@ -396,13 +396,13 @@ export default async function MPMagazineProfile({ params }: PageProps) {
     readAll<MinisterMeeting>(() => supabase.from('ministers_meetings'), {
       columns: 'id, minister_name, minister_dept, meeting_date, organisation, purpose, quarter, enriched_description, source_publication_slug',
       // Every meeting; one dated after today (a source typo) is hidden in the browser (F07, MagazineProfileSections).
-      filter: (q) => q.ilike('minister_name', `%${diaryPart}%`),
+      filter: (q) => q.ilike('minister_name', `%${diaryPart}%`).is('gone_at', null), // ENTRY 1358f: marked-gone rows not shown
       orderBy: [{ column: 'meeting_date', ascending: false }, { column: 'id', ascending: false }],
       label: `/mps/${memberId} ministers_meetings`,
     }),
     readAll<MinisterHospitality>(() => supabase.from('ministers_hospitality'), {
       columns: 'id, minister_name, minister_dept, hospitality_date, donor, description, value, quarter, source_publication_slug',
-      filter: (q) => q.ilike('minister_name', `%${diaryPart}%`),
+      filter: (q) => q.ilike('minister_name', `%${diaryPart}%`).is('gone_at', null), // ENTRY 1358f: marked-gone rows not shown
       orderBy: [{ column: 'hospitality_date', ascending: false }, { column: 'id', ascending: false }],
       label: `/mps/${memberId} ministers_hospitality`,
     }),

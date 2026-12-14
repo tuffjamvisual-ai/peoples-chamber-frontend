@@ -66,6 +66,8 @@ function filtered(section: string, searchTerm: string | null, q: any) { // eslin
   if (searchTerm) q = q.or(SEARCH_COLS[section].map((c) => `${c}.ilike.%${searchTerm}%`).join(','))
   if (section === 'ministers-meetings') q = q.lte('meeting_date', todayIso())
   if (section === 'hospitality') q = q.lte('hospitality_date', todayIso())
+  // ENTRY 1358e(4)/1358f: rows the source no longer lists are marked gone (gone_at), kept, and not shown or counted.
+  if (section === 'ministers-meetings' || section === 'hospitality') q = q.is('gone_at', null)
   return q
 }
 

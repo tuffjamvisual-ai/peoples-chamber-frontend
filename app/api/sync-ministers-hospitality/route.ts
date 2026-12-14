@@ -1,7 +1,7 @@
 import { bearerMatches } from '@/lib/cron-auth';
 import { NextResponse } from 'next/server';
 import { refreshTables } from '@/lib/source-tags';
-import { replaceRows } from '@/lib/replace-rows';
+import { replaceRowsMarking } from '@/lib/replace-rows';
 import { createClient } from '@supabase/supabase-js';
 import { parse } from 'csv-parse/sync';
 
@@ -176,6 +176,9 @@ function deptFromCsvTitle(title: string): string | null {
   s = s.replace(/[''’]$/u, '').trim();
   return s || null;
 }
+
+// The columns a stored hospitality row is compared on when its publication is re-read (ENTRY 1358f, lib/mark-gone.ts).
+const HOSP_COLS = ['minister_name', 'minister_dept', 'hospitality_date', 'donor', 'description', 'value', 'quarter', 'source_publication_slug'] as const;
 
 type Row = {
   minister_name: string;
@@ -388,7 +391,7 @@ async function GET_impl(req: Request) {
 
         // The ministers on this publication before and after (owner, 30 Oct 2026, cache Stage 2a part 4): their MP
         // pages are refreshed, and only when the publication's rows actually changed.
-        const { data: oldRows } = await supabase.from('ministers_hospitality').select('minister_name, hospitality_date, donor, description, value').eq('source_publication_slug', slug);
+        const { data: oldRows } = await supabase.from('ministers_hospitality').select('minister_name, hospitality_date, donor, description, value').eq('source_publication_slug', slug).is('gone_at', null);
         const fp = (rows: { minister_name?: unknown; hospitality_date?: unknown; donor?: unknown; description?: unknown; value?: unknown }[]) =>
           JSON.stringify(rows.map((r) => [r.minister_name, r.hospitality_date, r.donor, r.description, r.value == null ? null : Number(r.value)].map((x) => x ?? null)).map((x) => JSON.stringify(x)).sort());
         if (fp((oldRows ?? []) as Record<string, unknown>[]) !== fp(rowsForPub as unknown as Record<string, unknown>[])) {
@@ -403,7 +406,8 @@ async function GET_impl(req: Request) {
         // silently after the delete, leaving the publication part-loaded and marked as synced. Now a failure keeps the
         // old rows, the publication is not marked as synced (so the next run retries it) and the run answers 500.
         const tagged = rowsForPub.map((r) => ({ ...r, source_publication_slug: slug }));
-        await replaceRows(supabase, 'ministers_hospitality', { col: 'source_publication_slug', val: slug }, tagged as unknown as Record<string, unknown>[]);
+        // ENTRY 1358f (owner rule 1358c): rows the republished file no longer lists are marked gone, not deleted; unchanged rows stay.
+        await replaceRowsMarking(supabase, 'ministers_hospitality', { col: 'source_publication_slug', val: slug }, tagged as unknown as Record<string, unknown>[], HOSP_COLS);
 
         const { error: markErr } = await supabase.from('synced_publications').upsert(
           {

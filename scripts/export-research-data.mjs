@@ -195,7 +195,7 @@ const DATASETS = [
     date: 'meeting_date',
     sql: `select minister_name, minister_dept, meeting_date, organisation, purpose, quarter, date_note,
                  source_publication_url, source_csv_url, source_published_on
-          from ministers_meetings order by meeting_date nulls last, minister_name, organisation`,
+          from ministers_meetings where gone_at is null order by meeting_date nulls last, minister_name, organisation`,
     columns: {
       minister_name: ['text', 'The minister as named in the return (no member id in this data)'],
       minister_dept: ['text', 'The department that published the return'],
@@ -218,7 +218,7 @@ const DATASETS = [
     date: 'hospitality_date',
     sql: `select minister_name, minister_dept, hospitality_date, donor, description, value, quarter,
                  source_publication_slug
-          from ministers_hospitality order by hospitality_date nulls last, minister_name, donor`,
+          from ministers_hospitality where gone_at is null order by hospitality_date nulls last, minister_name, donor`,
     columns: {
       minister_name: ['text', 'The minister as named in the return (no member id in this data)'],
       minister_dept: ['text', 'The department that published the return'],
