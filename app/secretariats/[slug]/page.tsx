@@ -56,7 +56,6 @@ export { secretariatNameToSlug };
 
 interface PageProps {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
 async function findCanonicalName(slug: string): Promise<string | null> {
@@ -106,22 +105,19 @@ async function legacySlugTarget(slug: string): Promise<string | null> {
   return targets.size === 1 ? [...targets][0] : null;
 }
 
-// The old address's query is kept on the redirect (?page=2 etc.).
-async function legacyRedirect(slug: string, searchParams: PageProps['searchParams']): Promise<void> {
+// The redirect carries no query string: reading the query would render the page on every request (A16), and this
+// page has never read one, so an old address's query held nothing the page uses.
+async function legacyRedirect(slug: string): Promise<void> {
   const to = await legacySlugTarget(slug);
-  if (!to) return;
-  const q = new URLSearchParams();
-  for (const [k, v] of Object.entries(await searchParams)) for (const one of Array.isArray(v) ? v : v === undefined ? [] : [v]) q.append(k, one);
-  const qs = q.toString();
-  permanentRedirect(`/secretariats/${to}${qs ? `?${qs}` : ''}`);
+  if (to) permanentRedirect(`/secretariats/${to}`);
 }
 
-export async function generateMetadata({ params, searchParams }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   await noVercelSave();
   const { slug } = await params;
   const name = await findCanonicalName(slug);
   // An address with no record: a real 404, noindex and 'Page not found' (T1-DONOR404, owner approved 12 Nov 2026).
-  if (!name) { await legacyRedirect(slug, searchParams); notFound(); }
+  if (!name) { await legacyRedirect(slug); notFound(); }
   return {
     title: namedTitle(name, (n) => [`${n}: every All-Party Parliamentary Group it runs`, `${n}: All-Party Groups it runs`, `${n}: APPG secretariat`, n]),
     description: metaDescription(`${name} runs the secretariat for APPGs in Westminster: every group, the MPs officering them and the funders paying the firm.`),
@@ -142,11 +138,11 @@ type AppgRow = {
 type FunderRow = { appg_slug: string; source: string; value_band: string | null; value_exact: number | string | null };
 type OfficerRow = { appg_slug: string; member_id: number | null; name_at_time: string; party: string | null; role: string | null };
 
-export default async function SecretariatPage({ params, searchParams }: PageProps) {
+export default async function SecretariatPage({ params }: PageProps) {
   await noVercelSave();
   const { slug } = await params;
   const canonicalName = await findCanonicalName(slug);
-  if (!canonicalName) { await legacyRedirect(slug, searchParams); notFound(); }
+  if (!canonicalName) { await legacyRedirect(slug); notFound(); }
 
   // All APPGs run by this secretariat, matched by exact name.
   const { data: rawAppgs, error: appgErr } = await cachedQuery(['q:app/secretariats/[slug]/page.tsx:9b56eceb50', JSON.stringify([canonicalName])], tableTags('appgs'), () => supabase.from('appgs').select('slug, title, category, purpose, secretariat, secretariat_url, registrable_benefits, website_url').eq('secretariat', canonicalName).limit(500));
