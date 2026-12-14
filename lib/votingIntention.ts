@@ -1,11 +1,11 @@
 import { parse, type HTMLElement } from 'node-html-parser';
 import { politeFetch } from '@/lib/sync-budget';
 
-// Voting-intention ingestion. Wikipedia is the PRIMARY, authoritative source
-// (complete, all pollsters incl. Survation, CC BY-SA). BritPolls voting-intention.json
-// is a SECONDARY supplement (CC BY 4.0): it corroborates Wikipedia rows and can add
-// a same-day-fresh poll before Wikipedia's table updates, but is never sole authority
-// (it omits Survation). See lib note + the /polls/voting-intention page for attribution.
+// Voting-intention ingestion from Wikipedia (complete, all pollsters incl. Survation, CC BY-SA).
+// ENTRY 1358i (Cowork, 14 Dec 2026): robots.txt rules decide the source. en.wikipedia.org bars /w/ for every agent, so
+// the page is read as its /wiki/ HTML (allowed under 'User-agent: *'), ONE request a run, with a User-Agent naming
+// opengovt.uk and a contact address (Wikimedia's user-agent policy). BritPolls is removed: its robots.txt bars /data/
+// for every agent. A 429 is not waited out (maxWaits 0): the run stops and tries again the next day.
 //
 // Decisions baked in (confirmed 2026-07-11):
 //  1. MRP rows tagged poll_type='mrp' (kept separate, excluded from averages).
@@ -32,9 +32,7 @@ export type VIPoll = {
 
 const WIKI_PAGE = 'Opinion_polling_for_the_next_United_Kingdom_general_election';
 const WIKI_URL = `https://en.wikipedia.org/wiki/${WIKI_PAGE}`;
-const WIKI_API = `https://en.wikipedia.org/w/api.php?action=parse&page=${WIKI_PAGE}&format=json&prop=text&formatversion=2`;
-const BRITPOLLS_URL = 'https://britpolls.co.uk/data/voting-intention.json';
-const UA = 'OpenGovtBot/1.0 (+https://www.opengovt.uk; voting-intention aggregation)';
+const UA = 'opengovt.uk voting-intention sync (https://opengovt.uk; contact@opengovt.uk)';
 
 // Canonical pollster names (collapse spelling variants across the two sources).
 const POLLSTER_ALIASES: Record<string, string> = {
@@ -113,12 +111,12 @@ function headerToParty(text: string): keyof VIPoll | null {
 
 // --- Wikipedia --------------------------------------------------------------
 export async function fetchAndParseWikipedia(): Promise<VIPoll[]> {
-  const res = await politeFetch(WIKI_API, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
-  if (!res.ok) throw new Error(`wikipedia api ${res.status}`);
-  const data = (await res.json()) as { parse?: { text?: string } };
-  const html = data.parse?.text;
+  const res = await politeFetch(WIKI_URL, { headers: { 'User-Agent': UA, Accept: 'text/html' } }, { maxWaits: 0 });
+  if (!res.ok) throw new Error(`wikipedia page ${res.status}`);
+  const html = await res.text();
   if (!html) throw new Error('wikipedia: no html');
-  const root = parse(html);
+  // The article body only (the full page also holds menus and footers); the tables and headings are inside it.
+  const root = parse(html).querySelector('#mw-content-text') ?? parse(html);
 
   const nodes = root.querySelectorAll('h2, h3, table.wikitable');
   let currentYear = new Date().getUTCFullYear();
@@ -213,49 +211,7 @@ export async function fetchAndParseWikipedia(): Promise<VIPoll[]> {
   return out;
 }
 
-// --- BritPolls (secondary) --------------------------------------------------
-export async function fetchAndParseBritPolls(): Promise<VIPoll[]> {
-  const res = await politeFetch(BRITPOLLS_URL, { headers: { 'User-Agent': UA, Accept: 'application/json' } });
-  if (!res.ok) throw new Error(`britpolls ${res.status}`);
-  const data = (await res.json()) as { polls?: Array<Record<string, unknown>> };
-  const polls = data.polls || [];
-  return polls.map((p) => {
-    const num = (k: string) => (typeof p[k] === 'number' ? (p[k] as number) : null);
-    const figures = { lab: num('labour'), con: num('conservatives'), ref: num('reform_uk'), ld: num('lib_dems'), grn: num('greens'), snp: num('snp'), oth: num('others') };
-    return {
-      pollster: normalisePollster(String(p.pollster || '')),
-      client: null,
-      area: 'GB',
-      poll_type: 'standard' as const,
-      fieldwork_label: String(p.date || ''),
-      fieldwork_start: null,
-      fieldwork_end: String(p.date || ''),
-      sample_size: num('sample'),
-      pct_lab: figures.lab, pct_con: figures.con, pct_ref: figures.ref, pct_ld: figures.ld,
-      pct_grn: figures.grn, pct_snp: figures.snp, pct_pc: null, pct_rb: null, pct_oth: figures.oth,
-      lead: null,
-      figures_json: figures,
-      source: 'britpolls' as const,
-      source_url: BRITPOLLS_URL,
-      corroborated_by: [],
-    };
-  }).filter((p) => p.pollster && p.fieldwork_end && p.pct_lab !== null && p.pct_con !== null);
-}
-
 const keyOf = (p: VIPoll) => `${p.pollster.toLowerCase()}|${p.fieldwork_end}|${p.area}|${p.poll_type}`;
 
-// Wikipedia authoritative; BritPolls corroborates existing rows or adds fresh ones.
-export function mergeAndDedup(wiki: VIPoll[], brit: VIPoll[]): VIPoll[] {
-  const byKey = new Map<string, VIPoll>();
-  for (const w of wiki) byKey.set(keyOf(w), w);
-  for (const b of brit) {
-    const k = keyOf(b);
-    const existing = byKey.get(k);
-    if (existing) {
-      if (!existing.corroborated_by.includes('britpolls')) existing.corroborated_by.push('britpolls');
-    } else {
-      byKey.set(k, b); // fresh poll Wikipedia hasn't listed yet
-    }
-  }
-  return [...byKey.values()];
-}
+// The stored-row key: vi_polls is unique on (pollster, fieldwork_end, area, poll_type).
+export const pollKey = keyOf;
