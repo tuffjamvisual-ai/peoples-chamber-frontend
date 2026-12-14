@@ -127,7 +127,8 @@ const ROUTES: Record<string, () => Promise<{ GET: (req: Request) => Promise<Resp
   'sync-government-contracts': () => import('@/app/api/sync-government-contracts/route'),
   // ENTRY 1358d(5) (Cowork 14 Dec 2026): sync-ministers-bars, the ministers' revolving door since ACOBA closed (13 Oct 2025):
   // the Independent Adviser's single GOV.UK advice table plus each new letter. ADD-ONLY: upsert ignoreDuplicates on
-  // (person_name, previous_role, approval_date), so a stored row is never changed. NO dry mode (--dry refused below).
+  // (person_name, previous_role, approval_date), so a stored row is never changed. ENTRY 1358k: also fills conditions
+  // (and description) only where still NULL; ?dry=1 lists the new rows and fills and writes nothing.
   'sync-ministers-bars': () => import('@/app/api/sync-ministers-bars/route'),
   // ENTRY 1358g batch B (Cowork 14 Dec 2026, plan audit/1358/REPORT-1358-A-C-D.md): upsert only, no delete in the path
   // (1358c audit rows 20, 21, 23 to 27); the data_history trigger keeps every overwritten row. Dry switches as read in each route:
@@ -145,7 +146,7 @@ const ROUTES: Record<string, () => Promise<{ GET: (req: Request) => Promise<Resp
 };
 const REQUIRED_QUERY: Record<string, string[]> = { 'sync-parliament-archive': ['source', 'date'] };
 // Routes whose dry switch is not ?dry=1: --dry is refused for them, so a wrong flag can never mean a silent write.
-const DRY_PARAM: Record<string, string | null> = { 'sync-committee-memberships': null, 'sync-committees': null, 'sync-mp-roster': null, 'sync-spad-roster': null, 'sync-spad-transparency': null, 'sync-debates': null, 'sync-agency-cache': null, 'sync-person-cache': null, 'sync-government-contracts': null , 'sync-ministers-bars': null, 'sync-department-staffing': null };
+const DRY_PARAM: Record<string, string | null> = { 'sync-committee-memberships': null, 'sync-committees': null, 'sync-mp-roster': null, 'sync-spad-roster': null, 'sync-spad-transparency': null, 'sync-debates': null, 'sync-agency-cache': null, 'sync-person-cache': null, 'sync-government-contracts': null , 'sync-department-staffing': null };
 // --query=<k=v&k=v> is passed through to the route unchanged (T2 22:2x: source=speeches&date=YYYY-MM-DD[&dry=1]).
 function queryArg(): URLSearchParams {
   const q = process.argv.find((a) => a.startsWith('--query='));

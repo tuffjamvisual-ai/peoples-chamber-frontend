@@ -81,8 +81,12 @@ function parseTable(html: string): Row[] {
     const person_name = (ci === -1 ? who : who.slice(0, ci)).replace(/^(The\s+)?(Rt\s+Hon|Right\s+Honourable)\.?\s+/i, '').trim();
     const previous_role = ci === -1 ? null : who.slice(ci + 1).trim();
     const appt = strip(tds[2][1]) || null;
-    const url = [...tr.matchAll(/href="([^"]+\/advice[^"]+)"/g)].map((m) => m[1]).pop()
+    const href = [...tr.matchAll(/href="([^"]+\/advice[^"]+)"/g)].map((m) => m[1]).pop()
       || [...tr.matchAll(/href="([^"]+)"/g)].map((m) => m[1]).pop();
+    // ENTRY 1358k: the table's letter links are relative ('/government/...'); resolve them against www.gov.uk so a
+    // request never leaves with an empty host (on 14 Dec four letters were not fetched, so four rows lost their text).
+    let url: string | null = null;
+    if (href) { try { url = new URL(href.replace(/&amp;/g, '&'), 'https://www.gov.uk').toString(); } catch { url = null; } }
     const k = `${person_name}|${previous_role}|${approval_date}`;
     if (!groups.has(k)) {
       groups.set(k, { person_name, previous_role, approval_date, roleSet: new Set(), urlSet: new Set() });
@@ -116,13 +120,22 @@ async function GET_impl(req: Request) {
     if (!res.ok) return NextResponse.json({ ok: false, error: `fetch ${res.status}` }, { status: 502 });
     const rows = parseTable(await res.text());
 
+    const dry = new URL(req.url).searchParams.get('dry') === '1';
     // Skip any person already present in the same year-month (handover overlap guard).
-    const { data: existing } = await supabase.from('revolving_door').select('person_name, approval_date');
+    const { data: existing, error: exErr } = await supabase
+      .from('revolving_door').select('id, person_name, previous_role, approval_date, conditions, description');
+    if (exErr) return NextResponse.json({ ok: false, error: `revolving_door read: ${exErr.message}` }, { status: 502 });
     const seen = new Set((existing || []).map((r) => `${r.person_name}|${String(r.approval_date).slice(0, 7)}`));
     const fresh = rows.filter((r) => !seen.has(`${r.person_name}|${r.approval_date.slice(0, 7)}`));
+    // ENTRY 1358k: a stored row (same name, previous role and date) still without its conditions has its letter
+    // read again so the text can be filled; stored text is never overwritten (see the update below).
+    const byKey = new Map((existing || []).map((r) => [`${r.person_name}|${r.previous_role}|${String(r.approval_date).slice(0, 10)}`, r]));
+    const fill = rows
+      .map((r) => ({ r, row: byKey.get(`${r.person_name}|${r.previous_role}|${r.approval_date}`) }))
+      .filter((x) => x.row && x.row.conditions == null);
 
-    // Enrich each fresh row from its advice letter(s).
-    for (const r of fresh) {
+    // Enrich each fresh row, and each row to fill, from its advice letter(s).
+    for (const r of [...fresh, ...fill.map((x) => x.r)]) {
       const descs: string[] = [], conds: string[] = [];
       for (const letterUrl of r.urls) {
         try {
@@ -137,6 +150,26 @@ async function GET_impl(req: Request) {
       r.conditions = [...new Set(conds)].join('  ') || null;
     }
 
+    const fills = fill.filter((x) => x.r.conditions).map((x) => ({
+      id: x.row!.id as number, person_name: x.r.person_name, approval_date: x.r.approval_date, urls: x.r.urls,
+      conditions: x.r.conditions, description: x.row!.description == null ? x.r.description : undefined,
+    }));
+    if (dry) {
+      return NextResponse.json({ ok: true, dry: true, parsed: rows.length, newRows: fresh.length, new: fresh,
+        toFill: fill.length, wouldFill: fills.length, fills });
+    }
+    // Fill only where the stored value is still NULL (.is(..., null) in the WHERE), so stored text is never
+    // overwritten; description is set only when it too is NULL. The data_history trigger keeps the old row.
+    let filled = 0;
+    for (const f of fills) {
+      const { data: c, error } = await supabase.from('revolving_door')
+        .update({ conditions: f.conditions }).eq('id', f.id).is('conditions', null).select('id');
+      if (!error) filled += (c ?? []).length;
+      if (f.description) {
+        await supabase.from('revolving_door').update({ description: f.description }).eq('id', f.id).is('description', null);
+      }
+    }
+
     let inserted = 0;
     const payload = fresh.map(({ urls, ...rest }) => rest);
     for (let i = 0; i < payload.length; i += 100) {
@@ -147,8 +180,8 @@ async function GET_impl(req: Request) {
         .select('person_name'); // A16: only the rows really inserted come back (duplicates are skipped)
       if (!error) inserted += (added ?? []).length;
     }
-    if (inserted > 0) refreshTables('revolving_door'); // A16: only after new rows
-    return NextResponse.json({ ok: true, parsed: rows.length, newRows: fresh.length, inserted, syncedAt: new Date().toISOString() });
+    if (inserted > 0 || filled > 0) refreshTables('revolving_door'); // A16: only after new or filled rows
+    return NextResponse.json({ ok: true, parsed: rows.length, newRows: fresh.length, inserted, toFill: fill.length, filled, syncedAt: new Date().toISOString() });
   } catch (err) {
     if (isPoliteStop(err)) throw err; // a 429 or the time budget: stop cleanly (lib/sync-budget.ts)
     return NextResponse.json({ ok: false, error: (err as Error).message }, { status: 500 });
