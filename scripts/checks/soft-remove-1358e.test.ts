@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { writeLordsDivision } from '../../lib/lords-votes';
 import { writeEdm } from '../../lib/edms';
 import { writePetitionChanges } from '../../lib/petitions';
-import { diffRows } from '../../lib/mark-gone';
+import { diffRows, massMark } from '../../lib/mark-gone';
 import { replaceRowsMarking } from '../../lib/replace-rows';
 import { writeSnapshot } from '../../lib/school-inspections';
 
@@ -99,4 +99,13 @@ test('schools: closed schools marked gone (not deleted); upserts clear gone_at',
   const mark = calls.find((c) => c.table === t && c.ops[0][0] === 'update')!;
   assert.deepEqual(mark.ops.find(([m]) => m === 'neq')![1], ['snapshot_date', '2026-12-01']);
   assert.deepEqual(mark.ops.find(([m]) => m === 'is')![1], ['gone_at', null]);
+});
+
+test('mass-mark guard: over 10 per cent (and at least 5) refuses; replaceRowsMarking writes nothing then', async () => {
+  assert.equal(massMark(21521, 2153), true); assert.equal(massMark(21521, 2152), false);
+  assert.equal(massMark(12, 1), false); assert.equal(massMark(12, 4), false); assert.equal(massMark(40, 5), true);
+  const stored = Array.from({ length: 20 }, (_, i) => ({ id: i + 1, donor: `D${i}` }));
+  const { db, calls } = fakeDb({ ministers_hospitality: stored });
+  await assert.rejects(replaceRowsMarking(db, 'ministers_hospitality', { col: 'source_publication_slug', val: 's' }, stored.map((r) => ({ donor: r.donor + 'x' })), ['donor']), /over 10 per cent/);
+  assert.deepEqual(ops(calls, 'ministers_hospitality').filter((m) => m !== 'select' && m !== 'eq' && m !== 'is' && m !== 'gt' && m !== 'order' && m !== 'limit'), []);
 });

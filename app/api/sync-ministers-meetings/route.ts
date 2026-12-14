@@ -9,7 +9,7 @@ import { mpsForMinisterNames } from '@/lib/mp-nightly';
 import { noteChanged } from '@/lib/refresh-count';
 import { refreshTables } from '@/lib/source-tags';
 import { SyncBudget, politeFetch, isPoliteStop } from '@/lib/sync-budget';
-import { diffRows, type StoredRow } from '@/lib/mark-gone';
+import { diffRows, massMark, type StoredRow } from '@/lib/mark-gone';
 
 // Every column this sync writes from the source (MeetingRow plus the department): a stored row equal on all of them is the
 // same published meeting and is kept as it is (ENTRY 1358f).
@@ -131,8 +131,15 @@ async function GET_impl(req: Request) {
     const before = byMinister(stored), after = byMinister(allRows as unknown as Record<string, unknown>[]);
     const changedMinisters = [...new Set([...before.keys(), ...after.keys()])].filter((k) => JSON.stringify(before.get(k) ?? []) !== JSON.stringify(after.get(k) ?? []));
     const changedMps = await mpsForMinisterNames(supabase, changedMinisters);
+    // ENTRY 1358f (owner rule 1358c: no deletes). There is no natural unique key on a published meeting, so the stored
+    // current rows are compared with the fresh ones on every column the sync writes (lib/mark-gone.ts): unchanged rows stay
+    // (with their enrichment), new rows are inserted, and only then are the rows the source no longer lists MARKED gone.
+    const { goneIds, toInsert } = diffRows(stored, allRows as unknown as Record<string, unknown>[], MATCH_COLS);
+    if (massMark(stored.length, goneIds.length)) {
+      return NextResponse.json({ ok: false, parsed: allRows.length, stored: stored.length, would_mark_gone: goneIds.length, would_insert: toInsert.length, note: 'more than 10 per cent of the current rows would be marked gone: nothing written (mass-mark guard)', perDept }, { status: 500 });
+    }
     if (dry || changedMinisters.length === 0) {
-      return NextResponse.json({ ok: true, partial: false, parsed: allRows.length, inserted: 0, unchanged: changedMinisters.length === 0, ministers_changed: changedMinisters.length, mps_changed: changedMps.length, ...(dry ? { dry_run: true } : {}), perDept });
+      return NextResponse.json({ ok: true, partial: false, parsed: allRows.length, inserted: 0, unchanged: changedMinisters.length === 0, ministers_changed: changedMinisters.length, mps_changed: changedMps.length, would_insert: toInsert.length, would_mark_gone: goneIds.length, ...(dry ? { dry_run: true } : {}), perDept });
     }
 
     // Write only if there is clearly time to finish.
@@ -141,10 +148,6 @@ async function GET_impl(req: Request) {
       return NextResponse.json({ ok: true, partial: true, stopped_by: 'not enough time left to write', parsed: allRows.length, inserted: 0, note: 'table untouched', perDept });
     }
 
-    // ENTRY 1358f (owner rule 1358c: no deletes). There is no natural unique key on a published meeting, so the stored
-    // current rows are compared with the fresh ones on every column the sync writes (lib/mark-gone.ts): unchanged rows stay
-    // (with their enrichment), new rows are inserted, and only then are the rows the source no longer lists MARKED gone.
-    const { goneIds, toInsert } = diffRows(stored, allRows as unknown as Record<string, unknown>[], MATCH_COLS);
     let inserted = 0;
     let insertError: string | null = null;
     for (let i = 0; i < toInsert.length; i += WRITE_BATCH) {

@@ -7,7 +7,7 @@
 // inserted are removed again and the old rows stay; if the delete fails, the error is raised (the group briefly holds
 // both sets, never none). Every failure throws a ReplaceRowsError, so the caller can answer 500.
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { diffRows, type StoredRow } from './mark-gone';
+import { diffRows, massMark, type StoredRow } from './mark-gone';
 
 export class ReplaceRowsError extends Error {}
 
@@ -76,6 +76,7 @@ export async function replaceRowsMarking(
     last = page[page.length - 1].id;
   }
   const { keepIds, goneIds, toInsert } = diffRows(stored, rows, cols);
+  if (massMark(stored.length, goneIds.length)) throw new ReplaceRowsError(`${table} ${match.col}=${match.val}: ${goneIds.length} of ${stored.length} current rows would be marked gone (over 10 per cent): nothing written`);
   const added: number[] = [];
   for (let i = 0; i < toInsert.length; i += BATCH) {
     const { data, error } = await db.from(table).insert(toInsert.slice(i, i + BATCH)).select('id');
