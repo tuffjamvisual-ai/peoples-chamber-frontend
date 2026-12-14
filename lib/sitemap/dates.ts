@@ -78,7 +78,7 @@ async function readPeerLastVotes(): Promise<[number, string][]> {
   let group: number[] = [], size = 0;
   const flush = async () => {
     if (!group.length) return;
-    const { data: votes, error: e } = await supabase.from('lords_division_votes').select('division_id, member_id').in('division_id', group).limit(1000);
+    const { data: votes, error: e } = await supabase.from('lords_division_votes').select('division_id, member_id').is('gone_at', null).in('division_id', group).limit(1000);
     if (e) throw new Error(`sitemap lords votes: ${e.message}`);
     const rows = (votes ?? []) as { division_id: number; member_id: number }[];
     if (rows.length >= 1000) throw new Error('sitemap lords votes: a group reached the 1,000 row limit');

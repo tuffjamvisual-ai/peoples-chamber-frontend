@@ -296,19 +296,21 @@ export async function writeLordsDivision(
   for (let i = 0; i < votes.length; i += 500) {
     const { error } = await db
       .from('lords_division_votes')
-      .upsert(votes.slice(i, i + 500), { onConflict: 'division_id,member_id' });
+      .upsert(votes.slice(i, i + 500).map((v) => ({ ...v, gone_at: null })), { onConflict: 'division_id,member_id' });
     if (error) throw new Error(`lords_division_votes upsert ${id}: ${error.message}`);
   }
 
-  // Remove any vote row no longer in the source (Parliament corrected the
-  // record). Member ids are integers, so the in-list is safe.
+  // A vote row no longer in the source (Parliament corrected the record) is MARKED gone (gone_at), not deleted:
+  // ENTRY 1358e(4) (owner rule 1358c, 14 Dec 2026: no deletes). Pages read only rows with gone_at null; a vote that comes back is upserted above with gone_at null.
+  // Member ids are integers, so the in-list is safe.
   if (votes.length > 0) {
     const ids = votes.map((v) => v.member_id).join(',');
     const { error: delErr } = await db
       .from('lords_division_votes')
-      .delete()
+      .update({ gone_at: new Date().toISOString() })
       .eq('division_id', id)
+      .is('gone_at', null)
       .not('member_id', 'in', `(${ids})`);
-    if (delErr) throw new Error(`stale vote delete ${id}: ${delErr.message}`);
+    if (delErr) throw new Error(`stale vote mark ${id}: ${delErr.message}`);
   }
 }

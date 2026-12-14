@@ -216,16 +216,19 @@ export async function writeEdm(
   for (let i = 0; i < signatures.length; i += 500) {
     const { error } = await db
       .from('early_day_motion_signatures')
-      .upsert(signatures.slice(i, i + 500), { onConflict: 'edm_id,member_id' });
+      .upsert(signatures.slice(i, i + 500).map((s) => ({ ...s, gone_at: null })), { onConflict: 'edm_id,member_id' });
     if (error) throw new Error(`early_day_motion_signatures upsert ${id}: ${error.message}`);
   }
 
-  // Remove signature rows no longer in the source. Member ids are
-  // integers, so the in-list is safe. A motion with no signatures at all
-  // clears every row for it.
-  const del = db.from('early_day_motion_signatures').delete().eq('edm_id', id);
-  const { error: dErr } = signatures.length > 0
-    ? await del.not('member_id', 'in', `(${signatures.map((s) => s.member_id).join(',')})`)
-    : await del;
-  if (dErr) throw new Error(`stale signature delete ${id}: ${dErr.message}`);
+  // A signature row no longer in the source is MARKED gone (gone_at), not deleted: ENTRY 1358e(4) (owner rule 1358c, 14 Dec 2026: no deletes). Pages read
+  // only rows with gone_at null; a signature that comes back is upserted above with gone_at null. Member ids are integers,
+  // so the in-list is safe. A motion the source lists with NO signatures at all marks nothing (it used to clear every row):
+  // withdrawn names stay listed with is_withdrawn, so an empty list is far more likely a fault than a real change.
+  if (signatures.length === 0) return;
+  const { error: dErr } = await db.from('early_day_motion_signatures')
+    .update({ gone_at: new Date().toISOString() })
+    .eq('edm_id', id)
+    .is('gone_at', null)
+    .not('member_id', 'in', `(${signatures.map((s) => s.member_id).join(',')})`);
+  if (dErr) throw new Error(`stale signature mark ${id}: ${dErr.message}`);
 }

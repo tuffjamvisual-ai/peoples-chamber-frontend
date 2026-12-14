@@ -30,7 +30,7 @@ export type ConstituencyCounts = { name: string | null; counts: Record<number, n
 
 // One constituency's signatures on each petition, for /petitions?constituency=<code>, from the MP page's link.
 export const petitionsInConstituency = cacheUnlessSkipped(async (gss: string): Promise<ConstituencyCounts> => {
-  const { data, error } = await cachedQuery(['q:lib/petition-pages.ts:ee682d17d7', JSON.stringify([gss])], tableTags('petition_constituency_signatures'), () => db.from('petition_constituency_signatures').select('petition_id, signature_count, constituency_name').eq('constituency_gss_code', gss).limit(5000));
+  const { data, error } = await cachedQuery(['q:lib/petition-pages.ts:ee682d17d7', JSON.stringify([gss])], tableTags('petition_constituency_signatures'), () => db.from('petition_constituency_signatures').select('petition_id, signature_count, constituency_name').is('gone_at', null).eq('constituency_gss_code', gss).limit(5000));
   if (error) throw new Error(`petitions in ${gss}: ${error.message}`);
   const rows = (data ?? []) as { petition_id: number; signature_count: number; constituency_name: string }[];
   return { name: rows[0]?.constituency_name ?? null, counts: Object.fromEntries(rows.map((r) => [Number(r.petition_id), r.signature_count])) };
@@ -55,7 +55,7 @@ export type PetitionConstituency = { gss: string; name: string; count: number; m
 // Every constituency with a signature, most signed first, with its current MP's id.
 export async function petitionConstituencies(id: number): Promise<PetitionConstituency[]> {
   const [{ data, error }, { data: mps, error: mpErr }] = await Promise.all([
-    cachedQuery(['q:lib/petition-pages.ts:ab8068ac17', JSON.stringify([id])], tableTags('petition_constituency_signatures'), () => db.from('petition_constituency_signatures').select('constituency_gss_code, constituency_name, signature_count').eq('petition_id', id).order('signature_count', { ascending: false }).order('constituency_name').limit(1000)),
+    cachedQuery(['q:lib/petition-pages.ts:ab8068ac17', JSON.stringify([id])], tableTags('petition_constituency_signatures'), () => db.from('petition_constituency_signatures').select('constituency_gss_code, constituency_name, signature_count').is('gone_at', null).eq('petition_id', id).order('signature_count', { ascending: false }).order('constituency_name').limit(1000)),
     cachedQuery(['q:lib/petition-pages.ts:ca4d57ddf5'], tableTags('mps'), () => db.from('mps').select('member_id, constituency_gss_code').eq('current_member', true).not('constituency_gss_code', 'is', null).limit(1000)),
   ]);
   if (error) throw new Error(`petition ${id} constituencies: ${error.message}`);
@@ -81,7 +81,7 @@ export type MpPetitionsTop = { petitions: { id: number; title: string; here: num
 // counts were checked; the Petitions tab and /petitions?constituency= stay current.
 async function topPetitionsInConstituencyRead(gss: string): Promise<MpPetitionsTop> {
   const { data, error } = await cachedQuery(['q:lib/petition-pages.ts:5360d5d08d:tie', JSON.stringify([gss])], tableTags('petition_constituency_signatures'), () => db.from('petition_constituency_signatures')
-    .select('petition_id, signature_count, petitions(action, signature_count, state, checked_at)')
+    .select('petition_id, signature_count, petitions(action, signature_count, state, checked_at)').is('gone_at', null)
     .eq('constituency_gss_code', gss).order('signature_count', { ascending: false }).order('petition_id', { ascending: false }).limit(5));
   if (error) throw new Error(`top petitions ${gss}: ${error.message}`);
   type Row = { petition_id: number; signature_count: number; petitions: { action: string; signature_count: number; state: string; checked_at: string | null } | null };

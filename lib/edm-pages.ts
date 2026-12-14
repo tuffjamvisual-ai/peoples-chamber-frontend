@@ -40,7 +40,7 @@ export const allEdms = unstable_cache(async (): Promise<{ rows: EdmListRow[]; se
 export const memberEdmIds = cacheUnlessSkipped(async (memberId: number): Promise<{ tabled: number[]; signed: number[] }> => {
   const [tabled, signed] = await Promise.all([
     pages<{ id: number }>((f, t) => db.from('early_day_motions').select('id').eq('primary_sponsor_id', memberId).order('id').range(f, t), 'motions tabled'),
-    pages<{ edm_id: number }>((f, t) => db.from('early_day_motion_signatures').select('edm_id').eq('member_id', memberId).eq('is_withdrawn', false).order('edm_id').range(f, t), 'motions signed'),
+    pages<{ edm_id: number }>((f, t) => db.from('early_day_motion_signatures').select('edm_id').is('gone_at', null).eq('member_id', memberId).eq('is_withdrawn', false).order('edm_id').range(f, t), 'motions signed'),
   ]);
   return { tabled: tabled.map((r) => r.id), signed: signed.map((r) => r.edm_id) };
 }, ['edms-of-member'], { tags: [EDMS_TAG], revalidate: false }); // F04 batch 1 (A16): no timer; refreshed by its tag
@@ -58,7 +58,7 @@ export type LinkedEdm = { id: number; uin_with_suffix: string | null; title: str
 
 export async function edmDetail(edm: Edm) {
   const [sigs, amendments, parent] = await Promise.all([
-    cachedQuery(['q:lib/edm-pages.ts:61756acb96', JSON.stringify([edm.id])], tableTags('early_day_motion_signatures'), () => db.from('early_day_motion_signatures').select('member_id, member_name, party, sponsoring_order, signed_at, is_withdrawn, withdrawn_at').eq('edm_id', edm.id).limit(2000)),
+    cachedQuery(['q:lib/edm-pages.ts:61756acb96', JSON.stringify([edm.id])], tableTags('early_day_motion_signatures'), () => db.from('early_day_motion_signatures').select('member_id, member_name, party, sponsoring_order, signed_at, is_withdrawn, withdrawn_at').is('gone_at', null).eq('edm_id', edm.id).limit(2000)),
     cachedQuery(['q:lib/edm-pages.ts:8dde86a3ec', JSON.stringify([edm.id])], tableTags('early_day_motions'), () => db.from('early_day_motions').select('id, uin_with_suffix, title').eq('amendment_to_motion_id', edm.id).order('id').limit(100)),
     edm.amendment_to_motion_id ? cachedQuery(['q:lib/edm-pages.ts:2ff369927b', JSON.stringify([edm.amendment_to_motion_id])], tableTags('early_day_motions'), () => db.from('early_day_motions').select('id, uin_with_suffix, title').eq('id', edm.amendment_to_motion_id).maybeSingle()) : Promise.resolve({ data: null, error: null }),
   ]);
@@ -83,7 +83,7 @@ export const edmSitemapRows = unstable_cache(async (): Promise<{ id: number; las
   const { rows } = await allEdms();
   const big = new Set(rows.filter((r) => r.signature_count >= 10).map((r) => r.id));
   const latest = new Map<number, string>();
-  const sigs = await pages<{ edm_id: number; signed_at: string | null }>((f, t) => db.from('early_day_motion_signatures').select('edm_id, signed_at').eq('is_withdrawn', false).order('edm_id').order('member_id').range(f, t), 'motion signatures');
+  const sigs = await pages<{ edm_id: number; signed_at: string | null }>((f, t) => db.from('early_day_motion_signatures').select('edm_id, signed_at').is('gone_at', null).eq('is_withdrawn', false).order('edm_id').order('member_id').range(f, t), 'motion signatures');
   for (const s of sigs) if (s.signed_at && big.has(s.edm_id) && s.signed_at > (latest.get(s.edm_id) ?? '')) latest.set(s.edm_id, s.signed_at);
   return rows.filter((r) => big.has(r.id)).map((r) => ({ id: r.id, last: latest.get(r.id) ?? r.date_tabled }));
 }, ['edms-sitemap'], { tags: [EDMS_TAG], revalidate: false }); // F04 batch 1 (A16): no timer; refreshed by its tag
@@ -94,7 +94,7 @@ export type MpEdmsTop = { tabled: LinkedEdm[]; signed: LinkedEdm[] };
 export async function latestEdmsForMp(memberId: number): Promise<MpEdmsTop> {
   const [tabled, signed] = await Promise.all([
     cachedQuery(['q:lib/edm-pages.ts:719bd24d93', JSON.stringify([memberId])], tableTags('early_day_motions'), () => db.from('early_day_motions').select('id, uin_with_suffix, title').eq('primary_sponsor_id', memberId).order('date_tabled', { ascending: false }).order('id', { ascending: false }).limit(5)),
-    cachedQuery(['q:lib/edm-pages.ts:aa49590eb6:tie', JSON.stringify([memberId])], tableTags('early_day_motion_signatures'), () => db.from('early_day_motion_signatures').select('edm_id, early_day_motions(uin_with_suffix, title, primary_sponsor_id)').eq('member_id', memberId).eq('is_withdrawn', false).order('signed_at', { ascending: false }).order('edm_id', { ascending: false }).limit(15)),
+    cachedQuery(['q:lib/edm-pages.ts:aa49590eb6:tie', JSON.stringify([memberId])], tableTags('early_day_motion_signatures'), () => db.from('early_day_motion_signatures').select('edm_id, early_day_motions(uin_with_suffix, title, primary_sponsor_id)').is('gone_at', null).eq('member_id', memberId).eq('is_withdrawn', false).order('signed_at', { ascending: false }).order('edm_id', { ascending: false }).limit(15)),
   ]);
   if (tabled.error) throw new Error(`motions tabled by ${memberId}: ${tabled.error.message}`);
   if (signed.error) throw new Error(`motions signed by ${memberId}: ${signed.error.message}`);

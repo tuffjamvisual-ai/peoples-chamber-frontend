@@ -37,7 +37,7 @@ export const loadMpPetitions = cacheUnlessSkipped(async (memberId: number): Prom
   if (!gss) return { petitions: [], checkedOn };
   const { data, error } = await supabase
     .from('petition_constituency_signatures')
-    .select('petition_id, signature_count, rank_in_petition, petitions(action, state, signature_count, constituency_count, opened_at, closed_at, government_response_at, debated_on, url)')
+    .select('petition_id, signature_count, rank_in_petition, petitions(action, state, signature_count, constituency_count, opened_at, closed_at, government_response_at, debated_on, url)').is('gone_at', null)
     .eq('constituency_gss_code', gss)
     .order('signature_count', { ascending: false }).order('petition_id', { ascending: false })
     .limit(PETITIONS_SHOWN);

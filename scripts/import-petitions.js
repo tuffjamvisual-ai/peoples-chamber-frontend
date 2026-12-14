@@ -180,7 +180,7 @@ async function writePetition({ petition, constRows }) {
     const batch = constRows.slice(i, i + 500);
     const { error } = await supabase
       .from('petition_constituency_signatures')
-      .upsert(batch, { onConflict: 'petition_id,constituency_gss_code' });
+      .upsert(batch.map((r) => ({ ...r, gone_at: null })), { onConflict: 'petition_id,constituency_gss_code' });
     if (error) throw new Error(`constituency upsert ${petition.id}: ${error.message}`);
   }
 
@@ -195,10 +195,11 @@ async function writePetition({ petition, constRows }) {
     }
     const { error: dErr } = await supabase
       .from('petition_constituency_signatures')
-      .delete()
+      .update({ gone_at: new Date().toISOString() }) // ENTRY 1358e(4) (owner rule 1358c, 14 Dec 2026: no deletes): marked gone, not deleted
       .eq('petition_id', petition.id)
+      .is('gone_at', null)
       .not('constituency_gss_code', 'in', `(${codes.join(',')})`);
-    if (dErr) throw new Error(`stale constituency delete ${petition.id}: ${dErr.message}`);
+    if (dErr) throw new Error(`stale constituency mark ${petition.id}: ${dErr.message}`);
   }
 }
 

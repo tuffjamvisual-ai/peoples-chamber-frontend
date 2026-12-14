@@ -82,7 +82,7 @@ export async function peerActivityCounts(db: SupabaseClient, memberId: number): 
     return r.count ?? 0;
   };
   const key = JSON.stringify([memberId]);
-  const votes = count('lords_division_votes', await cachedQuery(['q:lib/lords.ts:activity-votes', key], tableTags('lords_division_votes'), () => db.from('lords_division_votes').select('division_id', { count: 'exact', head: true }).eq('member_id', memberId)));
+  const votes = count('lords_division_votes', await cachedQuery(['q:lib/lords.ts:activity-votes', key], tableTags('lords_division_votes'), () => db.from('lords_division_votes').select('division_id', { count: 'exact', head: true }).is('gone_at', null).eq('member_id', memberId)));
   if (votes) return { votes, questions: 0, interests: 0 };
   const interests = count('peer_registered_interests', await cachedQuery(['q:lib/lords.ts:activity-interests', key], tableTags('peer_registered_interests'), () => db.from('peer_registered_interests').select('interest_id', { count: 'exact', head: true }).eq('member_id', memberId).eq('is_current', true)));
   if (interests) return { votes, questions: 0, interests };
@@ -93,7 +93,7 @@ export async function peerActivityCounts(db: SupabaseClient, memberId: number): 
 // Votes since the first stored division (a peer votes in at most every division, 446 on 3 Nov 2026, so one read).
 export async function peerVoting(db: SupabaseClient, memberId: number, recentCount = 10): Promise<LordsVoting> {
   const [votesRes, divCountRes, firstRes] = await Promise.all([
-    cachedQuery(['q:lib/lords.ts:3d2a3624e1', JSON.stringify([memberId])], tableTags('lords_division_votes'), () => db.from('lords_division_votes').select('division_id, vote').eq('member_id', memberId).range(0, 1999)),
+    cachedQuery(['q:lib/lords.ts:3d2a3624e1', JSON.stringify([memberId])], tableTags('lords_division_votes'), () => db.from('lords_division_votes').select('division_id, vote').is('gone_at', null).eq('member_id', memberId).range(0, 1999)),
     cachedQuery(['q:lib/lords.ts:25dc7cb381'], tableTags('lords_divisions'), () => db.from('lords_divisions').select('division_id', { count: 'exact', head: true })),
     cachedQuery(['q:lib/lords.ts:689cfb88f2'], tableTags('lords_divisions'), () => db.from('lords_divisions').select('division_date').order('division_date', { ascending: true }).limit(1)),
   ]);

@@ -469,7 +469,7 @@ export async function buildMainEntries(): Promise<MetadataRoute.Sitemap> {
     };
     await drop('peer_registered_interests', 'member_id', (q) => q.eq('is_current', true));
     await drop('parliament_written_questions', 'asking_member_id', (q) => q.eq('house', 'Lords'));
-    await drop('lords_division_votes', 'member_id', (q) => q);
+    await drop('lords_division_votes', 'member_id', (q) => q.is('gone_at', null)); // ENTRY 1358e(4): marked-gone votes are not activity
     return left;
   })().catch((e) => { console.error(`sitemap: peers with no activity not checked (${e instanceof Error ? e.message : String(e)})`); return new Set<number>(); });
   // Each peer's most recent Lords vote (Cowork ENTRY 531, the MP pages' rule; votes held from 4 Sep 2024). A peer with no

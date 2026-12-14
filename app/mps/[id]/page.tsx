@@ -475,7 +475,7 @@ export default async function MPMagazineProfile({ params }: PageProps) {
   // tab loads them from /api/mps/[id]/petitions when opened, and this page (kept for a week) holds none.
   const pPetitions: Promise<boolean> = constituencyGss
     ? withTimeout(
-        Promise.resolve(cachedQuery(['q:app/mps/[id]/page.tsx:b8aaf1a16f', JSON.stringify([constituencyGss])], [mpTag(memberId), MP_PAGES_TAG, 'mp-petitions'], () => supabase.from('petition_constituency_signatures').select('petition_id').eq('constituency_gss_code', constituencyGss).limit(1))),
+        Promise.resolve(cachedQuery(['q:app/mps/[id]/page.tsx:b8aaf1a16f', JSON.stringify([constituencyGss])], [mpTag(memberId), MP_PAGES_TAG, 'mp-petitions'], () => supabase.from('petition_constituency_signatures').select('petition_id').is('gone_at', null).eq('constituency_gss_code', constituencyGss).limit(1))),
         5000,
       ).then((r) => (r.data ?? []).length > 0).catch(() => false)
     : Promise.resolve(false);
@@ -519,7 +519,7 @@ export default async function MPMagazineProfile({ params }: PageProps) {
         .limit(EDMS_FETCHED)),
       cachedQuery(['q:app/mps/[id]/page.tsx:7434e89171:tie', JSON.stringify([memberId, EDMS_FETCHED])], [mpTag(memberId), MP_PAGES_TAG], () => supabase
         .from('early_day_motion_signatures')
-        .select('edm_id, sponsoring_order, signed_at, early_day_motions(title, uin_with_suffix, date_tabled, signature_count, status, is_prayer, amendment_to_motion_id)', { count: 'exact' })
+        .select('edm_id, sponsoring_order, signed_at, early_day_motions(title, uin_with_suffix, date_tabled, signature_count, status, is_prayer, amendment_to_motion_id)', { count: 'exact' }).is('gone_at', null)
         .eq('member_id', memberId)
         .eq('is_withdrawn', false)
         .gt('sponsoring_order', 1)

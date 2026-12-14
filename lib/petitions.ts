@@ -162,13 +162,13 @@ export async function writePetitionRows(
     const batch = constRows.slice(i, i + 500);
     const { error } = await db
       .from('petition_constituency_signatures')
-      .upsert(batch, { onConflict: 'petition_id,constituency_gss_code' });
+      .upsert(batch.map((r) => ({ ...r, gone_at: null })), { onConflict: 'petition_id,constituency_gss_code' });
     if (error) throw new Error(`constituency upsert ${id}: ${error.message}`);
   }
 
-  // Remove any constituency row no longer in the source (e.g. the petitions
-  // site removed invalid signatures and a constituency fell to zero). ONS
-  // codes are alphanumeric only, so they are safe inside the in-list.
+  // A constituency row no longer in the source (e.g. the petitions site removed invalid signatures and a constituency fell
+  // to zero) is MARKED gone (gone_at), not deleted: ENTRY 1358e(4) (owner rule 1358c, 14 Dec 2026: no deletes). Pages read only rows with gone_at null; a row
+  // that comes back is upserted above with gone_at null. ONS codes are alphanumeric only, so they are safe in the in-list.
   if (constRows.length > 0) {
     const codes = constRows.map((r) => r.constituency_gss_code);
     if (codes.some((c) => !/^[A-Z0-9]+$/.test(c))) {
@@ -176,10 +176,11 @@ export async function writePetitionRows(
     }
     const { error: dErr } = await db
       .from('petition_constituency_signatures')
-      .delete()
+      .update({ gone_at: new Date().toISOString() })
       .eq('petition_id', id)
+      .is('gone_at', null)
       .not('constituency_gss_code', 'in', `(${codes.join(',')})`);
-    if (dErr) throw new Error(`stale constituency delete ${id}: ${dErr.message}`);
+    if (dErr) throw new Error(`stale constituency mark ${id}: ${dErr.message}`);
   }
 }
 
@@ -210,7 +211,7 @@ export async function writePetitionChanges(
   const petitionCols = Object.keys(petition).filter((k) => k !== 'synced_at' && k !== 'updated_at');
   const [{ data: oldP, error: pe }, { data: oldC, error: ce }] = await Promise.all([
     db.from('petitions').select(petitionCols.join(', ')).eq('id', id).maybeSingle(),
-    db.from('petition_constituency_signatures').select(`constituency_gss_code, ${CONST_COLS.join(', ')}`).eq('petition_id', id).limit(5000),
+    db.from('petition_constituency_signatures').select(`constituency_gss_code, ${CONST_COLS.join(', ')}`).eq('petition_id', id).is('gone_at', null).limit(5000),
   ]);
   if (pe || ce) throw new Error(`petition ${id} read: ${(pe ?? ce)!.message}`);
   const old = oldP as Record<string, unknown> | null;
@@ -227,13 +228,14 @@ export async function writePetitionChanges(
       if (error) throw new Error(`petitions upsert ${id}: ${error.message}`);
     }
     for (let i = 0; i < changedRows.length; i += 500) {
-      const { error } = await db.from('petition_constituency_signatures').upsert(changedRows.slice(i, i + 500), { onConflict: 'petition_id,constituency_gss_code' });
+      const { error } = await db.from('petition_constituency_signatures').upsert(changedRows.slice(i, i + 500).map((r) => ({ ...r, gone_at: null })), { onConflict: 'petition_id,constituency_gss_code' });
       if (error) throw new Error(`constituency upsert ${id}: ${error.message}`);
     }
     if (stale.length) {
       if (stale.some((c) => !/^[A-Z0-9]+$/.test(c))) throw new Error(`Unexpected constituency code format on petition ${id}`);
-      const { error } = await db.from('petition_constituency_signatures').delete().eq('petition_id', id).in('constituency_gss_code', stale);
-      if (error) throw new Error(`stale constituency delete ${id}: ${error.message}`);
+      // ENTRY 1358e(4) (owner rule 1358c, 14 Dec 2026: no deletes): marked gone, not deleted (a gone row is not read above, so one that returns counts as changed).
+      const { error } = await db.from('petition_constituency_signatures').update({ gone_at: new Date().toISOString() }).eq('petition_id', id).is('gone_at', null).in('constituency_gss_code', stale);
+      if (error) throw new Error(`stale constituency mark ${id}: ${error.message}`);
     }
   }
   return { changedGss, written: (petitionChanged ? 1 : 0) + changedRows.length };

@@ -77,7 +77,7 @@ async function GET_impl(req: Request) {
   async function noteChangedMps(id: number, built: ReturnType<typeof buildEdmRows>) {
     const [{ data: oldEdm }, { data: oldSigs }] = await Promise.all([
       supabase.from('early_day_motions').select(`primary_sponsor_id, motion_text, statutory_instrument_title, ${SHOWN.join(', ')}`).eq('id', id).maybeSingle(),
-      supabase.from('early_day_motion_signatures').select('member_id, sponsoring_order, signed_at, is_withdrawn, withdrawn_at').eq('edm_id', id),
+      supabase.from('early_day_motion_signatures').select('member_id, sponsoring_order, signed_at, is_withdrawn, withdrawn_at').eq('edm_id', id).is('gone_at', null),
     ]);
     const before = new Map(((oldSigs ?? []) as { member_id: number }[]).map((r) => [r.member_id, r]));
     const after = new Map(built.signatures.map((r) => [r.member_id, r]));
