@@ -87,7 +87,14 @@ export function buildSiteGraph() {
 // The site's official profiles, given on the front page only (ENTRY 1289c, owner, 10 Dec 2026): the X account linked in the
 // footer and the Wikidata item. Same @id as the Organization in buildSiteGraph, so search engines merge the two. Kept out of
 // the site-wide graph on purpose: that graph is in every saved page's head, and changing it would make all of them differ.
-export const ORG_SAME_AS = ['https://x.com/opengovtuk', 'https://www.wikidata.org/wiki/Q142447889'];
+// ENTRY 1406 (owner yes 16 Dec 2026 12:06): adds the Bluesky and Substack profiles (each answered 200 on 16 Dec). Still front page
+// only, for the reason above; Instagram is added only once its page is confirmed in a browser (its robots.txt bars automated checks).
+export const ORG_SAME_AS = [
+  'https://x.com/opengovtuk',
+  'https://bsky.app/profile/opengovt.uk',
+  'https://opengovt.substack.com',
+  'https://www.wikidata.org/wiki/Q142447889',
+];
 export function buildHomeOrganization() {
   return { '@context': 'https://schema.org', '@type': 'Organization', '@id': `${SITE}/#org`, sameAs: ORG_SAME_AS };
 }
@@ -188,7 +195,10 @@ export function buildEditorialArticle(opts: {
     // The piece's own share image (app/editorials/[slug]/opengraph-image.tsx). ENTRY 1011 (2): an array (Google's form), at
     // the versioned address og:image uses (ENTRY 974). Only this 1200 x 630 card: the site has no other ratios to list.
     image: [{ '@type': 'ImageObject', url: opts.imageUrl || `${SITE}/editorials/${opts.slug}/opengraph-image`, width: 1200, height: 630 }],
-    author: opts.authorPerson ? { '@type': 'Person', name: opts.authorPerson } : { '@type': 'Organization', name: opts.author || 'opengovt', url: `${SITE}/` },
+    // ENTRY 1406: the editor's byline links to /editorial-standards, the page that names John Sanders as editor. Other names get no url.
+    author: opts.authorPerson
+      ? { '@type': 'Person', name: opts.authorPerson, ...(opts.authorPerson === 'John Sanders' ? { url: `${SITE}/editorial-standards` } : {}) }
+      : { '@type': 'Organization', name: opts.author || 'opengovt', url: `${SITE}/` },
     publisher: {
       '@type': 'Organization',
       name: 'opengovt',
