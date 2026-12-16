@@ -88,11 +88,13 @@ export function buildSiteGraph() {
 // footer and the Wikidata item. Same @id as the Organization in buildSiteGraph, so search engines merge the two. Kept out of
 // the site-wide graph on purpose: that graph is in every saved page's head, and changing it would make all of them differ.
 // ENTRY 1406 (owner yes 16 Dec 2026 12:06): adds the Bluesky and Substack profiles (each answered 200 on 16 Dec). Still front page
-// only, for the reason above; Instagram is added only once its page is confirmed in a browser (its robots.txt bars automated checks).
+// only, for the reason above. ENTRY 1406b: Instagram added after Cowork confirmed in a browser that it is the site's own account
+// (its robots.txt bars automated checks, so it was not fetched).
 export const ORG_SAME_AS = [
   'https://x.com/opengovtuk',
   'https://bsky.app/profile/opengovt.uk',
   'https://opengovt.substack.com',
+  'https://www.instagram.com/opengovtuk/',
   'https://www.wikidata.org/wiki/Q142447889',
 ];
 export function buildHomeOrganization() {
