@@ -70,7 +70,9 @@
   },
   "/transparency/ministers-meetings": {
    "height": 2139,
-   "timeWords": [],
+   "timeWords": [
+    "present"
+   ],
    "a6": [
     "banner-844x390"
    ]
