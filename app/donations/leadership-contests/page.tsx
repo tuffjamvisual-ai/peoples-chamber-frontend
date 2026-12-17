@@ -16,6 +16,8 @@ import { supabase } from '@/lib/supabase';
 import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
 import { donorPageSlug } from '@/lib/donor-slug';
+import { donorDisplayName } from '@/lib/donor-display-overrides'; // ENTRY 1425e: private donor display list
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 import { readAll } from '@/lib/read-all';
 import { keptOnly } from '@/lib/donation-kept'; // ENTRY 1425: donations the recipient did not keep are not counted
 import AboutThisData from '@/app/components/AboutThisData';
@@ -69,6 +71,7 @@ type Row = {
 };
 
 export default async function LeadershipContestsPage() {
+  await loadDonorDisplayOverrides(); // ENTRY 1425e: names and donor links use the private display list (fails closed)
   await noVercelSave();
   // Every row in a stable order, failing loudly (24 Oct 2026, report 36): lib/read-all.ts. The loop it replaces stopped
   // quietly on an error (showing partial figures) and was ordered only by a column with ties.
@@ -165,7 +168,7 @@ export default async function LeadershipContestsPage() {
                     <td style={{ padding: '6px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 'bold' }}>£{Math.round(cand.total).toLocaleString()}</td>
                     <td style={{ padding: '6px', fontSize: '15px' }}>
                       {cand.topDonor ? (
-                        linkOnce(donorPageSlug(cand.topDonor)) ? <Link href={`/donors/${donorPageSlug(cand.topDonor)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{cand.topDonor}</Link> : <>{cand.topDonor}</>
+                        linkOnce(donorPageSlug(cand.topDonor)) ? <Link href={`/donors/${donorPageSlug(cand.topDonor)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{donorDisplayName(cand.topDonor)}</Link> : <>{donorDisplayName(cand.topDonor)}</>
                       ) : <span ></span>}
                       {cand.topAmount > 0 && <span style={{ fontFamily: 'monospace', marginLeft: '6px' }}>£{Math.round(cand.topAmount).toLocaleString()}</span>}
                     </td>
@@ -199,7 +202,7 @@ export default async function LeadershipContestsPage() {
               <tr key={r.id} style={{ borderBottom: `1px solid ${INK_HAIRLINE}` }}>
                 <td style={{ padding: '6px', fontSize: '15px' }}>
                   {r.donor_name ? (
-                    linkOnce(donorPageSlug(r.donor_name)) ? <Link href={`/donors/${donorPageSlug(r.donor_name)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{r.donor_name}</Link> : <>{r.donor_name}</>
+                    linkOnce(donorPageSlug(r.donor_name)) ? <Link href={`/donors/${donorPageSlug(r.donor_name)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{donorDisplayName(r.donor_name)}</Link> : <>{donorDisplayName(r.donor_name)}</>
                   ) : <span >(unknown)</span>}
                 </td>
                 <td style={{ padding: '6px', fontSize: '15px' }}>{r.recipient_name || ''}</td>

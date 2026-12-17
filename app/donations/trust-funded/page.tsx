@@ -18,6 +18,8 @@ import { supabase } from '@/lib/supabase';
 import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
 import { donorPageSlug } from '@/lib/donor-slug';
+import { donorDisplayName } from '@/lib/donor-display-overrides'; // ENTRY 1425e: private donor display list
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 import { readAll } from '@/lib/read-all';
 import { keptOnly } from '@/lib/donation-kept'; // ENTRY 1425: donations the recipient did not keep are not counted
 import AboutThisData from '@/app/components/AboutThisData';
@@ -52,6 +54,7 @@ type Row = {
 };
 
 export default async function TrustFundedPage() {
+  await loadDonorDisplayOverrides(); // ENTRY 1425e: names and donor links use the private display list (fails closed)
   await noVercelSave();
   // Every row in a stable order, failing loudly (24 Oct 2026, report 36): lib/read-all.ts. The loop it replaces stopped
   // quietly on an error (showing partial figures) and was ordered only by a column with ties.

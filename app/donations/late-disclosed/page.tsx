@@ -22,6 +22,8 @@ import { supabase } from '@/lib/supabase';
 import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
 import { donorPageSlug } from '@/lib/donor-slug';
+import { donorDisplayName } from '@/lib/donor-display-overrides'; // ENTRY 1425e: private donor display list
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 import { ShowAll } from '@/app/components/NoJsPager';
 import { SubFold } from '@/app/components/PhoneFolds';
 import { cachedQuery } from '@/lib/tagged-read';
@@ -52,6 +54,7 @@ type Row = {
 };
 
 export default async function LateDisclosedPage() {
+  await loadDonorDisplayOverrides(); // ENTRY 1425e: names and donor links use the private display list (fails closed)
   await noVercelSave();
   // Worked out in the database (late_disclosed_summary, migration 2026-10-21g; owner's approval, 21 Oct 2026): the page
   // used to read every donation over £1,500 with both dates in pages of 1,000, stopping at 50,000 of the 53,919, and
@@ -150,7 +153,7 @@ export default async function LateDisclosedPage() {
               <tr key={r.id} style={{ borderBottom: `1px solid ${INK_HAIRLINE}` }}>
                 <td style={{ padding: '6px', fontSize: '15px' }}>
                   {r.donor_name ? (
-                    donorPageSlug(r.donor_name) ? <Link href={`/donors/${donorPageSlug(r.donor_name)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{r.donor_name}</Link> : <>{r.donor_name}</>
+                    donorPageSlug(r.donor_name) ? <Link href={`/donors/${donorPageSlug(r.donor_name)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{donorDisplayName(r.donor_name)}</Link> : <>{donorDisplayName(r.donor_name)}</>
                   ) : <span >(unknown)</span>}
                 </td>
                 <td style={{ padding: '6px', fontSize: '15px' }}>{r.recipient_name || ''}</td>

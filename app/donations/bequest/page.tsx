@@ -16,6 +16,8 @@ import { supabase } from '@/lib/supabase';
 import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
 import { donorPageSlug } from '@/lib/donor-slug';
+import { donorDisplayName } from '@/lib/donor-display-overrides'; // ENTRY 1425e: private donor display list
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 import { readAll } from '@/lib/read-all';
 import { keptOnly } from '@/lib/donation-kept'; // ENTRY 1425: donations the recipient did not keep are not counted
 import { ShowAll } from '@/app/components/NoJsPager';
@@ -45,6 +47,7 @@ type Row = {
 };
 
 export default async function BequestPage() {
+  await loadDonorDisplayOverrides(); // ENTRY 1425e: names and donor links use the private display list (fails closed)
   await noVercelSave();
   // Every row in a stable order, failing loudly (24 Oct 2026, report 36): lib/read-all.ts. The loop it replaces stopped
   // quietly on an error (showing partial figures) and was ordered only by a column with ties.
@@ -141,7 +144,7 @@ export default async function BequestPage() {
               <tr key={r.name} style={{ borderBottom: `1px solid ${INK_HAIRLINE}` }}>
                 <td style={{ padding: '6px' }}>{i + 1}</td>
                 <td style={{ padding: '6px' }}>
-                  {donorPageSlug(r.name) ? <Link href={`/donors/${donorPageSlug(r.name)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{r.name}</Link> : <>{r.name}</>}
+                  {donorPageSlug(r.name) ? <Link href={`/donors/${donorPageSlug(r.name)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{donorDisplayName(r.name)}</Link> : <>{donorDisplayName(r.name)}</>}
                 </td>
                 <td style={{ padding: '6px', textAlign: 'right', fontFamily: 'monospace' }}>{r.count}</td>
                 <td style={{ padding: '6px', textAlign: 'right', fontFamily: 'monospace', fontWeight: 'bold' }}>£{Math.round(r.total).toLocaleString()}</td>

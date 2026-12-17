@@ -20,6 +20,8 @@ import { supabase } from '@/lib/supabase';
 import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
 import { donorPageSlug } from '@/lib/donor-slug';
+import { donorDisplayName } from '@/lib/donor-display-overrides'; // ENTRY 1425e: private donor display list
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 import { ShowAll } from '@/app/components/NoJsPager';
 import { tableTags } from '@/lib/source-tags';
 import { readNotKeptRows } from '@/lib/donation-not-kept-rows';
@@ -93,6 +95,7 @@ const loadMatched = unstable_cache(
 );
 
 export default async function ContractorsWhoDonatePage() {
+  await loadDonorDisplayOverrides(); // ENTRY 1425e: names and donor links use the private display list (fails closed)
   await noVercelSave();
   const { matched, totalDonated, totalContractValue, totalContracts, totalFrameworkPlaces } = await loadMatched();
 
@@ -142,7 +145,7 @@ export default async function ContractorsWhoDonatePage() {
               <tr key={m.norm} style={{ borderBottom: `1px solid ${INK_HAIRLINE}` }}>
                 <td style={{ padding: '6px' }}>{i + 1}</td>
                 <td style={{ padding: '6px' }}>
-                  {donorPageSlug(m.displayName) ? <Link href={`/donors/${donorPageSlug(m.displayName)}`} style={{ color: ACCENT, textDecoration: 'underline', fontWeight: 'bold' }}>{m.displayName}</Link> : <>{m.displayName}</>}
+                  {donorPageSlug(m.displayName) ? <Link href={`/donors/${donorPageSlug(m.displayName)}`} style={{ color: ACCENT, textDecoration: 'underline', fontWeight: 'bold' }}>{donorDisplayName(m.displayName)}</Link> : <>{donorDisplayName(m.displayName)}</>}
                 </td>
                 <td style={{ padding: '6px', textAlign: 'right', fontFamily: 'monospace' }}>{m.contracts}</td>
                 <td style={{ padding: '6px', textAlign: 'right', fontFamily: 'monospace' }}>£{Math.round(m.contractValue).toLocaleString()}</td>

@@ -24,6 +24,8 @@ import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
 import { fmtDate } from '@/lib/lobbying';
 import { donorPageSlug } from '@/lib/donor-slug';
+import { donorDisplayName } from '@/lib/donor-display-overrides'; // ENTRY 1425e: private donor display list
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 import { keptOnly } from '@/lib/donation-kept';
 import { readNotKeptRows } from '@/lib/donation-not-kept-rows';
 import { tableTags } from '@/lib/source-tags';
@@ -105,6 +107,7 @@ const loadForeign = unstable_cache(
 );
 
 export default async function ForeignDonationsPage() {
+  await loadDonorDisplayOverrides(); // ENTRY 1425e: names and donor links use the private display list (fails closed)
   await noVercelSave();
   const { foreignCount, totalAll, countries, topSingle } = await loadForeign();
 
@@ -147,7 +150,7 @@ export default async function ForeignDonationsPage() {
                 <td style={{ padding: '6px', textAlign: 'right', fontFamily: 'monospace' }}>{c.count}</td>
                 <td style={{ padding: '6px', fontSize: '15px' }}>
                   {c.topDonor ? (
-                    donorPageSlug(c.topDonor) ? <Link href={`/donors/${donorPageSlug(c.topDonor)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{c.topDonor}</Link> : <>{c.topDonor}</>
+                    donorPageSlug(c.topDonor) ? <Link href={`/donors/${donorPageSlug(c.topDonor)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{donorDisplayName(c.topDonor)}</Link> : <>{donorDisplayName(c.topDonor)}</>
                   ) : <span ></span>}
                 </td>
               </tr>
@@ -175,7 +178,7 @@ export default async function ForeignDonationsPage() {
               <tr key={r.id} style={{ borderBottom: `1px solid ${INK_HAIRLINE}` }}>
                 <td style={{ padding: '6px' }}>
                   {r.donor_name ? (
-                    donorPageSlug(r.donor_name) ? <Link href={`/donors/${donorPageSlug(r.donor_name)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{r.donor_name}</Link> : <>{r.donor_name}</>
+                    donorPageSlug(r.donor_name) ? <Link href={`/donors/${donorPageSlug(r.donor_name)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{donorDisplayName(r.donor_name)}</Link> : <>{donorDisplayName(r.donor_name)}</>
                   ) : <span >(unknown)</span>}
                 </td>
                 <td style={{ padding: '6px', fontSize: '15px' }}>{r.addr_country}</td>

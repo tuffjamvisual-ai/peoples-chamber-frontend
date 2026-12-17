@@ -21,6 +21,8 @@ import { supabase } from '@/lib/supabase';
 import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
 import { donorPageSlug } from '@/lib/donor-slug';
+import { donorDisplayName } from '@/lib/donor-display-overrides'; // ENTRY 1425e: private donor display list
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 import { unitNameToSlug, partyRefs, isNationalUnit } from '@/lib/association-units';
 import { readAllByDateDescId } from '@/lib/read-all';
 import { keptOnly } from '@/lib/donation-kept'; // ENTRY 1425: donations the recipient did not keep are not counted
@@ -140,6 +142,7 @@ const loadConstituencies = unstable_cache(
 );
 
 export default async function ConstituencyDonationsPage() {
+  await loadDonorDisplayOverrides(); // ENTRY 1425e: names and donor links use the private display list (fails closed)
   await noVercelSave();
   const { constituencies, centralTotal, constituencyTotal, rowsTotal } = await loadConstituencies();
 
@@ -189,7 +192,7 @@ export default async function ConstituencyDonationsPage() {
                 <td style={{ padding: '6px', fontSize: '15px' }}>
                   {c.topDonor ? (
                     <>
-                      {donorPageSlug(c.topDonor) ? <Link href={`/donors/${donorPageSlug(c.topDonor)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{c.topDonor}</Link> : <>{c.topDonor}</>}
+                      {donorPageSlug(c.topDonor) ? <Link href={`/donors/${donorPageSlug(c.topDonor)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{donorDisplayName(c.topDonor)}</Link> : <>{donorDisplayName(c.topDonor)}</>}
                       <span style={{ fontFamily: 'monospace', marginLeft: '6px' }}>£{Math.round(c.topAmount).toLocaleString()}</span>
                     </>
                   ) : <span ></span>}

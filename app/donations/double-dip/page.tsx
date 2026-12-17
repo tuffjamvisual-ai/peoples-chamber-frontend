@@ -25,6 +25,8 @@ import { supabase } from '@/lib/supabase';
 import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
 import { donorPageSlug } from '@/lib/donor-slug';
+import { donorDisplayName } from '@/lib/donor-display-overrides'; // ENTRY 1425e: private donor display list
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 import { displayMpName } from '@/lib/mp-name';
 import { readAll, readAllById } from '@/lib/read-all';
 import { keptOnly } from '@/lib/donation-kept'; // ENTRY 1425: donations the recipient did not keep are not counted
@@ -168,6 +170,7 @@ const loadMatches = unstable_cache(
 );
 
 export default async function DoubleDipPage() {
+  await loadDonorDisplayOverrides(); // ENTRY 1425e: names and donor links use the private display list (fails closed)
   await noVercelSave();
   const { matches } = await loadMatches();
 
@@ -207,7 +210,7 @@ export default async function DoubleDipPage() {
                   <Link href={`/mps/${m.memberId}`} style={{ color: ACCENT, textDecoration: 'underline', fontWeight: 'bold' }}>{m.mpName}</Link>
                 </td>
                 <td style={{ padding: '6px' }}>
-                  {m.donorSlug ? <Link href={`/donors/${m.donorSlug}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{m.donorName}</Link> : m.donorName}
+                  {m.donorSlug ? <Link href={`/donors/${m.donorSlug}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{donorDisplayName(m.donorName)}</Link> : donorDisplayName(m.donorName)}
                   {m.payerAppearances > 1 && <span style={{ fontSize: '15px', marginLeft: '6px' }}>· {m.payerAppearances} entries</span>}
                 </td>
                 <td style={{ padding: '6px', textAlign: 'right', fontFamily: 'monospace' }}>{m.donationCount}</td>
