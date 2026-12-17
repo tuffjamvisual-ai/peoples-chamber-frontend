@@ -19,6 +19,19 @@ const CODE_ALIASES: Record<string, string> = { E08000038: 'E08000016', E08000039
 
 export type Release = { month: string; fixedUrl: string; mobileUrl: string | null; pages: string[] };
 
+// Connected Nations download links in one Ofcom page. Ofcom names them {YYYYMM}_fixed_broadband_coverage...zip and
+// {YYYYMM}_mobile_coverage...zip up to spring 2026, and {YYYYMM}-fixed-broadband-coverage.zip and
+// {YYYYMM}-mobile-coverage.zip from the 2026 report (July 2026 data, 1 Dec 2026), so '_' and '-' are both accepted
+// after the date and between the words (ENTRY 1422).
+export function releaseLinks(html: string): Array<{ kind: 'fixed' | 'mobile'; month: string; url: string }> {
+  const out: Array<{ kind: 'fixed' | 'mobile'; month: string; url: string }> = [];
+  for (const m of html.matchAll(/href="([^"]*?\/(\d{6})[_-](fixed[_-]broadband[_-]coverage|mobile[_-]coverage)[^"/]*?\.zip)(?:\?[^"]*)?"/gi)) {
+    const url = m[1].startsWith('http') ? m[1] : `https://www.ofcom.org.uk${m[1]}`;
+    out.push({ kind: m[3].toLowerCase().startsWith('fixed') ? 'fixed' : 'mobile', month: m[2], url });
+  }
+  return out;
+}
+
 // Pages where Ofcom has published Connected Nations downloads.
 function candidatePages(now: Date): string[] {
   const y = now.getUTCFullYear();
@@ -54,10 +67,7 @@ export async function findLatestRelease(now = new Date(), seen: PageSeen[] = [])
     if (!res.ok) continue;
     pages.push(page);
     const html = await res.text();
-    for (const m of html.matchAll(/href="([^"]*?\/(\d{6})_(fixed_broadband_coverage|mobile_coverage)[^"/]*?\.zip)(?:\?[^"]*)?"/gi)) {
-      const url = m[1].startsWith('http') ? m[1] : `https://www.ofcom.org.uk${m[1]}`;
-      (m[3].toLowerCase().startsWith('fixed') ? fixed : mobile).set(m[2], url);
-    }
+    for (const l of releaseLinks(html)) (l.kind === 'fixed' ? fixed : mobile).set(l.month, l.url);
   }
   const months = [...fixed.keys()].sort();
   if (months.length === 0) throw new Error(`No Ofcom fixed broadband download links found (pages read: ${pages.length}): ${seen.map((p) => `${p.url} ${p.status}`).join('; ')}`);
