@@ -246,7 +246,9 @@
   },
   "/search?q=nhs": {
    "height": 1430,
-   "timeWords": []
+   "timeWords": [
+    "now"
+   ]
   },
   "/polls": {
    "height": 2226,
