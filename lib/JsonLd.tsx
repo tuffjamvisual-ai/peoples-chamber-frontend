@@ -95,6 +95,7 @@ export const ORG_SAME_AS = [
   'https://bsky.app/profile/opengovt.uk',
   'https://opengovt.substack.com',
   'https://www.instagram.com/opengovtuk/',
+  'https://www.youtube.com/@opengovtuk',
   'https://www.wikidata.org/wiki/Q142447889',
 ];
 export function buildHomeOrganization() {
