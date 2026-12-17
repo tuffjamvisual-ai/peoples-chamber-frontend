@@ -35,6 +35,7 @@ import type { MinisterMeeting, MinisterHospitality } from './MagazineProfileSect
 import { fitTitle, titleWithin } from '@/lib/seo-title';
 import { displayMpName } from '@/lib/mp-name';
 import { readAll, inList } from '@/lib/read-all';
+import { keptOnly } from '@/lib/donation-kept';
 import { recipientIsMp, lastNamePrefilter } from '@/lib/mp-recipient-match';
 import { storedSpellings } from '@/lib/donor-registry';
 import type { SpadRow, SpadReleaseRow } from '@/lib/spad-display';
@@ -48,6 +49,7 @@ import { londonDay } from '@/lib/london-date';
 import { tableTags } from '@/lib/source-tags';
 import { bareName as matchBareName } from '@/lib/name-titles';
 import { attendanceSince } from '@/lib/mp-attendance';
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 
 
 // Shared MP-row fetch. generateMetadata and the page component run as
@@ -119,6 +121,7 @@ async function staticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   await noVercelSave();
   const { id } = await params;
   const memberId = parseInt(id, 10);
@@ -221,6 +224,7 @@ async function pmqsContributions(memberId: number): Promise<PmqsCounts> {
 }
 
 export default async function MPMagazineProfile({ params }: PageProps) {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   await noVercelSave();
   const { id } = await params;
   const memberId = parseInt(id, 10);
@@ -698,7 +702,7 @@ export default async function MPMagazineProfile({ params }: PageProps) {
     if (funderNames.length > 0) try {
       // The key carries the funder names, so a change in the MP's APPG funders reads afresh.
       const namesKey = createHash('sha1').update(funderNames.slice().sort().join('|')).digest('hex').slice(0, 16);
-      const totals = await mpCached(`appg-funder-donations:${namesKey}`, memberId, async () => {
+      const totals = await mpCached(`appg-funder-donations-kept:${namesKey}`, memberId, async () => {
         const out: [string, { totalAmount: number; donationCount: number }][] = [];
         const byName = new Map<string, { totalAmount: number; donationCount: number }>();
         // Chunk the IN clause — PostgREST gets unhappy past ~200 names.
@@ -709,7 +713,8 @@ export default async function MPMagazineProfile({ params }: PageProps) {
           const spellings = await storedSpellings(funderNames.slice(i, i + chunkSize));
           const matches = await readAll<{ donor_name: string | null; amount: number | string | null }>(() => supabase.from('political_donations'), {
             columns: 'id, donor_name, amount',
-            filter: (q) => q.filter('donor_name', 'in', inList(spellings)),
+            // ENTRY 1425: donations the recipient did not keep are not counted (lib/donation-kept.ts).
+            filter: (q) => keptOnly(q.filter('donor_name', 'in', inList(spellings))),
             orderBy: 'id',
             label: '/mps/[id] APPG funder donations',
           });

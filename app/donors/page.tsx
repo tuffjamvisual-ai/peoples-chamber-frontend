@@ -12,11 +12,15 @@ import { DONATIONS_TAG } from '@/lib/page-reads';
 import OpenGovShell from '../components/OpenGovShell';
 import BackLink from '../components/BackLink';
 import { donorPageSlug } from '@/lib/donor-slug';
+import { keptOnly } from '@/lib/donation-kept';
+import { fmtMoneyWhole } from '@/lib/donation-money';
+import { donorDisplayName } from '@/lib/donor-display-overrides';
 import DonorSearch from './DonorSearch';
 import PhoneMore from '../components/PhoneMore';
 import '../components/phone-table.css';
 import { SubFold } from '../components/PhoneFolds';
 import { phoneUpTo } from '@/lib/breakpoints';
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
@@ -31,9 +35,8 @@ const INK = '#14100d';
 const INK_HAIRLINE = 'rgba(20,16,13,0.25)';
 const ACCENT = '#7a1612';
 
-function fmtMoney(n: number): string {
-  return '£' + Math.round(n).toLocaleString('en-GB');
-}
+// Exact under £10,000 (ENTRY 1425, lib/donation-money.ts); whole pounds from £10,000.
+const fmtMoney = fmtMoneyWhole;
 
 type DonorAgg = { donor_name: string; total: number; count: number; recipients: number };
 // A row the Electoral Commission marks as public money. Newer rows carry it only in donor_type (donor_status is empty).
@@ -57,17 +60,18 @@ const rankDonors = unstable_cache(async (): Promise<{ top: Ranked[]; publicListe
   // read uses the primary key and reads only its own rows; the OFFSET pages it replaces re-scanned every earlier row.
   const PAGE = 1000;
   type Row = { id: number; donor_name: string | null; donor_status: string | null; donor_type: string | null; amount: number | string | null; recipient_name: string | null };
-  const { count, error: countErr } = await supabase
+  // ENTRY 1425: donations the recipient did not keep are not counted in any donor's total (lib/donation-kept.ts keptOnly).
+  const { count, error: countErr } = await keptOnly(supabase
     .from('political_donations')
     .select('id', { count: 'exact', head: true })
-    .not('donor_name', 'is', null);
+    .not('donor_name', 'is', null));
   if (countErr) throw new Error(`/donors donation count: ${countErr.message}`);
   const rows: Row[] = [];
   for (let last = 0; ; ) {
-    const { data, error } = await supabase
+    const { data, error } = await keptOnly(supabase
       .from('political_donations')
       .select('id, donor_name, donor_status, donor_type, amount, recipient_name')
-      .not('donor_name', 'is', null)
+      .not('donor_name', 'is', null))
       .gt('id', last)
       .order('id', { ascending: true })
       .limit(PAGE);
@@ -98,7 +102,8 @@ const rankDonors = unstable_cache(async (): Promise<{ top: Ranked[]; publicListe
     if (r.recipient_name) ex.recipients_set.add(r.recipient_name);
     agg.set(key, ex);
   }
-  for (const a of agg.values()) a.donor_name = [...a.spellings.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))[0][0];
+  // A donor shown in a shorter form (lib/donor-display-overrides.ts, ENTRY 1425) is listed under that form.
+  for (const a of agg.values()) a.donor_name = String(donorDisplayName([...a.spellings.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))[0][0]));
   // Public funds are not private donors (owner, 5 Nov 2026): a name most of whose records are Public Fund leaves the
   // ranking, so one mistyped record cannot move a private donor. The section lists those big enough to have ranked.
   const everyone = Array.from(agg.values())
@@ -108,9 +113,10 @@ const rankDonors = unstable_cache(async (): Promise<{ top: Ranked[]; publicListe
   const publicListed = everyone.slice(0, 200).filter((d) => d.isPublic);
   const publicOthers = everyone.filter((d) => d.isPublic).length - publicListed.length;
   return { top, publicListed, publicOthers };
-}, ['donors-ranking-v1'], { tags: [DONATIONS_TAG], revalidate: false });
+}, ['donors-ranking-v2'], { tags: [DONATIONS_TAG], revalidate: false });
 
 export default async function DonorsIndex() {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   await noVercelSave();
   const { top, publicListed, publicOthers } = await rankDonors();
 

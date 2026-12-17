@@ -12,6 +12,8 @@
 import { unstable_cache } from 'next/cache';
 import { supabase } from '@/lib/supabase';
 import { donorNameToSlug } from '@/lib/donor-slug';
+import { donorDisplayName } from '@/lib/donor-display-overrides';
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 import { DONATIONS_TAG } from '@/lib/page-reads';
 
 export type DonorPageEntry = {
@@ -75,6 +77,7 @@ async function readNames(): Promise<Map<string, number>> {
 }
 
 async function build(): Promise<DonorRegistry> {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: the private display list, before labels are made (throws if never read)
   const counts = new Map(await readNamesShared());
   // base slug -> letter key -> spellings
   const groups = new Map<string, Map<string, { names: Map<string, number> }>>();
@@ -99,7 +102,9 @@ async function build(): Promise<DonorRegistry> {
       // The label is the most used spelling once surrounding spaces are trimmed, as the word search chose it.
       const trimmed = new Map<string, number>();
       for (const [n, c] of g.names) trimmed.set(n.trim(), (trimmed.get(n.trim()) ?? 0) + c);
-      const label = [...trimmed.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+      // A donor shown in a shorter form (lib/donor-display-overrides.ts, ENTRY 1425) is labelled with that form; names
+      // keeps the stored spellings for the exact reads.
+      const label = donorDisplayName([...trimmed.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0]);
       return { names: [...g.names.keys()], label, records: [...g.names.values()].reduce((s, c) => s + c, 0) };
     }).sort((a, b) => b.records - a.records || a.label.localeCompare(b.label));
     // The second and later names get the first free "-2", "-3"... (never a slug another name already has).

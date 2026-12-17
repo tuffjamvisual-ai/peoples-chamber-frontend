@@ -26,9 +26,11 @@ import AppgSource, { appgAmount } from '../../components/AppgSource';
 import ReadNext from '../../components/ReadNext';
 import type { ReadNextLink } from '@/lib/read-next';
 import { donorPageSlug } from '@/lib/donor-slug';
+import { donorDisplayName } from '@/lib/donor-display-overrides';
 import { displayMpName } from '@/lib/mp-name';
 import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
@@ -113,6 +115,7 @@ async function legacyRedirect(slug: string): Promise<void> {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   await noVercelSave();
   const { slug } = await params;
   const name = await findCanonicalName(slug);
@@ -139,6 +142,7 @@ type FunderRow = { appg_slug: string; source: string; value_band: string | null;
 type OfficerRow = { appg_slug: string; member_id: number | null; name_at_time: string; party: string | null; role: string | null };
 
 export default async function SecretariatPage({ params }: PageProps) {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   await noVercelSave();
   const { slug } = await params;
   const canonicalName = await findCanonicalName(slug);
@@ -201,7 +205,7 @@ export default async function SecretariatPage({ params }: PageProps) {
   const donor = (donorRes.data || [])[0] as { donor_name: string } | undefined;
   // Linked only when /donors/<slug> can find this donor (lib/donor-slug.ts).
   const donorSlug = donor ? donorPageSlug(donor.donor_name) : null;
-  if (donor && donorSlug) nextLinks.push({ href: `/donors/${donorSlug}`, label: `${donor.donor_name}: political donations`, note: 'Every donation it has declared to parties and politicians' });
+  if (donor && donorSlug) nextLinks.push({ href: `/donors/${donorSlug}`, label: `${donorDisplayName(donor.donor_name)}: political donations`, note: 'Every donation it has declared to parties and politicians' });
   nextLinks.push({ href: '/secretariats', label: 'Every APPG secretariat', note: 'Who runs the all-party groups inside Parliament' });
   nextLinks.push({ href: '/lobbying', label: 'Lobbying: who meets ministers', note: 'Organisations ranked by their published meetings with ministers' });
 

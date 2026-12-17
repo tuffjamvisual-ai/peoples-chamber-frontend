@@ -24,6 +24,8 @@ import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
 import { fmtDate } from '@/lib/lobbying';
 import { donorPageSlug } from '@/lib/donor-slug';
+import { keptOnly } from '@/lib/donation-kept';
+import { readNotKeptRows } from '@/lib/donation-not-kept-rows';
 import { tableTags } from '@/lib/source-tags';
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
@@ -68,15 +70,29 @@ const loadForeign = unstable_cache(
       .order('total', { ascending: false })
       .limit(1000);
     if (cErr) throw new Error(`foreign_donations_by_country: ${cErr.message}`);
-    const countries = (cRows || []).map((r) => ({ country: r.country as string, total: Number(r.total), count: Number(r.donations), topDonor: (r.top_donor as string) || '', topAmount: Number(r.top_amount || 0) }));
+    // ENTRY 1425 (owner approved): the view adds up every row, including donations the recipient did not keep
+    // (lib/donation-kept.ts). The view is left as it is; those rows (a small read) are taken off each country here.
+    const notKeptByCountry = new Map<string, { total: number; count: number }>();
+    for (const r of await readNotKeptRows()) {
+      const c = (r.addr_country ?? '').trim();
+      if (!c || UK_EQUIVALENTS.has(c)) continue;
+      const ex = notKeptByCountry.get(c) ?? { total: 0, count: 0 };
+      ex.total += Number(r.amount) || 0;
+      ex.count += 1;
+      notKeptByCountry.set(c, ex);
+    }
+    const countries = (cRows || []).map((r) => {
+      const off = notKeptByCountry.get(r.country as string) ?? { total: 0, count: 0 };
+      return { country: r.country as string, total: Number(r.total) - off.total, count: Number(r.donations) - off.count, topDonor: (r.top_donor as string) || '', topAmount: Number(r.top_amount || 0) };
+    }).filter((c) => c.count > 0).sort((a, b) => b.total - a.total);
     const foreignCount = countries.reduce((s, c) => s + c.count, 0);
     const totalAll = countries.reduce((s, c) => s + c.total, 0);
-    const { data: top, error: tErr } = await supabase
+    const { data: top, error: tErr } = await keptOnly(supabase
       .from('political_donations')
       .select('id, donor_name, donor_type, recipient_name, recipient_type, addr_country, amount, accepted_date')
       .not('addr_country', 'is', null)
       .neq('addr_country', '')
-      .not('addr_country', 'in', `(${UK_LIST})`)
+      .not('addr_country', 'in', `(${UK_LIST})`))
       .order('amount', { ascending: false, nullsFirst: false })
       .order('id')
       .limit(40);
@@ -84,7 +100,7 @@ const loadForeign = unstable_cache(
     const topSingle = (top || []) as Row[];
     return { foreignCount, totalAll, countries, topSingle };
   },
-  ['foreign-donations-v2'],
+  ['foreign-donations-v3'], // v3: kept donations only (ENTRY 1425)
   { revalidate: false, tags: tableTags('political_donations') }, // A16: refreshed when the donations sync changed rows
 );
 

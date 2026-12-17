@@ -23,6 +23,7 @@ import BackLink from '../../components/BackLink';
 import { donorPageSlug } from '@/lib/donor-slug';
 import { unitNameToSlug, partyRefs, isNationalUnit } from '@/lib/association-units';
 import { readAllByDateDescId } from '@/lib/read-all';
+import { keptOnly } from '@/lib/donation-kept'; // ENTRY 1425: donations the recipient did not keep are not counted
 import { DONATIONS_TAG } from '@/lib/page-reads';
 
 // T1-MEM A2 (owner approved 15 Nov 2026, COWORK-TO-T1 ENTRY 116 and 126): served from Vercel's cache for a day (it
@@ -77,7 +78,7 @@ const loadConstituencies = unstable_cache(
     // give the same party, top donor and spelling; each page now reads only its own rows.
     const allRows = await readAllByDateDescId<Row>(() => supabase.from('political_donations'), {
       columns: 'id, donor_name, recipient_name, accounting_unit_name, amount, accepted_date',
-      filter: (q) => q.not('accounting_unit_name', 'is', null).neq('accounting_unit_name', ''),
+      filter: (q) => keptOnly(q.not('accounting_unit_name', 'is', null).neq('accounting_unit_name', '')),
       dateColumn: 'accepted_date',
       label: '/donations/constituencies',
     });
@@ -134,7 +135,7 @@ const loadConstituencies = unstable_cache(
     const rowsTotal = rows.reduce((s, r) => s + Number(r.amount || 0), 0);
     return { constituencies, centralTotal, constituencyTotal, rowsTotal };
   },
-  ['constituency-donations-v2'],
+  ['constituency-donations-v3'], // v3: kept donations only (ENTRY 1425)
   { revalidate: 86400, tags: [DONATIONS_TAG] },
 );
 

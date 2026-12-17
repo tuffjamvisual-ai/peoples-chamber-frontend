@@ -25,6 +25,8 @@ import type { QuestionsSummary } from '@/lib/written-question-shared';
 const MP_GRID_TOP = '-64px';
 import { EC_DONATIONS_SEARCH } from '@/lib/ec-links';
 import { donorPageSlug } from '@/lib/donor-slug';
+import { notKeptHeading, notKeptStatus } from '@/lib/donation-kept';
+import { exactPounds } from '@/lib/donation-money';
 import PhoneTable from '../../components/PhoneTable';
 import PhoneFolds, { SubFold } from '../../components/PhoneFolds';
 import SpadAdvisersBlock from '../../components/SpadAdvisersBlock';
@@ -729,6 +731,8 @@ export default function MagazineProfileSections({
     donorOtherRecipients: DonorOtherRecipients[];
     sectorCrossRef: SectorCrossRefEntry[];
     constituencyDonations: Donation[];
+    /** ENTRY 1425: donations to this MP that were not kept (returned, forfeited, or impermissible and not accepted); not in donations. */
+    notKeptDonations?: Donation[];
     /** One line on who the donor is, by donor page slug, where a donor background exists (owner, 1 Nov 2026). */
     donorProfiles?: Record<string, string>;
   };
@@ -2224,6 +2228,8 @@ export default function MagazineProfileSections({
           const donorOtherRecipients = donationsPayload?.donorOtherRecipients ?? [];
           const sectorCrossRef = donationsPayload?.sectorCrossRef ?? [];
           const constituencyDonations = donationsPayload?.constituencyDonations ?? [];
+          const notKeptDonations = donationsPayload?.notKeptDonations ?? [];
+          const notKeptTotal = notKeptDonations.reduce((s, d) => s + (Number(d.amount) || 0), 0);
           const donorProfiles = donationsPayload?.donorProfiles ?? {};
           // EC donations directed at this MP (recipient_type IN ('MP - Member
           // of Parliament', 'Regulated Donee', ...) AND recipient_name fuzzy-
@@ -2233,8 +2239,9 @@ export default function MagazineProfileSections({
           const cashTotal = donations.reduce((s, d) => s + (d.nature?.toLowerCase().includes('cash') ? (Number(d.amount) || 0) : 0), 0);
           const nonCashTotal = total - cashTotal;
           const prePollTotal = donations.reduce((s, d) => s + (d.is_reported_pre_poll === true ? (Number(d.amount) || 0) : 0), 0);
-          const returned = donations.filter((d) => d.returned_date);
-          const impermissible = donations.filter((d) => d.impermissibility_reason);
+          // The flags count every donation, kept or not (ENTRY 1425: not kept ones come apart, in notKeptDonations).
+          const returned = [...donations, ...notKeptDonations].filter((d) => d.returned_date);
+          const impermissible = [...donations, ...notKeptDonations].filter((d) => d.impermissibility_reason);
           const concealed = donations.filter((d) => d.attempted_concealment);
           // Other-recipients lookup keyed by donor name, computed server-side
           // so this is a cheap O(1) probe inside the render.
@@ -2318,6 +2325,36 @@ export default function MagazineProfileSections({
                   <> Declared during an election campaign: <strong>{prePollPct.toFixed(1)}%</strong>.</>
                 )}
               </p>
+
+              {/* ENTRY 1425 (owner approved): donations not kept, left out of the figures above and listed on their own. */}
+              {notKeptDonations.length > 0 && (
+                <section style={{ marginBottom: '20px' }}>
+                  <h3 style={{ ...sectionH3, marginTop: 0, marginBottom: '6px' }}>{notKeptHeading(false)}</h3>
+                  <p style={{ ...callP, marginBottom: '6px' }}>
+                    {notKeptDonations.length.toLocaleString('en-GB')} donation{notKeptDonations.length === 1 ? '' : 's'}, {exactPounds(notKeptTotal)} in all, not counted above.
+                  </p>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '15px', marginTop: '8px' }}>
+                    <thead>
+                      <tr style={{ borderBottom: '1px solid rgba(20,16,13,0.3)', textAlign: 'left' }}>
+                        <th style={thStyle}>Donor</th>
+                        <th style={thStyle}>Date</th>
+                        <th style={{ ...thStyle, textAlign: 'right' }}>Amount</th>
+                        <th style={thStyle}>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {notKeptDonations.map((d, i) => (
+                        <tr key={`${d.ec_ref ?? ''}-${i}`} style={{ borderBottom: '1px dashed rgba(20,16,13,0.15)' }}>
+                          <td style={{ padding: '4px 4px' }}>{(d.donor_name || '').trim() || '(anonymous)'}</td>
+                          <td style={{ padding: '4px 4px', whiteSpace: 'nowrap' }}>{fmtDate(d.accepted_date || d.received_date)}</td>
+                          <td style={{ padding: '4px 4px', fontFamily: 'monospace', textAlign: 'right', whiteSpace: 'nowrap', fontWeight: 'bold' }}>{exactPounds(Number(d.amount) || 0)}</td>
+                          <td style={{ padding: '4px 4px' }}>{notKeptStatus(d)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </section>
+              )}
 
               {/* Constituency-association donations — the indirect
                   channel that bypasses MP-direct accounting. Rendered

@@ -2,8 +2,13 @@
 // /donors/<slug> finds its donor by exact name through lib/donor-registry.ts; narrowTokens serves the word search it
 // falls back to for a slug the registry does not hold, and the page's other cross-references.
 
-// Same canonical slug rule we use across the site.
+import { donorOverride } from '@/lib/donor-display-overrides';
+
+// Same canonical slug rule we use across the site. A donor shown in a shorter form (lib/donor-display-overrides.ts,
+// ENTRY 1425) gets its override's slug, so every link, the registry and the sitemap use the new address.
 export function donorNameToSlug(name: string): string {
+  const o = donorOverride(name);
+  if (o) return o.slug;
   return name
     .toLowerCase()
     .replace(/&/g, ' and ')

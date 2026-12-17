@@ -27,6 +27,7 @@ import BackLink from '../../components/BackLink';
 import { donorPageSlug } from '@/lib/donor-slug';
 import { displayMpName } from '@/lib/mp-name';
 import { readAll, readAllById } from '@/lib/read-all';
+import { keptOnly } from '@/lib/donation-kept'; // ENTRY 1425: donations the recipient did not keep are not counted
 import { recipientIsMp, stripHonorific } from '@/lib/mp-recipient-match';
 import { tableTags } from '@/lib/source-tags';
 import { SubFold } from '../../components/PhoneFolds';
@@ -93,7 +94,7 @@ async function fetchAllDonations(): Promise<DonationRow[]> {
   // Keyset paging (ENTRY 166): the same rows in the same order (id), each page reading only its own rows.
   return readAllById<DonationRow>(() => supabase.from('political_donations'), {
     columns: 'id, donor_name, recipient_name, amount',
-    filter: (q) => q.not('donor_name', 'is', null),
+    filter: (q) => keptOnly(q.not('donor_name', 'is', null)),
     label: '/donations/double-dip donations',
   });
 }
@@ -162,7 +163,7 @@ const loadMatches = unstable_cache(
   matches.sort((a, b) => b.donatedTotal - a.donatedTotal);
     return { matches };
   },
-  ['double-dip-matches-v2'], // v2: F01's matching (ENTRY 134), so the old result is not served
+  ['double-dip-matches-v3'], // v2: F01's matching (ENTRY 134), so the old result is not served; v3: kept donations only (ENTRY 1425)
   { revalidate: false, tags: [DONATIONS_TAG, ...tableTags('mp_registered_interests', 'mps')] },
 );
 

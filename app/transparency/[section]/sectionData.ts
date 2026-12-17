@@ -1,6 +1,8 @@
 import { supabase } from '@/lib/supabase'
 import { tableTags } from '@/lib/source-tags'
 import { appgCard } from './appgCard'
+import { donorDisplayOverrides, donorDisplayName } from '@/lib/donor-display-overrides'
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load'
 
 // The six dataset lists' reads (F04 batch 3, ENTRY 134; T2's f04-32-routes.md B 1.3), shared by /transparency/[section]
 // (page 1) and /transparency/[section]/page/[page] (both static: they call these only inside the tagged data cache) and by
@@ -39,7 +41,7 @@ export const COLUMNS: Record<string, string> = {
   'revolving-door': 'id, person_name, previous_role, new_role, organisation, approval_date, description',
   'ministers-meetings': 'id, minister_name, minister_dept, organisation, purpose, meeting_date',
   hospitality: 'id, minister_name, minister_dept, donor, description, value, hospitality_date',
-  donations: 'id, donor_name, donor_type, recipient_name, recipient_type, amount, cash_value, non_cash_value, accepted_date, received_date, reported_date, reporting_period_name, nature, donation_type_label, donation_action, manner_in_which_made, campaigning_name, company_registration_number, accounting_unit_name, addr_line1, addr_line2, addr_line3, addr_line4, addr_town, addr_county, addr_postcode, addr_country, ec_ref, explanatory_notes, purpose_of_visit, position_standing_for, impermissibility_reason, attempted_concealment, concealment_details, trust_name, trust_creator_name, trust_creator_status, trust_created_date, is_aggregation, is_anonymous, is_bequest, is_irish_source, is_reported_pre_poll, is_sponsorship',
+  donations: 'id, donor_name, donor_type, recipient_name, recipient_type, amount, cash_value, non_cash_value, accepted_date, received_date, reported_date, reporting_period_name, nature, donation_type_label, donation_action, manner_in_which_made, campaigning_name, company_registration_number, accounting_unit_name, addr_line1, addr_line2, addr_line3, addr_line4, addr_town, addr_county, addr_postcode, addr_country, ec_ref, explanatory_notes, purpose_of_visit, position_standing_for, impermissibility_reason, attempted_concealment, concealment_details, trust_name, trust_creator_name, trust_creator_status, trust_created_date, is_aggregation, is_anonymous, is_bequest, is_irish_source, is_reported_pre_poll, is_sponsorship, donor_id',
   contracts: 'id, ocid, title, supplier, dept_slug, description, status, value, awarded_date, updated_at',
   appgs: 'slug, title, category, purpose, registered_contact, appg_officers(role, name_at_time, party, removed, id), appg_funders(source, description, value_band, received_date, registered_date, benefit_type, id)',
 }
@@ -64,6 +66,9 @@ export const dayKey = (section: string) => (section === 'ministers-meetings' || 
 
 function filtered(section: string, searchTerm: string | null, q: any) { // eslint-disable-line @typescript-eslint/no-explicit-any
   if (searchTerm) q = q.or(SEARCH_COLS[section].map((c) => `${c}.ilike.%${searchTerm}%`).join(','))
+  // ENTRY 1425 Task B: a donor shown in a shorter form (lib/donor-display-overrides.ts) is not found by a search, which
+  // matches the registered name; the plain list still has the row, under the shorter form (sectionRows).
+  if (searchTerm && section === 'donations' && donorDisplayOverrides().length) q = q.or(`donor_id.is.null,donor_id.not.in.(${donorDisplayOverrides().map((o) => o.donorId).join(',')})`)
   if (section === 'ministers-meetings') q = q.lte('meeting_date', todayIso())
   if (section === 'hospitality') q = q.lte('hospitality_date', todayIso())
   // ENTRY 1358e(4)/1358f: rows the source no longer lists are marked gone (gone_at), kept, and not shown or counted.
@@ -75,6 +80,7 @@ function filtered(section: string, searchTerm: string | null, q: any) { // eslin
 
 // How many rows the list (or the search) has. A failed read throws, so nothing empty is cached.
 export async function sectionCount(section: string, searchTerm: string | null): Promise<number> {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   const config = SECTIONS[section]
   const { count, error } = await filtered(section, searchTerm, supabase.from(config.table).select(config.key ?? 'id', { count: 'exact', head: true }))
   if (error) throw new Error(`/transparency/${section} count: ${error.message}`)
@@ -83,6 +89,7 @@ export async function sectionCount(section: string, searchTerm: string | null): 
 
 // One page of rows, newest first by the section's date, id as the last sort key. A failed read throws.
 export async function sectionRows(section: string, searchTerm: string | null, page: number): Promise<Record<string, any>[]> { // eslint-disable-line @typescript-eslint/no-explicit-any
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   const config = SECTIONS[section]
   const from = (page - 1) * PAGE_LIMIT
   let q = filtered(section, searchTerm, supabase.from(config.table).select(COLUMNS[section] ?? '*').range(from, from + PAGE_LIMIT - 1))
@@ -91,5 +98,6 @@ export async function sectionRows(section: string, searchTerm: string | null, pa
   const { data, error } = await q
   if (error) throw new Error(`/transparency/${section} rows: ${error.message}`)
   const rows = (data ?? []) as Record<string, any>[] // eslint-disable-line @typescript-eslint/no-explicit-any
+  if (section === 'donations') return rows.map((r) => ({ ...r, donor_name: donorDisplayName(r.donor_name as string | null, r.donor_id as number | null) }))
   return section === 'appgs' ? rows.map(appgCard) : rows
 }

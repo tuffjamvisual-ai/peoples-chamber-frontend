@@ -7,6 +7,9 @@ import { recipientIsMp, stripHonorific } from '@/lib/mp-recipient-match';
 import { readAllById } from '@/lib/read-all';
 import { donorPageSlug } from '@/lib/donor-slug';
 import { whoTheyAreLine } from '@/lib/donor-profile';
+import { splitKept, keptOnly } from '@/lib/donation-kept';
+import { donorDisplayName } from '@/lib/donor-display-overrides';
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 
 // Cached like the MP page (25 Oct 2026, report 43): the profile now fetches this as soon as the page is idle, so the
 // Donations tab opens at once, and the answer is kept for 6 hours (revalidate below) instead of being worked out for
@@ -17,6 +20,7 @@ import { whoTheyAreLine } from '@/lib/donor-profile';
 export const dynamic = 'force-dynamic';
 
 export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   const { id } = await params;
   const memberId = parseInt(id, 10);
   if (Number.isNaN(memberId)) return NextResponse.json({ error: 'invalid id' }, { status: 400 });
@@ -43,7 +47,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   // search; the profile already drew that link but the reference was never read, so it never showed.
   const { data: rawDonations, error: rawErr } = await supabase
     .from('political_donations')
-    .select('id, donor_name, donor_type, amount, accepted_date, received_date, reported_date, nature, recipient_name, recipient_type, is_reported_pre_poll, returned_date, impermissibility_reason, attempted_concealment, company_registration_number, trust_name, trust_creator_name, ec_ref')
+    .select('id, donor_name, donor_type, amount, accepted_date, received_date, reported_date, nature, recipient_name, recipient_type, is_reported_pre_poll, returned_date, impermissibility_reason, attempted_concealment, company_registration_number, trust_name, trust_creator_name, ec_ref, donation_action, donor_id')
     .in('recipient_type', ['MP - Member of Parliament', 'Regulated Donee', 'Members Association', 'Member of Registered Political Party'])
     .ilike('recipient_name', `%${firstWord}%`)
     .ilike('recipient_name', `%${lastWord}%`)
@@ -58,9 +62,14 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   // Mr Edward Davey MP" because step 2 used a plain substring test on "ed davey").
   const isThisMp = (recipientName: string | null | undefined) => recipientIsMp(recipientName, firstWord, lastWord);
 
-  const donations = ((rawDonations || []) as RawDonation[]).filter((d) => isThisMp(d.recipient_name));
+  // A donor shown in a shorter form (lib/donor-display-overrides.ts, ENTRY 1425) is sent under that form.
+  const mine = ((rawDonations || []) as RawDonation[]).filter((d) => isThisMp(d.recipient_name))
+    .map((d) => ({ ...d, donor_name: donorDisplayName(d.donor_name ?? null, d.donor_id as number | null) }));
   // Every recipient_name string among the MP's own donations, trimmed: also never shown as another recipient.
-  const ownRecipientNames = new Set(donations.map((d) => String(d.recipient_name || '').trim()).filter(Boolean));
+  const ownRecipientNames = new Set(mine.map((d) => String(d.recipient_name || '').trim()).filter(Boolean));
+  // ENTRY 1425 (owner approved): donations the MP did not keep (lib/donation-kept.ts) are sent apart, as notKeptDonations,
+  // and left out of donations, so the profile's totals count kept donations only.
+  const { kept: donations, notKept: notKeptDonations } = splitKept(mine as (RawDonation & { donation_action?: string | null; returned_date?: string | null; impermissibility_reason?: string | null; accepted_date?: string | null })[]);
 
   // 2. Donor other recipients
   const donorNames = Array.from(new Set(
@@ -77,7 +86,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       () => supabase.from('political_donations'),
       {
         columns: 'id, donor_name, recipient_name, amount',
-        filter: (q) => q.filter('donor_name', 'in', inList(spellings)).not('recipient_name', 'is', null),
+        filter: (q) => keptOnly(q.filter('donor_name', 'in', inList(spellings)).not('recipient_name', 'is', null)),
         orderBy: 'id',
         label: `/api/mps/${memberId}/donations other recipients`,
       },
@@ -155,19 +164,20 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
       const safe = v.replace(/[%_,]/g, '');
       orParts.push(`accounting_unit_name.ilike.%${safe}%`);
     }
-    const { data: localRows, error: localErr } = await supabase
+    // ENTRY 1425: kept donations only (lib/donation-kept.ts keptOnly; its .or() is ANDed with the one below).
+    const { data: localRows, error: localErr } = await keptOnly(supabase
       .from('political_donations')
       .select('id, donor_name, donor_type, amount, accepted_date, received_date, reported_date, nature, recipient_type, accounting_unit_name, is_reported_pre_poll, returned_date, impermissibility_reason, attempted_concealment, trust_name, trust_creator_name, company_registration_number')
-      .or(orParts.join(','))
+      .or(orParts.join(',')))
       .order('accepted_date', { ascending: false })
       .limit(500);
     if (localErr) throw new Error(`/api/mps/${memberId}/donations constituency: ${localErr.message}`);
 
     const conTokens = constituency.toLowerCase().replace(/&/g, 'and').split(/\s+/).filter((w) => w.length > 2 && !['and','the','of','for','upon','on','le'].includes(w));
-    constituencyDonations = ((localRows ?? []) as Array<{ accounting_unit_name?: string | null }>).filter((r) => {
+    constituencyDonations = ((localRows ?? []) as Array<{ accounting_unit_name?: string | null; donor_name?: string | null }>).filter((r) => {
       const aun = String(r.accounting_unit_name || '').toLowerCase().replace(/&/g, 'and');
       return conTokens.every((t) => aun.includes(t));
-    });
+    }).map((r) => ({ ...r, donor_name: donorDisplayName(r.donor_name ?? null) }));
   }
 
   // 5. Donor backgrounds (owner, 1 Nov 2026): for each donor shown, the donor background found by the same slug the
@@ -189,5 +199,5 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
     }
   }
 
-  return NextResponse.json({ donations, donorOtherRecipients, sectorCrossRef, constituencyDonations, donorProfiles });
+  return NextResponse.json({ donations, notKeptDonations, donorOtherRecipients, sectorCrossRef, constituencyDonations, donorProfiles });
 }

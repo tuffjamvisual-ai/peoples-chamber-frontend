@@ -30,6 +30,7 @@ import { unstable_cache } from 'next/cache';
 import { supabase } from '@/lib/supabase';
 import { readAll } from '@/lib/read-all';
 import { donorRegistry } from '@/lib/donor-registry';
+import { isGoneDonorSlug } from '@/lib/donor-display-overrides'; // ENTRY 1425: removed donor addresses (410) are never listed
 import { minorSpellingSlugs } from '@/lib/donor-name-match';
 import { secretariatNameToSlug } from '@/lib/secretariat-slug';
 import { isApiId } from '@/lib/si-treaties-data';
@@ -65,7 +66,7 @@ export const PARTS: Record<string, Part> = {
       const { bySlug } = await donorRegistry();
       const minor = minorSpellingSlugs(bySlug.values());
       const dates = await donationDates();
-      return datedEntries('/donors', new Map([...bySlug].filter(([s]) => !minor.has(s)).map(([s, e]) => [s, [dates.donor(e.names)]])), 'monthly', 0.4);
+      return datedEntries('/donors', new Map([...bySlug].filter(([s]) => !minor.has(s) && !isGoneDonorSlug(s)).map(([s, e]) => [s, [dates.donor(e.names)]])), 'monthly', 0.4);
     },
   },
   secretariats: {

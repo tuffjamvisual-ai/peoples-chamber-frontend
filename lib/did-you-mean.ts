@@ -4,6 +4,8 @@
 // suggestion rather than an error: the search page still shows "No results".
 import { supabase } from '@/lib/supabase';
 import { orderCloseNames } from '@/lib/search/query-understanding';
+import { isOverriddenDonorName, isGoneDonorSlug } from '@/lib/donor-display-overrides';
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 
 export type NameSuggestion = { kind: 'mp' | 'constituency' | 'council' | 'donor'; name: string; href: string };
 
@@ -14,6 +16,7 @@ export async function didYouMean(q: string): Promise<NameSuggestion[]> {
   const term = q.trim().slice(0, 100);
   if (term.length < 3) return [];
   try {
+    await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list (a failed read gives no suggestions)
     const { data, error } = await supabase.rpc('did_you_mean', { q: term });
     if (error || !Array.isArray(data)) return [];
     const seen = new Set<string>();
@@ -21,6 +24,9 @@ export async function didYouMean(q: string): Promise<NameSuggestion[]> {
     // donor first, as the function breaks ties by kind A to Z).
     return orderCloseNames(data as { kind: string; name: string; slug: string | number; score?: number | null }[])
       .filter((r) => r && r.kind in BASE && r.name && r.slug != null)
+      // A donor shown in a shorter form (lib/donor-display-overrides.ts, ENTRY 1425) is never suggested: the database
+      // function returns the registered name and old address.
+      .filter((r) => !(r.kind === 'donor' && (isOverriddenDonorName(String(r.name)) || isGoneDonorSlug(String(r.slug)))))
       .map((r) => ({ kind: r.kind as NameSuggestion['kind'], name: String(r.name).trim(), href: `${BASE[r.kind as NameSuggestion['kind']]}${encodeURIComponent(String(r.slug))}` }))
       .filter((r) => (seen.has(r.href) ? false : (seen.add(r.href), true)));
   } catch {

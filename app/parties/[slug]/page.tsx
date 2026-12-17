@@ -23,6 +23,10 @@ import BackLink from '@/app/components/BackLink';
 import { cachedQuery } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
 import { partyPoliciesShown } from '@/lib/party-policies';
+import { notKeptHeading } from '@/lib/donation-kept';
+import { readNotKeptRows } from '@/lib/donation-not-kept-rows';
+import { fmtMoneyShort, exactPounds } from '@/lib/donation-money';
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
 async function staticParams() {
@@ -67,6 +71,7 @@ async function getPartyAndPolicies(slug: string): Promise<{
   policies: Policy[];
   mpCount: number;
   donationsTotal: number;
+  notKept: { count: number; total: number };
 }> {
   const [{ data: partyRow, error: partyErr }, { data: policyRows, error: policyErr }] = await Promise.all([
     cachedQuery(['q:app/parties/[slug]/page.tsx:6cfe9f888e', JSON.stringify([slug])], tableTags('parties'), () => supabase
@@ -84,7 +89,7 @@ async function getPartyAndPolicies(slug: string): Promise<{
   // A failed read throws (owner's approval, 21 Oct 2026); before, it fell through to "no party" and a cached 404.
   if (partyErr) throw new Error(`parties ${slug}: ${partyErr.message}`);
   if (policyErr) throw new Error(`party_policies ${slug}: ${policyErr.message}`);
-  if (!partyRow) return { party: null, policies: [], mpCount: 0, donationsTotal: 0 };
+  if (!partyRow) return { party: null, policies: [], mpCount: 0, donationsTotal: 0, notKept: { count: 0, total: 0 } };
 
   const party = partyRow as Party;
   // PP-HIDE (ENTRY 235): a party's policy texts reach the page only while lib/party-policies.ts lists it.
@@ -113,20 +118,25 @@ async function getPartyAndPolicies(slug: string): Promise<{
   // labels it. Summed in the database (party_donations_total, migration 2026-10-21b): the earlier read returned at
   // most 1,000 rows, so parties with more donations than that showed a partial total.
   let donationsTotal = 0;
+  let notKept = { count: 0, total: 0 };
   if (party.recipient_name) {
-    const { data: total, error: totalErr } = await cachedQuery(['q:app/parties/[slug]/page.tsx:6d4e1eae22', JSON.stringify([party.recipient_name])], tableTags('political_donations'), () => supabase.rpc('party_donations_total', { p_recipient_name: party.recipient_name }));
+    const recipient = party.recipient_name;
+    const { data: total, error: totalErr } = await cachedQuery(['q:app/parties/[slug]/page.tsx:6d4e1eae22', JSON.stringify([recipient])], tableTags('political_donations'), () => supabase.rpc('party_donations_total', { p_recipient_name: recipient }));
     if (totalErr) throw new Error(`party_donations_total: ${totalErr.message}`);
-    donationsTotal = Number(total) || 0;
+    // ENTRY 1425 (owner approved): party_donations_total sums every row, including donations the party did not keep
+    // (lib/donation-kept.ts). The database function is left as it is; the not kept rows for this recipient (a few at
+    // most, 495 across the whole register on 17 Dec 2026; lib/donation-not-kept-rows.ts) are taken off here, and shown
+    // on their own line.
+    const list = (await readNotKeptRows()).filter((r) => r.recipient_name === recipient);
+    notKept = { count: list.length, total: list.reduce((s, r) => s + (Number(r.amount) || 0), 0) };
+    donationsTotal = (Number(total) || 0) - notKept.total;
   }
 
-  return { party, policies, mpCount, donationsTotal };
+  return { party, policies, mpCount, donationsTotal, notKept };
 }
 
-function fmtMoney(n: number): string {
-  if (n >= 1_000_000) return '£' + (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'm';
-  if (n >= 1_000) return '£' + Math.round(n / 1_000) + 'k';
-  return '£' + n;
-}
+// '£12k', '£1.5m'; exact under £10,000 (ENTRY 1425, lib/donation-money.ts).
+const fmtMoney = fmtMoneyShort;
 
 // Strip the protocol + trailing slash for source display labels — we
 // want a readable host name under the policy block rather than the
@@ -141,6 +151,7 @@ function sourceLabel(url: string): string {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   await noVercelSave();
   const { slug } = await params;
   const { data: party, error: partyErr2 } = await cachedQuery(['q:app/parties/[slug]/page.tsx:e73e5db871', JSON.stringify([slug])], tableTags('parties'), () => supabase.from('parties').select('name').eq('slug', slug).maybeSingle());
@@ -156,9 +167,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function PartyDossier({ params }: { params: Promise<{ slug: string }> }) {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   await noVercelSave();
   const { slug } = await params;
-  const { party, policies, mpCount, donationsTotal } = await getPartyAndPolicies(slug);
+  const { party, policies, mpCount, donationsTotal, notKept } = await getPartyAndPolicies(slug);
   const secondJobs = party ? await partySecondJobs(party.mp_party_string) : null;
 
   // No party has this address: a real 404 with noindex, as /mps/99999999 (T1-DONOR404, owner approved 12 Nov 2026).
@@ -202,7 +214,13 @@ export default async function PartyDossier({ params }: { params: Promise<{ slug:
         {party.recipient_name && (
           <div style={{ marginTop: '14px', fontFamily: 'var(--font-special-elite), monospace', fontSize: '15px' }}>
             {/* The Money tab is the link to the detail (T1-5x: one link per destination). */}
-            {fmtMoney(donationsTotal)} lifetime declared donations
+            {fmtMoney(donationsTotal)} lifetime declared donations{donationsTotal >= 10_000 ? ' (rounded)' : ''}
+            {/* ENTRY 1425: donations the party did not keep, not in the total above. */}
+            {notKept.count > 0 && (
+              <div style={{ marginTop: '4px' }}>
+                {notKeptHeading(true)}: {notKept.count.toLocaleString('en-GB')} {notKept.count === 1 ? 'donation' : 'donations'}, {exactPounds(notKept.total)}, not counted above
+              </div>
+            )}
           </div>
         )}
         {secondJobs && (

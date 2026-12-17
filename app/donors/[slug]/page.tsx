@@ -33,6 +33,11 @@ import FollowButton from '../../components/FollowButton';
 import { tagged } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
 import { cachedQuery } from '@/lib/tagged-read';
+import { splitKept, donationNotKept, notKeptStatus, notKeptHeading } from '@/lib/donation-kept';
+import { fmtMoneyWhole, exactPounds } from '@/lib/donation-money';
+import { donorDisplayName } from '@/lib/donor-display-overrides';
+import { isGoneDonorSlug } from '@/lib/donor-display-overrides';
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 
 export const dynamic = 'force-dynamic'; // ENTRY 487 (owner approved 21 Nov 2026): no saved copy (no ISR write); rendered on demand and held by Vercel's CDN for a day (next.config.ts headers)
 
@@ -44,12 +49,8 @@ const ACCENT = '#7a1612';
 const WARN = '#7a4a16';
 const DANGER = '#a64030';
 
-function fmtMoney(v: number | string | null | undefined): string {
-  if (v === null || v === undefined || v === '') return '£0';
-  const n = typeof v === 'number' ? v : Number(v);
-  if (!Number.isFinite(n)) return '£0';
-  return '£' + Math.round(n).toLocaleString('en-GB');
-}
+// Exact under £10,000, pence only when there are some (ENTRY 1425); whole pounds from £10,000 (lib/donation-money.ts).
+const fmtMoney = fmtMoneyWhole;
 
 // The slug rule and its search words live in lib/donor-slug.ts (24 Oct 2026); donorNameToSlug is still exported here
 // for the pages that import it from this file.
@@ -101,6 +102,7 @@ type DonationRow = {
   addr_country: string | null;
   ec_ref: string | null;
   is_bequest: boolean | null;
+  donation_action: string | null;
 };
 
 interface PageProps {
@@ -190,6 +192,8 @@ type ResolvedDonor = { name: string; names: string[] | null; others: { slug: str
 // page reads that donor's records by exact name. Only a slug the registry does not hold falls back to the old word
 // search, and that is logged.
 const resolveDonor = cache(async (slug: string): Promise<ResolvedDonor | null> => {
+  // A removed donor address (ENTRY 1425 Task B) has no page here; proxy.ts answers 410 before this runs.
+  if (isGoneDonorSlug(slug)) return null;
   const entry = (await donorRegistry()).bySlug.get(slug);
   // Each stored spelling and its trimmed form (25 Oct 2026, report 41): the registry is kept in memory for a day, so after
   // a clean up of stored names (report 39 trimmed 13,626) a cached " Christopher Harborne" would otherwise match no
@@ -201,6 +205,7 @@ const resolveDonor = cache(async (slug: string): Promise<ResolvedDonor | null> =
 });
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   skipDataCache(); // ENTRY 487: this request's per record reads are not written to the data cache
   const { slug } = await params;
   const name = (await resolveDonor(slug))?.name;
@@ -216,6 +221,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function DonorPage({ params }: PageProps) {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   skipDataCache(); // ENTRY 487: this request's per record reads are not written to the data cache
   const { slug } = await params;
   const resolved = await resolveDonor(slug);
@@ -225,7 +231,7 @@ export default async function DonorPage({ params }: PageProps) {
   // Every donation under this donor's registered name(s). Exact names when the registry holds the slug (every record,
   // newest first); otherwise the old word search, filtered to names whose slug matches.
   const ranked = narrowTokens(slug);
-  const DONATION_COLS = 'id, donor_name, donor_type, donor_status, amount, accepted_date, received_date, reported_date, nature, recipient_name, recipient_type, accounting_unit_name, is_anonymous, is_reported_pre_poll, returned_date, impermissibility_reason, attempted_concealment, trust_name, trust_creator_name, company_registration_number, addr_line1, addr_town, addr_country, ec_ref, is_bequest';
+  const DONATION_COLS = 'id, donor_name, donor_type, donor_status, amount, accepted_date, received_date, reported_date, nature, recipient_name, recipient_type, accounting_unit_name, is_anonymous, is_reported_pre_poll, returned_date, impermissibility_reason, attempted_concealment, trust_name, trust_creator_name, company_registration_number, addr_line1, addr_town, addr_country, ec_ref, is_bequest, donation_action';
   const donations: DonationRow[] = await loadDonations(resolved.names, ranked, slug, DONATION_COLS);
 
   if (donations.length === 0) notFound();
@@ -254,10 +260,19 @@ export default async function DonorPage({ params }: PageProps) {
     ? [...relatedFound, main].sort((a, b) => a.name.localeCompare(b.name, 'en-GB'))
     : relatedFound).filter((r) => !confirmed.has(r.slug));
 
-  // Roll-ups
-  const total = donations.reduce((s, d) => s + (Number(d.amount) || 0), 0);
+  // Donations the recipient did not keep (ENTRY 1425, lib/donation-kept.ts): left out of every total and count below and
+  // shown on their own. When none was kept, the headline is the total reported, not given.
+  const { kept, notKept } = splitKept(donations);
+  const allNotKept = kept.length === 0;
+  const notKeptTotal = notKept.reduce((s, d) => s + (Number(d.amount) || 0), 0);
+  const notKeptByParty = notKept.length > 0 && notKept.every((d) => (d.recipient_type ?? '').trim() === 'Political Party');
+  // The list's date column: 'Date' when a row has no accepted date and shows the received date (EC ReceivedDate).
+  const listDateLabel = donations.slice(0, 100).some((d) => !d.accepted_date) ? 'Date' : 'Accepted';
+
+  // Roll-ups (kept donations only)
+  const total = kept.reduce((s, d) => s + (Number(d.amount) || 0), 0);
   const byType = new Map<string, { count: number; total: number }>();
-  for (const d of donations) {
+  for (const d of kept) {
     const t = d.recipient_type || '(unknown)';
     const ex = byType.get(t) ?? { count: 0, total: 0 };
     ex.count += 1;
@@ -270,7 +285,7 @@ export default async function DonorPage({ params }: PageProps) {
 
   // Per-recipient roll-up
   const byRecipient = new Map<string, { name: string; type: string | null; count: number; total: number; first: string | null; last: string | null }>();
-  for (const d of donations) {
+  for (const d of kept) {
     const key = d.recipient_name || '(unspecified)';
     const ex = byRecipient.get(key) ?? { name: key, type: d.recipient_type, count: 0, total: 0, first: null, last: null };
     ex.count += 1;
@@ -352,7 +367,7 @@ export default async function DonorPage({ params }: PageProps) {
     const cap = WHAT_FOLLOWED_CAP;
     const capNote = (shown: number, total: number, what: string) => { if (total > shown) followedCaps.push(`Newest ${shown} of ${total.toLocaleString('en-GB')} ${what} shown.`); };
     const newestDonations = [...donations].sort((a, b) => (b.accepted_date || b.received_date || '').localeCompare(a.accepted_date || a.received_date || '')).slice(0, cap);
-    for (const d of newestDonations) followedRows.push({ key: `d${d.id}`, date: d.accepted_date || d.received_date, tag: 'Donation', line: `${fmtMoney(d.amount)} to ${d.recipient_name?.trim() || 'a recipient not recorded'}` });
+    for (const d of newestDonations) followedRows.push({ key: `d${d.id}`, date: d.accepted_date || d.received_date, tag: 'Donation', line: `${fmtMoney(d.amount)} to ${d.recipient_name?.trim() || 'a recipient not recorded'}${donationNotKept(d) ? ` (${notKeptStatus(d).toLowerCase()}, not kept)` : ''}` });
     capNote(newestDonations.length, donations.length, 'donations');
     for (const c of contractRecords.slice(0, cap)) {
       const value = c.panel_lot ? panelLine(fmtMoney(Number(c.lot_value ?? c.value ?? 0)), c.lot_suppliers ?? 0) : c.value == null ? 'value not published' : c.is_framework ? `framework maximum ${fmtMoney(c.value)}` : fmtMoney(c.value);
@@ -469,6 +484,13 @@ export default async function DonorPage({ params }: PageProps) {
         </div>
       </header>
 
+      {/* ENTRY 1425: a donor none of whose donations was kept. */}
+      {allNotKept && (
+        <p style={{ marginBottom: '24px', padding: '12px 14px', background: CREAM, fontSize: '15px', lineHeight: 1.6 }}>
+          <strong>Every donation listed here was returned by the recipient</strong>
+        </p>
+      )}
+
       {publicFunds && (
         <div style={{ marginBottom: '24px', padding: '12px 14px', background: CREAM, fontSize: '15px', lineHeight: 1.6 }}>
           <strong>Public money, not a private donation.</strong> The Electoral Commission records public funds paid to political parties alongside donations. They include Short Money from the House of Commons and Cranborne Money from the House of Lords, which support opposition parties in Parliament, Policy Development Grants from the Electoral Commission, support from the devolved parliaments and assemblies, and other payments from public bodies such as government grants.
@@ -476,13 +498,56 @@ export default async function DonorPage({ params }: PageProps) {
       )}
 
       <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '14px', marginBottom: '28px' }}>
-        <Tile label="Total given under this registered name" value={fmtMoney(total)} sub={`${donations.length.toLocaleString('en-GB')} ${donations.length === 1 ? 'donation' : 'donations'}`} accent={ACCENT} />
-        <Tile label="Recipients" value={recipientRows.length.toLocaleString('en-GB')} sub="distinct entities" accent={INK_SOFT} />
-        <Tile label="Period" value={firstDate && lastDate ? (new Date(firstDate).getFullYear() === new Date(lastDate).getFullYear() ? String(new Date(firstDate).getFullYear()) : `${new Date(firstDate).getFullYear()} to ${new Date(lastDate).getFullYear()}`) : ''} sub="first to last accepted" accent={INK_SOFT} />
+        {allNotKept ? (
+          <Tile label="Total reported under this registered name" value={fmtMoney(notKeptTotal)} sub={`${notKept.length.toLocaleString('en-GB')} ${notKept.length === 1 ? 'donation' : 'donations'}, none kept`} accent={ACCENT} />
+        ) : (
+          <Tile label="Total given under this registered name" value={fmtMoney(total)} sub={`${kept.length.toLocaleString('en-GB')} ${kept.length === 1 ? 'donation' : 'donations'}`} accent={ACCENT} />
+        )}
+        {recipientRows.length > 0 && <Tile label="Recipients" value={recipientRows.length.toLocaleString('en-GB')} sub="distinct entities" accent={INK_SOFT} />}
+        <Tile label="Period" value={firstDate && lastDate ? (new Date(firstDate).getFullYear() === new Date(lastDate).getFullYear() ? String(new Date(firstDate).getFullYear()) : `${new Date(firstDate).getFullYear()} to ${new Date(lastDate).getFullYear()}`) : ''} sub={allNotKept ? 'first to last received' : 'first to last accepted'} accent={INK_SOFT} />
         {flaggedReturned + flaggedImpermissible + flaggedConcealment > 0 && (
           <Tile label="Flagged" value={String(flaggedReturned + flaggedImpermissible + flaggedConcealment)} sub={`${flaggedReturned} returned · ${flaggedImpermissible} impermissible · ${flaggedConcealment} concealment`} accent={DANGER} />
         )}
       </section>
+
+      {/* ENTRY 1425 (owner approved): donations the recipient gave back or did not accept, left out of the totals above and
+          listed here with their count and exact total (lib/donation-kept.ts). */}
+      {notKept.length > 0 && (
+        <section aria-labelledby="not-kept" style={{ marginBottom: '28px' }}>
+          <h2 id="not-kept" style={sectionH2}>{notKeptHeading(notKeptByParty)}</h2>
+          <p style={{ fontSize: '15px', lineHeight: 1.6, margin: '0 0 10px', maxWidth: '70ch' }}>
+            {notKept.length.toLocaleString('en-GB')} {notKept.length === 1 ? 'donation' : 'donations'}, {exactPounds(notKeptTotal)} in all{allNotKept ? '.' : ', not counted in the totals on this page.'}
+          </p>
+          <NoJsPager id="donor-not-kept" count={notKept.length} rows="> tbody > tr" size={10} cards={[null, 'Recipient', 'Amount', 'Status', 'Source']} title={1}>
+          <table style={tableStyle}>
+            <thead>
+              <tr style={headerRow}>
+                <th style={th}>Date</th>
+                <th style={{ ...th, textAlign: 'left' }}>Recipient</th>
+                <th style={{ ...th, textAlign: 'right' }}>Amount</th>
+                <th style={{ ...th, textAlign: 'left' }}>Status</th>
+                <th style={th}>Source</th>
+              </tr>
+            </thead>
+            <tbody>
+              {notKept.map((d) => (
+                <tr key={d.id} style={{ borderBottom: `1px solid ${INK_HAIRLINE}` }}>
+                  <td style={{ ...td, whiteSpace: 'nowrap' }}>{fmtDay(d.accepted_date || d.received_date)}</td>
+                  <td style={{ ...td, textAlign: 'left', overflowWrap: 'anywhere' }}>{d.recipient_name || 'Not recorded'}</td>
+                  <td style={{ ...td, textAlign: 'right', fontFamily: 'monospace', fontWeight: 'bold' }}>{exactPounds(Number(d.amount) || 0)}</td>
+                  <td style={{ ...td, textAlign: 'left' }}>{notKeptStatus(d)}</td>
+                  <td style={{ ...td, whiteSpace: 'nowrap' }}>
+                    {d.ec_ref ? (
+                      <a data-og-row-source="" href={ecDonationSearchUrl(d.ec_ref)} target="_blank" rel="noopener noreferrer" aria-label={`Electoral Commission record of this donation, ${fmtDay(d.accepted_date || d.received_date)}`} style={{ color: ACCENT, textDecoration: 'underline' }}>Electoral Commission&nbsp;↗</a>
+                    ) : 'n/a'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          </NoJsPager>
+        </section>
+      )}
 
       {/* Registered names (24 Oct 2026): these totals cover this name only. Similar names are listed as possibly
           related, never combined. */}
@@ -494,7 +559,7 @@ export default async function DonorPage({ params }: PageProps) {
             punctuation), so a reader can see why the total covers more than one written form. Shown only when there
             are two or more. */}
         {(() => {
-          const spellings = [...new Set(donations.map((d) => (d.donor_name ?? '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+          const spellings = [...new Set(donations.map((d) => String(donorDisplayName((d.donor_name ?? '').trim()))).filter(Boolean))].sort((a, b) => a.localeCompare(b));
           return spellings.length > 1 ? (
             <p style={{ margin: '10px 0 0', maxWidth: '70ch' }}>
               Recorded under {spellings.length} spellings, added together here: {spellings.map((n, i) => <span key={n}>{i > 0 ? '; ' : ''}&ldquo;{n}&rdquo;</span>)}.
@@ -573,6 +638,7 @@ export default async function DonorPage({ params }: PageProps) {
         </SubFold>
       )}
 
+      {typeRows.length > 0 && (
       <SubFold tablets label="How the money was split" summary={`${typeRows.length} ${typeRows.length === 1 ? 'type' : 'types'}`}>
       <section style={{ marginBottom: '28px' }}>
         <h2 style={sectionH2}>How the money was split</h2>
@@ -598,6 +664,7 @@ export default async function DonorPage({ params }: PageProps) {
         </NoJsPager>
       </section>
       </SubFold>
+      )}
 
       {/* What followed (owner, 1 Nov 2026): records only, matched by Companies House number; no commentary. */}
       {showFollowed && (
@@ -748,6 +815,7 @@ export default async function DonorPage({ params }: PageProps) {
         </SubFold>
       )}
 
+      {recipientRows.length > 0 && (
       <SubFold tablets label="Recipients" summary={`top ${Math.min(recipientRows.length, 50)}`}>
       <section style={{ marginBottom: '32px' }}>
         <h2 style={sectionH2}>Recipients · top {Math.min(recipientRows.length, 50)}</h2>
@@ -787,6 +855,7 @@ export default async function DonorPage({ params }: PageProps) {
         )}
       </section>
       </SubFold>
+      )}
 
       {/* Record-level list (audit reassessment, 16 Oct 2026): every donation, newest first, with
           its Electoral Commission reference, so a reader can check the original entry. */}
@@ -799,7 +868,7 @@ export default async function DonorPage({ params }: PageProps) {
           <table style={{ ...tableStyle, minWidth: '600px' }}>
             <thead>
               <tr style={headerRow}>
-                <th style={th}>Accepted</th>
+                <th style={th}>{listDateLabel}</th>
                 <th style={{ ...th, textAlign: 'left' }}>Recipient</th>
                 <th style={{ ...th, textAlign: 'left' }}>Type</th>
                 <th style={{ ...th, textAlign: 'right' }}>Amount</th>
@@ -809,7 +878,7 @@ export default async function DonorPage({ params }: PageProps) {
             <tbody>
               {donations.slice(0, 100).map((d) => {
                 const mp = d.recipient_name ? mpByName.get(d.recipient_name.trim()) : undefined;
-                const notes = [d.returned_date ? 'Returned' : null, d.impermissibility_reason ? 'Impermissible' : null].filter(Boolean).join(' · ');
+                const notes = donationNotKept(d) ? `${notKeptStatus(d)}, not kept` : d.impermissibility_reason ? 'Impermissible' : '';
                 return (
                   <tr key={d.id} style={{ borderBottom: `1px solid ${INK_HAIRLINE}` }}>
                     <td style={{ ...td, whiteSpace: 'nowrap' }}>{fmtDay(d.accepted_date || d.received_date)}</td>

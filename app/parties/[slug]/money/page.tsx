@@ -26,8 +26,12 @@ import { readAllById } from '@/lib/read-all';
 import { SubFold } from '../../../components/PhoneFolds';
 import AboutThisData from '../../../components/AboutThisData';
 import { phoneUpTo } from '@/lib/breakpoints';
+import { splitKept, notKeptStatus, notKeptHeading } from '@/lib/donation-kept';
+import { fmtMoneyShort, exactPounds, ROUNDED_NOTE } from '@/lib/donation-money';
+import { donorDisplayName } from '@/lib/donor-display-overrides';
 
 import BackLink from '@/app/components/BackLink';
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 // Database reads on this page go through Next's data cache (25 Oct 2026, report 43). Every deploy empties the page
 // cache, so the first visit after each deploy rendered the page from scratch; Supabase reads were never cached (754,130
@@ -64,9 +68,15 @@ type Donation = {
   reported_date: string | null;
   accounting_unit_name: string | null;
   nature: string | null;
+  donation_action: string | null;
+  returned_date: string | null;
+  impermissibility_reason: string | null;
+  donor_id: number | null;
+  ec_ref: string | null;
 };
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   await noVercelSave();
   const { slug } = await params;
   const { data: party, error: partyErr } = await tagDb().from('parties').select('name').eq('slug', slug).maybeSingle();
@@ -82,6 +92,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 }
 
 export default async function PartyMoney({ params }: { params: Promise<{ slug: string }> }) {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   await noVercelSave();
   const { slug } = await params;
   const { data: partyRow, error: partyRowErr } = await tagDb()
@@ -108,11 +119,16 @@ export default async function PartyMoney({ params }: { params: Promise<{ slug: s
   // with no order and stopped quietly on an error.
   // F08 (ENTRY 134): keyset paging (id > last id), the same rows in the same order; each page reads only its own rows
   // (the OFFSET pages were 133 ms each, 3,221 calls in pg_stat_statements). Still through the tagged data cache.
-  const donations = await readAllById<Donation>(() => tagDb([DONATIONS_TAG]).from('political_donations'), {
-    columns: 'id, donor_name, donor_type, amount, accepted_date, received_date, reported_date, accounting_unit_name, nature',
+  const allDonations = await readAllById<Donation>(() => tagDb([DONATIONS_TAG]).from('political_donations'), {
+    columns: 'id, donor_name, donor_type, amount, accepted_date, received_date, reported_date, accounting_unit_name, nature, donation_action, returned_date, impermissibility_reason, donor_id, ec_ref',
     filter: (q) => q.eq('recipient_name', party.recipient_name),
     label: `/parties/${slug}/money`,
   });
+  // ENTRY 1425 (owner approved): donations the party did not keep (returned, forfeited, or impermissible and not
+  // accepted; lib/donation-kept.ts) are left out of every figure below and listed on their own.
+  const { kept: donations, notKept } = splitKept(allDonations);
+  const notKeptTotal = notKept.reduce((s, d) => s + Number(d.amount || 0), 0);
+  const notKeptRows = [...notKept].sort((a, b) => (b.accepted_date || b.received_date || '').localeCompare(a.accepted_date || a.received_date || '') || a.id - b.id);
 
   const total = donations.reduce((s, d) => s + Number(d.amount || 0), 0);
 
@@ -120,7 +136,8 @@ export default async function PartyMoney({ params }: { params: Promise<{ slug: s
   type DonorAgg = { name: string; donorType: string | null; count: number; total: number };
   const byDonor = new Map<string, DonorAgg>();
   for (const d of donations) {
-    const n = (d.donor_name || '(anonymous)').trim() || '(anonymous)';
+    // A donor shown in a shorter form (lib/donor-display-overrides.ts, ENTRY 1425) is listed under that form.
+    const n = String(donorDisplayName((d.donor_name || '(anonymous)').trim() || '(anonymous)', d.donor_id));
     const ex = byDonor.get(n) ?? { name: n, donorType: d.donor_type, count: 0, total: 0 };
     ex.count += 1;
     ex.total += Number(d.amount || 0);
@@ -359,8 +376,45 @@ export default async function PartyMoney({ params }: { params: Promise<{ slug: s
         </NoJsFold>
       </section>
 
+      {notKept.length > 0 && (
+        <section aria-labelledby="pm-not-kept" style={{ marginBottom: '32px' }}>
+          <h2 id="pm-not-kept" style={sectionH2}>{notKeptHeading(true)}</h2>
+          <p style={{ fontSize: '15px', lineHeight: 1.6, margin: '0 0 10px' }}>
+            {notKept.length.toLocaleString('en-GB')} {notKept.length === 1 ? 'donation' : 'donations'}, {exactPounds(notKeptTotal)} in all, that the party returned, forfeited or did not accept. They are not counted in any figure above.
+          </p>
+          <NoJsFold id="pm-not-kept-f" always label={`The ${notKept.length.toLocaleString('en-GB')} ${notKept.length === 1 ? 'donation' : 'donations'}`}>
+          <NoJsPager id="pm-not-kept-p" count={notKeptRows.length} rows="> tbody > tr" size={25} cards={[null, 'Date', 'Amount', 'Status']} title={1}>
+          <table style={tableStyle}>
+            <thead>
+              <tr style={{ borderBottom: `2px solid ${INK}`, textAlign: 'left' }}>
+                <th style={th}>Donor</th>
+                <th style={th}>Date</th>
+                <th style={{ ...th, textAlign: 'right' }}>Amount</th>
+                <th style={th}>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {notKeptRows.map((d) => {
+                const name = String(donorDisplayName((d.donor_name || '').trim(), d.donor_id) || '(anonymous)');
+                const href = d.donor_name ? donorPageSlug(d.donor_name) : null;
+                return (
+                  <tr key={d.id} style={{ borderBottom: `1px solid ${HAIRLINE}` }}>
+                    <td style={td}>{href ? <Link href={`/donors/${href}`} style={{ color: ACCENT, textDecoration: 'underline' }}>{name}</Link> : name}</td>
+                    <td style={{ ...td, fontFamily: 'monospace', whiteSpace: 'nowrap' }}>{fmtDay(d.accepted_date || d.received_date)}</td>
+                    <td style={{ ...td, textAlign: 'right', fontFamily: 'monospace', fontWeight: 'bold' }}>{exactPounds(Number(d.amount || 0))}</td>
+                    <td style={td}>{notKeptStatus(d)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          </NoJsPager>
+          </NoJsFold>
+        </section>
+      )}
+
       <p style={{ fontSize: '15px', marginTop: '24px' }}>
-        Every year on record, all accounting units. Includes both monetary donations and benefits in kind.
+        Every year on record, all accounting units. Includes both monetary donations and benefits in kind. Donations the party returned or did not accept are not counted. {ROUNDED_NOTE}
       </p>
 
       {/* T1-5x (owner, 10 Nov 2026): what the figures are and how they are read, in one closed block; helper lines cut. */}
@@ -375,10 +429,14 @@ export default async function PartyMoney({ params }: { params: Promise<{ slug: s
   );
 }
 
-function fmtMoney(n: number): string {
-  if (n >= 1_000_000) return '£' + (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'm';
-  if (n >= 1_000) return '£' + Math.round(n / 1_000) + 'k';
-  return '£' + Math.round(n);
+// '£12k', '£1.5m'; exact under £10,000 (ENTRY 1425, lib/donation-money.ts).
+const fmtMoney = fmtMoneyShort;
+
+// '2026-09-06' -> '6 Sept 2026'.
+function fmtDay(iso: string | null | undefined): string {
+  if (!iso) return 'Not recorded';
+  const d = new Date(`${iso.slice(0, 10)}T00:00:00Z`);
+  return isNaN(d.getTime()) ? 'Not recorded' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
 function Tile({ label, value, sub, small }: { label: string; value: string; sub: string; small?: boolean }) {

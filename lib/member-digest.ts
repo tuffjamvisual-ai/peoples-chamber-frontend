@@ -20,9 +20,13 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { searchContent } from '@/lib/search-content';
 import { followHref } from '@/lib/follow-targets';
+import { fmtMoneyWhole } from '@/lib/donation-money';
+import { splitKept } from '@/lib/donation-kept';
+import { donorOverride } from '@/lib/donor-display-overrides';
 import { unsubscribeToken, type FollowKind, type SavedSearchFilters } from '@/lib/member-data';
 import { hashToken } from '@/lib/auth-tokens';
 import type { SendResult } from '@/lib/email';
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 
 export const DAILY_CAP = 60;
 export const MAX_ITEMS = 20;
@@ -43,7 +47,8 @@ export type Change = { item: DigestItem; save: () => Promise<void> };
 export type Sender = (msg: { to: string; subject: string; text: string; html: string; unsubscribeUrl: string }) => Promise<SendResult>;
 
 const fmtDay = (iso: string) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
-const money = (n: number) => '£' + Math.round(n).toLocaleString('en-GB');
+// Exact under £10,000, pence only when there are some; whole pounds from £10,000 (ENTRY 1425, lib/donation-money.ts).
+const money = (n: number) => fmtMoneyWhole(n);
 const plural = (n: number, one: string, many = one + 's') => `${n.toLocaleString('en-GB')} ${n === 1 ? one : many}`;
 const ukDate = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: 'Europe/London' }); // YYYY-MM-DD
 const ukWeekday = (d: Date) => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(d.toLocaleDateString('en-GB', { timeZone: 'Europe/London', weekday: 'short' }));
@@ -58,12 +63,18 @@ function must<T>(r: { data: T | null; error: { message: string } | null }, what:
 
 // The change for one follow, or null when nothing is new. Throws when a source cannot be read.
 export async function followChange(db: SupabaseClient, f: FollowRow, now: Date): Promise<Change | null> {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
   const since = sinceOf(f);
   const sinceDay = since.slice(0, 10);
   const state = f.last_state ?? {};
   const lines: string[] = [];
   const next: Record<string, unknown> = { ...state };
-  const href = SITE + followHref(f.kind, f.target_key);
+  // A donor shown in a shorter form (lib/donor-display-overrides.ts, ENTRY 1425): a follow saved under the old address and
+  // name is sent with the new ones (the stored follow is not changed).
+  const override = f.kind === 'donor' ? donorOverride(f.target_label) ?? null : null;
+  const followKey = override && f.target_key === override.oldSlug ? override.slug : f.target_key;
+  const heading = override ? override.display : f.target_label;
+  const href = SITE + followHref(f.kind, followKey);
 
   if (f.kind === 'mp') {
     const id = Number(f.target_key);
@@ -105,22 +116,30 @@ export async function followChange(db: SupabaseClient, f: FollowRow, now: Date):
   } else {
     const names = ((state.names as string[] | undefined) ?? []).slice(0, 300);
     const seen = new Set((state.refs as string[] | undefined) ?? []);
-    const rows: { ec_ref: string | null; amount: number | string | null; recipient_name: string | null; published_date: string | null }[] = [];
+    const rows: { ec_ref: string | null; amount: number | string | null; recipient_name: string | null; published_date: string | null; donation_action: string | null; returned_date: string | null; impermissibility_reason: string | null; accepted_date: string | null }[] = [];
     for (let i = 0; i < names.length; i += 100) {
-      rows.push(...must(await db.from('political_donations').select('ec_ref, amount, recipient_name, published_date').in('donor_name', names.slice(i, i + 100)).gte('published_date', sinceDay).limit(200), 'donations') as typeof rows);
+      rows.push(...must(await db.from('political_donations').select('ec_ref, amount, recipient_name, published_date, donation_action, returned_date, impermissibility_reason, accepted_date').in('donor_name', names.slice(i, i + 100)).gte('published_date', sinceDay).limit(200), 'donations') as typeof rows);
     }
     const fresh = rows.filter((r) => r.ec_ref && !seen.has(r.ec_ref));
     if (fresh.length) {
-      const total = fresh.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-      lines.push(`${plural(fresh.length, 'new donation')} published by the Electoral Commission, ${money(total)} in all.`);
-      for (const r of fresh.slice(0, 3)) lines.push(`${money(Number(r.amount) || 0)} to ${tidy(r.recipient_name) || 'a recipient'}${r.published_date ? `, published ${fmtDay(r.published_date)}` : ''}.`);
+      // ENTRY 1425: donations the recipient did not keep are not added to the total; they get their own line.
+      const { kept, notKept } = splitKept(fresh);
+      if (kept.length) {
+        const total = kept.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        lines.push(`${plural(kept.length, 'new donation')} published by the Electoral Commission, ${money(total)} in all.`);
+        for (const r of kept.slice(0, 3)) lines.push(`${money(Number(r.amount) || 0)} to ${tidy(r.recipient_name) || 'a recipient'}${r.published_date ? `, published ${fmtDay(r.published_date)}` : ''}.`);
+      }
+      if (notKept.length) {
+        const total = notKept.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+        lines.push(`Returned: not kept by the recipient: ${plural(notKept.length, 'donation')}, ${money(total)} in all.`);
+      }
       next.refs = keepLast([...seen, ...fresh.map((r) => r.ec_ref as string)]);
     }
   }
 
   if (!lines.length) return null;
   return {
-    item: { heading: f.target_label, href, lines },
+    item: { heading, href, lines },
     save: async () => {
       const { error } = await db.from('member_follows').update({ last_state: next, last_notified_at: now.toISOString() }).eq('id', f.id).eq('user_id', f.user_id);
       if (error) throw new Error(`member_follows update: ${error.message}`);

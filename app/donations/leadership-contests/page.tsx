@@ -17,6 +17,7 @@ import OpenGovShell from '../../components/OpenGovShell';
 import BackLink from '../../components/BackLink';
 import { donorPageSlug } from '@/lib/donor-slug';
 import { readAll } from '@/lib/read-all';
+import { keptOnly } from '@/lib/donation-kept'; // ENTRY 1425: donations the recipient did not keep are not counted
 import AboutThisData from '@/app/components/AboutThisData';
 import { tagged } from '@/lib/tagged-read';
 import { tableTags } from '@/lib/source-tags';
@@ -71,9 +72,9 @@ export default async function LeadershipContestsPage() {
   await noVercelSave();
   // Every row in a stable order, failing loudly (24 Oct 2026, report 36): lib/read-all.ts. The loop it replaces stopped
   // quietly on an error (showing partial figures) and was ordered only by a column with ties.
-  const rows = await tagged(['ra:app/donations/leadership-contests/page.tsx:2438bd9b18'], tableTags('political_donations'), () => readAll<Row>(() => supabase.from('political_donations'), {
+  const rows = await tagged(['ra:app/donations/leadership-contests/page.tsx:2438bd9b18-kept'], tableTags('political_donations'), () => readAll<Row>(() => supabase.from('political_donations'), {
     columns: 'id, donor_name, recipient_name, amount, accepted_date, position_standing_for',
-    filter: (q) => q.not('position_standing_for', 'is', null).neq('position_standing_for', ''),
+    filter: (q) => keptOnly(q.not('position_standing_for', 'is', null).neq('position_standing_for', '')),
     orderBy: [{ column: 'accepted_date', ascending: false }, { column: 'id' }],
     label: '/donations/leadership-contests',
   }));

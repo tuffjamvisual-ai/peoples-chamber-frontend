@@ -22,6 +22,7 @@ import BackLink from '../../components/BackLink';
 import { donorPageSlug } from '@/lib/donor-slug';
 import { ShowAll } from '@/app/components/NoJsPager';
 import { tableTags } from '@/lib/source-tags';
+import { readNotKeptRows } from '@/lib/donation-not-kept-rows';
 
 export const revalidate = false; // A16: rebuilt only when its data changes (tags on every read), or on a deploy
 
@@ -61,6 +62,25 @@ const loadMatched = unstable_cache(
       }
       if (!data || data.length < 1000) break;
     }
+    // ENTRY 1425 (owner approved): the stored table adds up every donation, including those the recipient did not keep
+    // (lib/donation-kept.ts). The table is left as it is; those rows (a small read) are taken off each name here, by the
+    // table's own name key (upper case, spaces trimmed and single).
+    const notKeptByNorm = new Map<string, { total: number; count: number }>();
+    for (const r of await readNotKeptRows()) {
+      const norm = (r.donor_name ?? '').trim().replace(/\s+/g, ' ').toUpperCase();
+      if (!norm) continue;
+      const ex = notKeptByNorm.get(norm) ?? { total: 0, count: 0 };
+      ex.total += Number(r.amount) || 0;
+      ex.count += 1;
+      notKeptByNorm.set(norm, ex);
+    }
+    for (let i = matched.length - 1; i >= 0; i--) {
+      const off = notKeptByNorm.get(matched[i].norm);
+      if (!off) continue;
+      matched[i].donated -= off.total;
+      matched[i].donations -= off.count;
+      if (matched[i].donations <= 0) matched.splice(i, 1);
+    }
     matched.sort((a, b) => b.donated - a.donated);
     const totalDonated = matched.reduce((s, m) => s + m.donated, 0);
     const totalContractValue = matched.reduce((s, m) => s + m.contractValue, 0);
@@ -68,8 +88,8 @@ const loadMatched = unstable_cache(
     const totalFrameworkPlaces = matched.reduce((s, m) => s + m.frameworkPlaces, 0);
     return { matched, totalDonated, totalContractValue, totalContracts, totalFrameworkPlaces };
   },
-  ['gov-contractors-matched-v5'],
-  { revalidate: false, tags: tableTags('contractor_donor_matches_stored') }, // A16: refreshed when refresh-contractor-matches changed it
+  ['gov-contractors-matched-v6'], // v6: kept donations only (ENTRY 1425)
+  { revalidate: false, tags: tableTags('contractor_donor_matches_stored', 'political_donations') }, // A16: refreshed when refresh-contractor-matches changed it
 );
 
 export default async function ContractorsWhoDonatePage() {

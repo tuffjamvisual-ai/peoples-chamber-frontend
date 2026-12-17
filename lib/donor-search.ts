@@ -6,7 +6,9 @@
 import { supabase } from '@/lib/supabase';
 import { donorNameToSlug, donorPageSlug } from '@/lib/donor-slug';
 import { readAll } from '@/lib/read-all';
+import { isOverriddenDonorName } from '@/lib/donor-display-overrides';
 import { nameWords, wordStartRe } from '@/lib/search/query-understanding';
+import { loadDonorDisplayOverrides } from '@/lib/donor-display-overrides-load';
 
 export type DonorNameResult = {
   name: string;          // the most used registered spelling for this donor page
@@ -45,8 +47,10 @@ export async function searchDonorNames(q: string, opts: { wordStart?: boolean } 
   // Count each spelling, then group spellings by the donor page they share.
   const bySlug = new Map<string, Map<string, number>>();
   for (const r of rows) {
+  await loadDonorDisplayOverrides(); // ENTRY 1425a: private donor display list
     const name = (r.donor_name ?? '').trim();
-    if (!name) continue;
+    // A donor shown in a shorter form (lib/donor-display-overrides.ts, ENTRY 1425) is not found by its registered name.
+    if (!name || isOverriddenDonorName(name)) continue;
     const key = donorNameToSlug(name) || `name:${name}`;
     const spellings = bySlug.get(key) ?? new Map<string, number>();
     spellings.set(name, (spellings.get(name) ?? 0) + 1);

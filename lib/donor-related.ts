@@ -6,6 +6,7 @@
 import { supabase } from '@/lib/supabase';
 import { donorNameToSlug, donorPageSlug } from '@/lib/donor-slug';
 import { readAll } from '@/lib/read-all';
+import { isOverriddenDonorName } from '@/lib/donor-display-overrides';
 import { donorRegistry, type DonorPageEntry } from '@/lib/donor-registry';
 // The name rules, without database reads (lib/donor-name-match.ts, 13 Nov 2026), so the sitemap and tests can use them.
 import { normalisedDonorWords, donorNameKey, editDistanceAtMost, SMALL_MAX, LARGE_MIN } from '@/lib/donor-name-match';
@@ -35,7 +36,8 @@ async function relatedDonorNamesRead(name: string, ownSlug: string): Promise<Rel
   const bySlug = new Map<string, Map<string, number>>();
   for (const r of data) {
     const n = (r.donor_name ?? '').trim();
-    if (!n || donorNameKey(n) !== key) continue;
+    // A donor shown in a shorter form (lib/donor-display-overrides.ts, ENTRY 1425) is never listed by its registered name.
+    if (!n || isOverriddenDonorName(n) || donorNameKey(n) !== key) continue;
     const s = donorNameToSlug(n);
     if (!s || s === ownSlug) continue;
     const spellings = bySlug.get(s) ?? new Map<string, number>();

@@ -11,6 +11,9 @@
 // records whether an address ever had a page (a made-up /donors/zzz answered 410), so these go on to the page, which
 // answers 404. The 'gone' kind stays for any future list of removed pages.
 
+import { isGoneDonorSlug } from './donor-display-overrides';
+import { loadDonorDisplayOverrides } from './donor-display-overrides-load';
+
 // Every department page (lib/departments/index.ts). next.config.ts checks at build time that the two lists agree.
 export const DEPARTMENT_SLUGS = new Set([
   'treasury', 'home-office', 'health', 'energy', 'education', 'work-pensions', 'transport', 'environment',
@@ -56,10 +59,15 @@ async function departmentAction(ctx: Ctx, slug: string): Promise<GoneAction> {
   return rows[0] ? { kind: 'redirect', location: `/organisations/${rows[0].slug}` } : PASS;
 }
 
+// Donor addresses we removed (ENTRY 1425 / 1425a, owner decision, 17 Dec 2026): a donor shown in a shorter form has a
+// new address; the old one answers 410 Gone and never redirects, so the old address does not lead to the new one. The
+// list is the private table donor_display_overrides (lib/donor-display-overrides-load.ts), not this file.
+
 // A donor address with no donor name now goes on to the donor page, which answers 404 (ENTRY 367 item 8), so the proxy
-// makes no read for donor pages at all (T2, 19 Nov 2026).
-async function donorAction(_ctx: Ctx, _slug: string): Promise<GoneAction> {
-  return PASS;
+// reads nothing else for donor pages (T2, 19 Nov 2026). Only the removed addresses above answer 410 (one cached read of the list).
+async function donorAction(ctx: Ctx, slug: string): Promise<GoneAction> {
+  try { await loadDonorDisplayOverrides(); } catch (e) { ctx.failed = true; console.error(`[url-gone] donors: ${(e as Error).message}`); return PASS; }
+  return isGoneDonorSlug(slug) ? { kind: 'gone' } : PASS;
 }
 
 // A news address with no press release goes on to the news page, which answers 404 (ENTRY 367 item 8). It no longer goes
