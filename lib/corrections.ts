@@ -15,6 +15,9 @@ type Piece = { slug: string; kind?: string; headline: string; updateNote?: { dat
 
 const YEAR_MS = 365 * 86_400_000;
 export const isCorrection = (text: string) => /^\s*correction\b/i.test(text);
+// ENTRY 1435 (owner 18 Dec 2026): a note whose own text begins 'Update, <date>:' is a lead update. It shows at the top of
+// the article, under the summary, as its own text (its date is in it), and not again in the Updates list at the end.
+export const isLeadUpdate = (text: string) => /^\s*update,\s+\d{1,2}\s+[a-z]+\s+\d{4}:/i.test(text);
 
 export function correctionsFrom(pieces: Piece[], now: Date): CorrectionRow[] {
   const rows: CorrectionRow[] = [];

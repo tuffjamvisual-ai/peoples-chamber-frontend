@@ -18,7 +18,7 @@ import ContentBadge from './ContentBadge';
 import SourcesFold from './SourcesFold';
 import AnswerCompare from './AnswerCompare';
 import { bylineName, hasCreditInText, isOriginalInvestigation, publishedDateTimeLabel, CREDIT_LABEL, CREDIT_TEXT } from '@/lib/editorials/original';
-import { isCorrection } from '@/lib/corrections';
+import { isCorrection, isLeadUpdate } from '@/lib/corrections';
 import BodyFold, { foldHref } from './BodyFold';
 import { SourcesList } from './SourcesList';
 import EvidencePanel from './EvidencePanel';
@@ -47,6 +47,9 @@ export default function EditorialArticle({ piece, stamp, backHref, basePath, rea
   const byline = bylineName(piece);
   const publishedLabel = (original && publishedDateTimeLabel(piece.publishedTime)) || (piece.publishedAt ? new Date(piece.publishedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/London' }) : null);
   const showCredit = original && !hasCreditInText(piece.body);
+  // ENTRY 1435: lead updates ('Update, <date>: ...') at the top; the Updates list at the end keeps every other note.
+  const leadUpdates = (piece.updateNote ?? []).filter((u) => isLeadUpdate(u.text));
+  const endNotes = (piece.updateNote ?? []).filter((u) => !isLeadUpdate(u.text));
   // The article text (ART-SUMMARY's tabs taken out again, owner approved 18 Nov 2026, Cowork ENTRY 292: the standfirst is the summary).
   const articleText = (
     <>
@@ -65,17 +68,17 @@ export default function EditorialArticle({ piece, stamp, backHref, basePath, rea
             </aside>
           )}
           {/* Updates to a published piece, newest first, after the text and before the evidence (owner's approval, 29 Oct 2026). */}
-          {piece.updateNote && piece.updateNote.length > 0 && (
+          {endNotes.length > 0 && (
             <section aria-labelledby="article-updates" style={{ borderTop: `1px solid ${HAIRLINE}`, paddingTop: '16px', margin: '8px 0 24px' }}>
               {/* On phones and tablets a closed fold labelled with the number of updates (ENTRY 135 H2, 16 Nov 2026), so the
                   report keeps within the length limit; the label says updates exist. From 1,024px up as before. */}
               <SectionFold
                 title="Updates"
-                label={`Updates (${piece.updateNote.length})`}
+                label={`Updates (${endNotes.length})`}
                 headingId="article-updates"
                 headingStyle={{ fontSize: '15px', fontWeight: 'bold', letterSpacing: '0.18em', textTransform: 'uppercase', color: ACCENT, margin: '0 0 10px' }}
               >
-              {piece.updateNote.map((u) => (
+              {endNotes.map((u) => (
                 <p key={u.date + u.text.slice(0, 20)} style={{ fontSize: '15px', lineHeight: 1.6, color: INK, margin: '0 0 10px', overflowWrap: 'break-word' }}>
                   {/* ENTRY 1018 (owner, 4 Dec 2026): a correction note ('Correction, <date>: ...', ENTRY 1015) shows as its own text,
                       without the 'Updated <date>: ' prefix (the date is in the note); every other note as before. */}
@@ -186,6 +189,16 @@ export default function EditorialArticle({ piece, stamp, backHref, basePath, rea
             </div>
           )}
         </header>
+
+        {/* ENTRY 1435 (owner 18 Dec 2026): a lead update note, under the summary and before the text; the update notes' own
+            type size and colour, set off by rules above and below. */}
+        {leadUpdates.length > 0 && (
+          <aside aria-label="Update" data-lead-update="" style={{ borderTop: `1px solid ${HAIRLINE}`, borderBottom: `1px solid ${HAIRLINE}`, margin: '20px 0 24px', padding: '12px 0 2px' }}>
+            {leadUpdates.map((u) => (
+              <p key={u.date + u.text.slice(0, 20)} style={{ fontSize: '15px', lineHeight: 1.6, color: INK, margin: '0 0 10px', overflowWrap: 'break-word' }}>{u.text}</p>
+            ))}
+          </aside>
+        )}
 
         {articleText}
 
