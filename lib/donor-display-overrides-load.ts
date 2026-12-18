@@ -20,11 +20,23 @@ function state(): LoadState {
   return (g[KEY] ??= { at: 0, pending: null });
 }
 
+type FetchFn = typeof fetch;
+function untrackedFetch(): FetchFn {
+  const f = globalThis.fetch as FetchFn & { _nextOriginalFetch?: FetchFn };
+  return f._nextOriginalFetch ?? f;
+}
+
 async function read(): Promise<DonorDisplayOverride[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
   if (!url || !key) throw new Error('[donor-display-overrides] NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SECRET_KEY is not set');
-  const res = await fetch(`${url}/rest/v1/rpc/donor_display_overrides_list`, {
+  // The fetch Next keeps unpatched (T2, 18 Dec 2026). Next tracks every fetch made while a page renders: this 'no-store'
+  // read inside an ISR render of /mps/[id] (the list's 10-minute TTL had run out) made Next throw 'Page changed from
+  // static to dynamic at runtime', and the page answered 500. Next 16 keeps its own fetch's original on the patched one
+  // as _nextOriginalFetch ('for external consumers', next/dist/server/lib/patch-fetch.js); a read through it is not a
+  // render fetch, so the page keeps its own revalidate time and the list keeps its TTL below. Where fetch is not
+  // patched (a script, a test), it is the plain fetch.
+  const res = await untrackedFetch()(`${url}/rest/v1/rpc/donor_display_overrides_list`, {
     headers: { apikey: key, authorization: `Bearer ${key}` },
     cache: 'no-store',
     signal: AbortSignal.timeout(TIMEOUT_MS),
