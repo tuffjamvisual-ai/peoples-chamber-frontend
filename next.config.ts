@@ -195,6 +195,10 @@ const nextConfig: NextConfig = {
       './node_modules/onnxruntime-node/bin/napi-v6/linux/x64/**/*',
       './node_modules/onnxruntime-common/**/*',
     ],
+    // ENTRY 1432 (T2 review 18 Dec 2026): quick read pages read their approved text file with fs (lib/quick-reads.ts). The
+    // page is built at deploy, but a tag refresh of its article can make Vercel render it again at run time; without
+    // the files in the function that render would find no file and answer 404.
+    '/quick/[slug]': ['./content/quick/**/*'],
   },
   outputFileTracingExcludes: {
     '/api/meaning-search': [
