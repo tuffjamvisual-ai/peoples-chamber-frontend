@@ -13,7 +13,7 @@ import type { RelatedLink } from '@/lib/related-links';
 import type { ReactNode } from 'react';
 import KeyStat from './KeyStat';
 import DataBlock from './DataBlock';
-import type { Block, EditorialEntry } from '@/lib/editorials/types';
+import type { Block, EditorialEntry, FigureBlock } from '@/lib/editorials/types';
 import ContentBadge from './ContentBadge';
 import SourcesFold from './SourcesFold';
 import AnswerCompare from './AnswerCompare';
@@ -195,7 +195,10 @@ export default function EditorialArticle({ piece, stamp, backHref, basePath, rea
         {leadUpdates.length > 0 && (
           <aside aria-label="Update" data-lead-update="" style={{ borderTop: `1px solid ${HAIRLINE}`, borderBottom: `1px solid ${HAIRLINE}`, margin: '20px 0 24px', padding: '12px 0 2px' }}>
             {leadUpdates.map((u) => (
-              <p key={u.date + u.text.slice(0, 20)} style={{ fontSize: '15px', lineHeight: 1.6, color: INK, margin: '0 0 10px', overflowWrap: 'break-word' }}>{u.text}</p>
+              <Fragment key={u.date + u.text.slice(0, 20)}>
+                <p style={{ fontSize: '15px', lineHeight: 1.6, color: INK, margin: '0 0 10px', overflowWrap: 'break-word' }}>{u.text}</p>
+                {u.figure && <Figure block={u.figure} />}
+              </Fragment>
             ))}
           </aside>
         )}
@@ -267,8 +270,21 @@ function ReportBody({ body, afterFirst, paragraphs = 3 }: { body: Block[]; after
   );
 }
 
+// ENTRY 1435c: a chart; as wide as the text column (phones: full width), never wider than its own pixels; caption under it.
+function Figure({ block }: { block: FigureBlock }) {
+  return (
+    <figure style={{ margin: '4px 0 14px' }}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={block.src} alt={block.alt} width={block.width} height={block.height} decoding="async" style={{ display: 'block', width: '100%', maxWidth: `${block.width}px`, height: 'auto' }} />
+      <figcaption style={{ marginTop: '8px', fontSize: '14px', lineHeight: 1.5, color: INK }}>{block.caption}</figcaption>
+    </figure>
+  );
+}
+
 function renderBlock(block: Block, i: number): React.ReactNode {
   switch (block.type) {
+    case 'figure':
+      return <Figure key={i} block={block} />;
     case 'paragraph':
       // ENTRY 1274 (owner 9 Dec 2026 19:35): body paragraphs closer together, 0.6em (about 10px; was 20px); line height
       // and the space above headings unchanged.

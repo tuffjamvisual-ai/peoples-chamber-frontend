@@ -36,7 +36,8 @@ export type EditorialEntry = {
     lastChecked?: string;
   };
   // Optional notes on changes made after publication, shown as "Updates" after the text (EditorialArticle).
-  updateNote?: { date: string; text: string }[];   // ISO date + what was added and why; newest first
+  updateNote?: { date: string; text: string; figure?: FigureBlock }[];   // ISO date + what was added and why; newest first
+  // (ENTRY 1435c: a lead update, 'Update, <date>: ...', may carry a chart, shown directly under the note.)
   // Optional entity tags for the RelatedLinks block. When populated, a
   // "Related" aside renders after the evidence panel linking out to the
   // relevant department, MP, and bill pages. Omit entirely (or leave as
@@ -93,6 +94,9 @@ export type Block =
   // Author signature image (transparent PNG/WebP) rendered at the foot of
   // the piece.
   | { type: 'signature'; src: string; alt?: string }
+  // ENTRY 1435c (owner 18 Dec 2026): a picture (a chart) with its alt text and a caption under it; width and height are the
+  // file's own pixels, so the page keeps its space while it loads.
+  | FigureBlock
   // Prominent call-to-action link (e.g. into a companion editorial).
   | { type: 'cta'; text: string; href: string }
   | {
@@ -114,5 +118,7 @@ export type Block =
       paragraphs: string[];
       verdict: string;               // closing verdict line
     };
+
+export type FigureBlock = { type: 'figure'; src: string; alt: string; caption: string; width: number; height: number };
 
 export type EditorialRegistry = { [slug: string]: EditorialEntry };
