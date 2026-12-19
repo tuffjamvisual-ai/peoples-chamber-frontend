@@ -202,8 +202,10 @@ export function buildEditorialArticle(opts: {
     author: opts.authorPerson
       ? { '@type': 'Person', name: opts.authorPerson, ...(opts.authorPerson === 'John Sanders' ? { url: `${SITE}/editorial-standards` } : {}) }
       : { '@type': 'Organization', name: opts.author || 'opengovt', url: `${SITE}/` },
+    // ENTRY 1443 (3): the publisher is the site's one Organization (same @id as buildSiteGraph), so every article links to it.
     publisher: {
       '@type': 'Organization',
+      '@id': `${SITE}/#org`,
       name: 'opengovt',
       url: `${SITE}/`,
       logo: {
