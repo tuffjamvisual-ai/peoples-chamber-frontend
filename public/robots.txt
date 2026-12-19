@@ -1,11 +1,19 @@
 # AI training crawlers are asked not to collect this site (owner, 29 Oct 2026).
 # Search engines, AI search and user requested fetches stay allowed under the rules for all crawlers below.
+# Bytespider (ByteDance's training crawler) added (owner policy, Cowork ENTRY 1446b, 19 Dec 2026).
 User-agent: GPTBot
 User-agent: ClaudeBot
-User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: CCBot
 User-agent: meta-externalagent
+User-agent: Bytespider
+Disallow: /
+
+# Google-Extended (Gemini): the articles only (owner 19 Dec 2026, Cowork ENTRY 1446a). Gemini may cite and ground on the
+# articles; Google-Extended also covers training, which the owner accepts for /editorials/ only. Everything else stays
+# blocked to it. It controls Gemini's use only: Googlebot's crawling and Google search are unchanged (its own rules below).
+User-agent: Google-Extended
+Allow: /editorials/
 Disallow: /
 
 # Crawlers the site gets nothing from (owner, Cowork ENTRY 485, 21 Nov 2026: they made tens of thousands of uncached page
