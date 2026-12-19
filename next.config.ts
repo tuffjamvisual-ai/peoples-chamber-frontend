@@ -251,6 +251,36 @@ const nextConfig: NextConfig = {
       { source: '/secretariats/the-showmen-s-guild-of-great-britain', destination: '/secretariats/the-showmens-guild-of-great-britain', statusCode: 301 as const },
       // One organisation written three ways in the APPG register: the short form goes to the long one (T2, 4 Dec).
       { source: '/secretariats/caabu', destination: '/secretariats/council-for-arab-british-understanding-caabu', statusCode: 301 as const },
+      // Party accounting units renamed in the Electoral Commission data between the 14 and 19 Dec 2026 copies (Cowork ENTRY 1442b):
+      // each old unit page goes to the page that now holds all of its donations, matched by donation id (audit/1442b/map-1442b.json).
+      // reading-central-conservative and sherwood-forest-conservative were one party's part of a shared unit name; the name is now
+      // one party's only. kingston-upon-hull-east is not here: it has no kept donation left, so it stays a 404.
+      { source: '/donations/constituencies/blaydon-and-consett', destination: '/donations/constituencies/blaydon-and-consett-clp', permanent: true },
+      { source: '/donations/constituencies/brent-east', destination: '/donations/constituencies/brent-east-clp', permanent: true },
+      { source: '/donations/constituencies/brent-west', destination: '/donations/constituencies/brent-west-clp', permanent: true },
+      { source: '/donations/constituencies/bristol-north-east', destination: '/donations/constituencies/bristol-north-east-clp', permanent: true },
+      { source: '/donations/constituencies/chester-north-and-neston', destination: '/donations/constituencies/chester-north-and-neston-clp', permanent: true },
+      { source: '/donations/constituencies/ellesmere-port-and-bromborough', destination: '/donations/constituencies/ellesmere-port-and-bromborough-clp', permanent: true },
+      { source: '/donations/constituencies/gateshead-central-and-whickham', destination: '/donations/constituencies/gateshead-central-and-whickham-clp', permanent: true },
+      { source: '/donations/constituencies/hove-and-portslade', destination: '/donations/constituencies/hove-and-portslade-clp', permanent: true },
+      { source: '/donations/constituencies/isle-of-wight-east', destination: '/donations/constituencies/isle-of-wight-east-clp', permanent: true },
+      { source: '/donations/constituencies/leeds-central-and-headingley', destination: '/donations/constituencies/leeds-central-and-headingley-clp', permanent: true },
+      { source: '/donations/constituencies/lewisham-north', destination: '/donations/constituencies/lewisham-north-clp', permanent: true },
+      { source: '/donations/constituencies/luton-south-and-south-bedfordshire', destination: '/donations/constituencies/luton-south-and-south-bedfordshire-clp', permanent: true },
+      { source: '/donations/constituencies/manchester-rusholme', destination: '/donations/constituencies/manchester-rusholme-clp', permanent: true },
+      { source: '/donations/constituencies/merthyr-tydfil-and-aberdare', destination: '/donations/constituencies/merthyr-tydfil-and-aberdare-clp', permanent: true },
+      { source: '/donations/constituencies/mid-leicestershire', destination: '/donations/constituencies/mid-leicestershire-clp', permanent: true },
+      { source: '/donations/constituencies/middlesbrough-and-thornaby-east', destination: '/donations/constituencies/middlesbrough-and-thornaby-east-clp', permanent: true },
+      { source: '/donations/constituencies/neath-and-swansea-east', destination: '/donations/constituencies/neath-and-swansea-east-clp', permanent: true },
+      { source: '/donations/constituencies/newport-west-and-islwyn', destination: '/donations/constituencies/newport-west-and-islwyn-clp', permanent: true },
+      { source: '/donations/constituencies/nottingham-north-and-kimberley', destination: '/donations/constituencies/nottingham-north-and-kimberley-clp', permanent: true },
+      { source: '/donations/constituencies/reading-central-conservative', destination: '/donations/constituencies/reading-central', permanent: true },
+      { source: '/donations/constituencies/rhondda-and-ogmore', destination: '/donations/constituencies/rhondda-and-ogmore-clp', permanent: true },
+      { source: '/donations/constituencies/sherwood-forest-conservative', destination: '/donations/constituencies/sherwood-forest', permanent: true },
+      { source: '/donations/constituencies/solihull-west-and-shirley', destination: '/donations/constituencies/solihull-west-and-shirley-clp', permanent: true },
+      { source: '/donations/constituencies/streatham-and-croydon-north', destination: '/donations/constituencies/streatham-and-croydon-north-clp', permanent: true },
+      { source: '/donations/constituencies/vauxhall-and-camberwell-green', destination: '/donations/constituencies/vauxhall-and-camberwell-green-clp', permanent: true },
+      { source: '/donations/constituencies/worsley-and-eccles', destination: '/donations/constituencies/worsley-and-eccles-clp', permanent: true },
       { source: '/departments/secretary-of-state-for-health-and-social-care-acting-as-part-of-the-crown-through-uk-health-security-agency', destination: '/agencies/uk-health-security-agency', permanent: true },
     ];
     // /bills?page=N moved to /bills/page/N so every page is cached (owner's approval, 21 Oct 2026).
