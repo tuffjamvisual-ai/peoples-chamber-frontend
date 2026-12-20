@@ -13,6 +13,12 @@
 //                        lib/ or any .css file (T2: /resigned-stamp.png is a mask in DepartmentMasthead.tsx)
 //   newsletter issues    public/newsletter/**
 //   page text content    public/robots.txt (lib/council-byelections.ts is loader code: full check, T2 20 Nov 2026)
+//   newsletter code      lib/newsletter-*.ts, scripts/newsletter/**, scripts/checks/newsletter-*.test.ts (owner approved,
+//                        Cowork ENTRY 1573/1574, 20 Dec 2026); a lib file only if NO file that imports it, at ANY depth,
+//                        is a page, layout or component (anything under app/ outside app/api/, or the proxy): API routes
+//                        that send email (auth, digests, via lib/email.ts) may import it, since the skipped checks look at
+//                        pages only (lib/newsletter-strip.ts is imported by app/components: full check). The fast check
+//                        then also runs the newsletter unit tests; the build typechecks.
 // and no commit message in base..head says "Layout change approved". Anything else: the full check, with the reason.
 //
 // Samples for the fast check: when a helper, asset or font changed, one page of EVERY share image kind (the default
@@ -58,11 +64,16 @@ export const KIND = {
   newsletter: 'newsletter issue',
   byelections: 'by-election list',
   robots: 'robots.txt',
+  newsletterCode: 'newsletter code',
 };
 
 const STATIC_IMAGE = /^public\/.+\.(png|jpe?g|webp|gif|svg|ico)$/i;
 export const isShareRoute = (f) => /^app\/(.+\/)?(opengraph-image|twitter-image)\.tsx$/.test(f) && !f.startsWith('app/api/');
 export const isHelper = (f) => f === 'lib/og-card.tsx' || f.startsWith('lib/og/');
+export const isNewsletterCode = (f) => /^lib\/newsletter-[a-z0-9-]+\.ts$/.test(f) || f.startsWith('scripts/newsletter/')
+  || /^scripts\/checks\/newsletter-[a-z0-9-]+\.test\.ts$/.test(f);
+// A file a page check would cover: anything under app/ except the API routes (pages, layouts, components), and the proxy.
+const reachesPages = (f) => (f.startsWith('app/') && !f.startsWith('app/api/')) || /^(proxy|middleware)\.(ts|js)$/.test(f);
 
 // The kind of a changed file, or null when it is not on the list (the file then forces the full check).
 export function kindOf(f) {
@@ -72,6 +83,7 @@ export function kindOf(f) {
   if (f.startsWith('public/newsletter/')) return KIND.newsletter;
   // lib/council-byelections.ts is loader code reading the database, not a list (T2, 20 Nov 2026): it takes the full check.
   if (f === 'public/robots.txt') return KIND.robots;
+  if (isNewsletterCode(f)) return KIND.newsletterCode;
   if (STATIC_IMAGE.test(f)) return KIND.image;
   return null;
 }
@@ -191,6 +203,11 @@ export function eligibility({ base = 'origin/main', head, repo = gitRepo() }) {
         const used = repo.nameUsedIn(head, name);
         if (used.length) { reasons.push(`${p}: its name ${name} appears in ${used.slice(0, 3).join(', ')}${used.length > 3 ? ` and ${used.length - 3} more` : ''}`); continue; }
         if (!gone) staticFiles.add(p.slice('public'.length));
+      } else if (kind === KIND.newsletterCode) {
+        // Nothing to sample on pages: the newsletter unit tests run instead (mobile-audit-prepush.mjs).
+        if (gone || !p.startsWith('lib/')) continue;
+        const bad = allImporters(p, rev()).filter(reachesPages);
+        if (bad.length) reasons.push(`${p} is imported by ${bad.slice(0, 3).join(', ')}${bad.length > 3 ? ` and ${bad.length - 3} more` : ''} (a page, layout or component)`);
       } else if (kind === KIND.byelections) {
         if (gone) continue;
         const slugs = councilsFromDiff(repo.fileDiff(base, head, p), repo.councilSlugs(head));

@@ -167,3 +167,42 @@ test('helpers: specifiers, resolution, importers, routes, PNG size, council name
   assert.deepEqual(councilsFromDiff('+// Isles of Scilly: no by-elections\n+// Newcastle upon Tyne maps to newcastle\n-x\n', ['isles-of-scilly', 'newcastle', 'kent']), ['isles-of-scilly', 'newcastle']);
   assert.deepEqual(councilsFromDiff('+const kentish = 1;\n context kent\n', ['kent']), []);
 });
+
+// ENTRY 1574: newsletter code takes the fast lane only when nothing outside the newsletter code imports it.
+const NL = {
+  ...SOURCES,
+  'lib/newsletter-issue.ts': 'export const x = 1;',
+  'lib/newsletter-restrained.ts': "import { x } from '@/lib/newsletter-issue';",
+  'lib/newsletter-send.ts': "import { x } from './newsletter-issue';",
+  'app/api/newsletter/send-issue/route.ts': "import { handleSendIssue } from '@/lib/newsletter-send';",
+  'lib/email.ts': "import { x } from './newsletter-issue';",
+  'app/api/auth/signup/route.ts': "import { send } from '@/lib/email';",
+  'lib/newsletter-strip.ts': 'export const y = 1;',
+  'app/components/NewsletterStrip.tsx': "import { y } from '@/lib/newsletter-strip';",
+};
+test('newsletter code used by newsletter code and API routes (an email route through lib/email.ts too): fast, no page samples', () => {
+  const r = run({ changes: [['M', 'lib/newsletter-restrained.ts'], ['M', 'lib/newsletter-send.ts'], ['M', 'scripts/newsletter/send-issue.mjs'], ['M', 'scripts/checks/newsletter-send.test.ts']], sources: NL });
+  assert.equal(r.fast, true, r.reasons.join('; '));
+  assert.deepEqual(r.kinds, ['newsletter code']);
+  assert.equal(r.samples.pages.length, 0);
+  assert.equal(r.samples.imageRoutes.length, 0);
+});
+test('a newsletter lib a component imports: full', () => {
+  const r = run({ changes: [['M', 'lib/newsletter-strip.ts']], sources: NL });
+  assert.equal(r.fast, false);
+  assert.match(r.reasons.join('; '), /lib\/newsletter-strip\.ts is imported by app\/components\/NewsletterStrip\.tsx/);
+});
+test('a newsletter lib a page reaches through lib/email.ts: full', () => {
+  const r = run({ changes: [['M', 'lib/newsletter-issue.ts']], sources: { ...NL, 'app/support/page.tsx': "import { send } from '@/lib/email';" } });
+  assert.equal(r.fast, false);
+  assert.match(r.reasons.join('; '), /app\/support\/page\.tsx/);
+});
+test('newsletter code plus any other file: full', () => {
+  const r = run({ changes: [['M', 'lib/newsletter-send.ts'], ['M', 'app/page.tsx']], sources: NL });
+  assert.equal(r.fast, false);
+  assert.match(r.reasons.join('; '), /app\/page\.tsx/);
+});
+test('a newsletter route itself is not newsletter code: full', () => {
+  const r = run({ changes: [['M', 'app/api/newsletter/send-issue/route.ts']], sources: NL });
+  assert.equal(r.fast, false);
+});

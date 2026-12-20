@@ -166,6 +166,13 @@ async function fastLaneChecks(wt, base, env) {
   console.log(`fast lane checks: ${s.imageRoutes.length} share images, ${s.pages.length} pages, ${s.staticFiles.length} other files${s.everyKind ? ' (one page of every share image kind: a helper, asset or font changed)' : ''}`);
   const { checkSamples } = await import(path.join(HERE, 'fast-lane.mjs'));
   const fails = await checkSamples(base, s);
+  // Newsletter code (ENTRY 1574): its unit tests, from the pushed commit's worktree (the project's own jiti; no fetch).
+  if (lane.kinds.includes('newsletter code')) {
+    const tests = fs.readdirSync(path.join(wt, 'scripts/checks')).filter((f) => /^newsletter-[a-z0-9-]+\.test\.ts$/.test(f)).map((f) => `scripts/checks/${f}`);
+    console.log(`fast lane checks: newsletter unit tests (${tests.length} files)`);
+    try { run('node', ['--import', './node_modules/jiti/lib/jiti-register.mjs', '--test', ...tests], { cwd: wt, env: { ...env, JITI_ALIAS: JSON.stringify({ '@': wt }) } }); }
+    catch { fails.push('the newsletter unit tests failed, above'); }
+  }
   if (s.pages.length) {
     try { run('node', ['scripts/checks/qa/rendered-checks.mjs', '--base', base, '--push', '--pages', s.pages.join(','), '--only', 'A2,A3'], { cwd: wt, env }); }
     catch { fails.push('A2 or A3 (rendered checks) failed on the sample pages, above'); }
