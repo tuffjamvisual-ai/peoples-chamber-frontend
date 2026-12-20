@@ -20,7 +20,7 @@
 //                                                  a leading '[[53|days overdue]]' draws a large red number and its label
 //                                                  above the headline (no marker, no counter); thin rules between stories
 //   'WARNINGS FROM CORONERS'                       heading and rule in ink, not red
-//   THE NUMBERS list '- **figure** text'           the figure on its own line (Georgia bold 24px red, ENTRY 1565), the text, the link line
+//   THE NUMBERS list '- **figure** text'           the figure on its own line (Georgia bold 22px red, ENTRY 1565c), the text, the link line
 //   DATES IN THE DIARY list '- **date:** text'     a two column table with thin rules (the date column narrows on phones)
 //   a section whose heading starts 'The Minutes'   a shaded panel: the italic intro, then each '**NAME:** line' with the name
 //                                                  in bold inline; plain paragraphs after the dialogue stay outside the panel
@@ -53,10 +53,10 @@ const P = `font-family:${SERIF};font-size:17px;line-height:1.55;color:${INK}`;
 // ENTRY 1565 (owner: "the font sizes are all over the place"): ONE type scale. Body Georgia 17px (running text, link lines,
 // diary text, the lead's bold opening paragraph); every story headline, the lead's included, Georgia bold 22px in ink;
 // section headings typewriter 20px capitals; the kicker typewriter at body size in capitals; every figure (figures row,
-// THE NUMBERS, counters) Georgia bold 24px red; secondary notes Georgia 15px muted; nothing under 15px except the footer
+// THE NUMBERS, counters) Georgia bold 22px red, the headline size (ENTRY 1565c); secondary notes Georgia 15px muted; nothing under 15px except the footer
 // small print (13px).
 const HEADLINE = `font-family:${SERIF};font-size:22px;line-height:1.3;font-weight:bold;color:${INK}`;
-const FIGURE = `font-family:${SERIF};font-size:24px;font-weight:bold;line-height:1.1;color:${ACCENT}`;
+const FIGURE = `font-family:${SERIF};font-size:22px;font-weight:bold;line-height:1.2;color:${ACCENT}`;
 const para = (html: string, margin = '0 0 12px', style = P) => `<p style="margin:${margin};${style}">${html}</p>`;
 // Links inside running text: bold, in the link red, no underline (ENTRY 1354l, owner: no underlines; bold is the non-colour
 // cue, since red on the body ink alone is 1.76:1, under WCAG 1.4.1's 3:1).
@@ -129,7 +129,7 @@ function item(b: string): string | null {
 
 // The figures from the 'Stats:' header line (ENTRY 1565b, owner: "does not need to [be] in boxes"): no boxes, borders,
 // backgrounds or padding; a plain, evenly spaced row of up to four on the page, left aligned with the text column, each
-// figure in the headline family (Georgia bold 24px red) with its label underneath at body size; under 600px they stack as
+// figure at the headline size (Georgia bold 22px red, ENTRY 1565c) with its label underneath at body size; under 600px they stack as
 // plain lines. (Was boxes, ENTRY 1354b and 1354k.)
 function statBoxes(stats: { figure: string; label: string }[]): string {
   const row = stats.slice(0, 4);
