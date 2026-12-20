@@ -23,9 +23,9 @@ function folder({ status = [T2], tests = [testLogRow({ md5: MD5, id: ID, layout:
 test('all three for the exact md5: open, and each is found', () => {
   const g = checkGate(MD5, { outputs: folder() });
   assert.equal(g.ok, true, g.missing.join('; '));
-  assert.equal(g.found.test.id, ID);
-  assert.match(g.found.t2, /SEND PASS/);
-  assert.match(g.found.owner, /OWNER SEND/);
+  assert.equal(g.found.test?.id, ID);
+  assert.match(g.found.t2 ?? '', /SEND PASS/);
+  assert.match(g.found.owner ?? '', /OWNER SEND/);
 });
 test('the full test id and lower-case "owner approved" also count', () => {
   const g = checkGate(MD5, { outputs: folder({ cowork: [`## ENTRY 1600 owner approved the test ${ID} for send`] }) });

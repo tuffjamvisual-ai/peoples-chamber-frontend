@@ -32,7 +32,8 @@ const read = (p) => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '');
 
 export function checkGate(md5, { outputs = OUTPUTS } = {}) {
   if (!/^[0-9a-f]{32}$/.test(md5)) throw new Error(`not an md5: ${md5}`);
-  const found = { t2: null, test: null, owner: null, sent: null };
+  /** @type {{ t2: string | null, t2Latest: string | null, test: { issueDate: string, md5: string, id: string, layout: string, at: string } | null, owner: string | null, sent: string | null }} */
+  const found = { t2: null, t2Latest: null, test: null, owner: null, sent: null };
   const PASS = /\b(SEND PASS|WORD CHECK PASS)\b/;
   const NEG = /NOT A PASS|PRE-?CHECK|\bVOID\b|\bFAIL|\bHELD\b|\bHOLD\b|\bWITHDRAWN\b|\bREVOKED\b/i;
   const verdicts = read(path.join(outputs, 'STATUS.md')).split('\n')
