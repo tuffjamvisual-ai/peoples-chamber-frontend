@@ -7,7 +7,10 @@
 //                                                                                       prints the recipient COUNT
 //   node scripts/newsletter/send-issue.mjs <issue.md> --date 2026-11-15 --mode test     ONE email to contact@opengovt.uk
 //   node scripts/newsletter/send-issue.mjs <issue.md> --date 2026-11-15 --mode send     every confirmed subscriber
-//   ... --layout restrained (any mode)                                                 the restrained layout (ENTRY 1351, 1564)
+//   Every mode is the restrained layout (ENTRY 1574 (3)); --layout restrained is still accepted, anything else refused.
+// A send passes the one gate first (scripts/newsletter/send-gate.mjs, ENTRY 1574 (4)): T2's pass, a logged test and the
+//   owner's approval of that test, all for this file's exact md5; each is printed before anything is posted. A test
+//   that the site confirms is logged in newsletter/TEST-LOG.md (Claude outputs).
 // --people "Name=id,..." adds the named MPs' caricatures (see below).
 // --no-sent-check: send even though the site cannot read Resend's list of sent emails (its key is sending-only); the
 //   same issue is still not sent twice within 24 hours (Resend's Idempotency-Key). Only on the owner's explicit word.
@@ -15,7 +18,9 @@
 // --site <url> posts to another deployment (default https://www.opengovt.uk).
 import fs from 'node:fs';
 import path from 'node:path';
+import crypto from 'node:crypto';
 import { createRequire } from 'node:module';
+import { checkGate, testLogPath, testLogRow } from './send-gate.mjs';
 
 const require = createRequire(import.meta.url);
 const PHOTO_VERSION = '2026-11-29'; // must equal lib/newsletter-layout.ts PHOTO_VERSION (scripts/checks/newsletter-layout.test.ts)
@@ -30,11 +35,22 @@ const site = opt('--site', 'https://www.opengovt.uk');
 const out = opt('--out', path.join(process.cwd(), 'scripts/newsletter/preview/preview.html'));
 if (!file || !issueDate) { console.error('Give the issue file (.md) and --date YYYY-MM-DD.'); process.exit(1); }
 if (!['preview', 'test', 'send'].includes(mode)) { console.error("--mode is 'preview', 'test' or 'send'."); process.exit(1); }
-// ENTRY 1564: --layout restrained asks for the restrained layout in any mode (preview, test or send); without it the
-// email is the folder layout, as before. The layout is printed BEFORE anything is posted.
-const layout = opt('--layout', null);
-if (layout !== null && layout !== 'restrained') { console.error("--layout is 'restrained' or left out."); process.exit(1); }
-console.log(`Layout: ${layout ?? 'folder'} (mode ${mode}).`);
+// ENTRY 1574 (3): the restrained layout in every mode; the folder layout is withdrawn. Printed BEFORE anything is posted.
+const layout = opt('--layout', 'restrained');
+if (layout !== 'restrained') { console.error("--layout is 'restrained' or left out (the folder layout is withdrawn, ENTRY 1574)."); process.exit(1); }
+console.log(`Layout: ${layout} (mode ${mode}).`);
+const issueBytes = fs.readFileSync(file);
+const issueText = issueBytes.toString('utf8');
+const md5 = crypto.createHash('md5').update(issueBytes).digest('hex'); // of the file's bytes, as 'md5 -q' prints it
+console.log(`Issue file: ${path.basename(file)}, md5 ${md5}.`);
+// ENTRY 1574 (4): the one gate before a subscriber send.
+if (mode === 'send') {
+  const g = checkGate(md5);
+  console.log(`Gate, T2 pass: ${g.found.t2 ? g.found.t2.slice(0, 160) : 'NOT FOUND'}`);
+  console.log(`Gate, test: ${g.found.test ? `Resend id ${g.found.test.id}, ${g.found.test.layout}, ${g.found.test.at}` : 'NOT FOUND'}`);
+  console.log(`Gate, owner: ${g.found.owner ? g.found.owner.slice(0, 160) : 'NOT FOUND'}`);
+  if (!g.ok) { console.error(`REFUSED, nothing sent: ${g.missing.join('; ')}.`); process.exit(2); }
+}
 // --people "Danny Kruger=4858,Andy Burnham=1427": the MPs and peers named in the issue with their Members API ids, for
 // their caricatures (ENTRY 71). Each name is checked against the Members API (the send stops on a mismatch, never
 // guesses), and a person whose picture is not yet on www.opengovt.uk/newsletter/mps/ is left without one.
@@ -58,10 +74,10 @@ if (!secret) { console.error('CRON_SECRET is not in .env.local.'); process.exit(
 const res = await fetch(new URL('/api/newsletter/send-issue', site), {
   method: 'POST',
   headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },
-  body: JSON.stringify({ mode, issueDate, people, allowUnchecked: args.includes('--no-sent-check'), issue: fs.readFileSync(file, 'utf8'), ...(layout ? { layout } : {}) }),
+  body: JSON.stringify({ mode, issueDate, people, allowUnchecked: args.includes('--no-sent-check'), issue: issueText, layout }),
 });
 const body = await res.json().catch(() => ({}));
-if (res.ok && body.layout !== (layout ?? 'folder')) console.error(`WARNING: the site used layout ${body.layout ?? 'unknown'}, not ${layout ?? 'folder'}.`);
+if (res.ok && body.layout !== layout) console.error(`WARNING: the site used layout ${body.layout ?? 'unknown'}, not ${layout}.`);
 if (!res.ok) { console.error(`Stopped (${res.status}): ${body.error ?? 'no answer'}`); process.exit(1); }
 if (mode === 'preview') {
   fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -70,6 +86,10 @@ if (mode === 'preview') {
   console.log(`PREVIEW ONLY, nothing sent. "${body.subject}". Confirmed subscribers: ${body.recipients}. Layout: ${body.layout}. Double-send check: ${body.sentCheck}. Written: ${out} (and .txt).`);
 } else if (mode === 'test') {
   console.log(`TEST SENT: 1 email to ${body.to} only. Resend id ${body.id}. Layout: ${body.layout}. Unsubscribe link: ${body.unsubscribeLink}.`);
+  if (body.id) {
+    fs.appendFileSync(testLogPath(), testLogRow({ md5, id: body.id, layout: body.layout, issueDate }));
+    console.log(`Logged in ${testLogPath()}: md5 ${md5}, Resend id ${body.id}.`);
+  }
 } else {
   console.log(`SENT to ${body.sent} of ${body.recipients} confirmed subscribers. Layout: ${body.layout}.`);
 }

@@ -175,10 +175,10 @@ test('send when the sent list cannot be read: refused unless the owner explicitl
   assert.equal((await handleSendIssue(AUTH, { ...BODY, allowUnchecked: 'yes' }, truthy.deps)).status, 503, 'only the boolean true counts');
 });
 
-// ENTRY 1564: layout 'restrained' is honoured in preview, test and send when asked for; without it every mode is folder.
+// ENTRY 1564, 1574 (3): every mode is the restrained layout, with or without the field; 'folder' is refused.
 const isRestrained = (html: string) => html.includes('max-width:600px') && html.includes("Georgia,'Times New Roman',Times,serif");
 const isFolder = (html: string) => html.includes('max-width:680px') && !isRestrained(html);
-test('layout restrained: test, send and preview render it when asked; the default stays folder', async () => {
+test('layout: test, send and preview are restrained with or without the field; folder and unknown values are refused', async () => {
   const t = stub();
   const r = await handleSendIssue(AUTH, { ...BODY, mode: 'test', layout: 'restrained' }, t.deps);
   assert.equal(r.status, 200);
@@ -189,8 +189,8 @@ test('layout restrained: test, send and preview render it when asked; the defaul
 
   const plainTest = stub();
   const pt = await handleSendIssue(AUTH, { ...BODY, mode: 'test' }, plainTest.deps);
-  assert.equal((pt.body as { layout: string }).layout, 'folder');
-  assert.ok(isFolder(plainTest.log.one[0].html), 'a test without the flag is the folder layout');
+  assert.equal((pt.body as { layout: string }).layout, 'restrained');
+  assert.ok(isRestrained(plainTest.log.one[0].html), 'a test without the field is restrained (ENTRY 1574 (3))');
 
   const live = stub();
   const s = await handleSendIssue(AUTH, { ...BODY, mode: 'send', layout: 'restrained' }, live.deps);
@@ -208,8 +208,12 @@ test('layout restrained: test, send and preview render it when asked; the defaul
 
   const plainLive = stub();
   const ps = await handleSendIssue(AUTH, { ...BODY, mode: 'send' }, plainLive.deps);
-  assert.equal((ps.body as { layout: string }).layout, 'folder');
-  for (const e of plainLive.log.batches.flatMap((b) => b.emails)) assert.ok(isFolder(e.html), 'a live send without the flag stays folder (default unchanged)');
+  assert.equal((ps.body as { layout: string }).layout, 'restrained');
+  for (const e of plainLive.log.batches.flatMap((b) => b.emails)) assert.ok(isRestrained(e.html) && !isFolder(e.html), 'a live send without the field is restrained');
+  const old = stub();
+  const o = await handleSendIssue(AUTH, { ...BODY, mode: 'send', layout: 'folder' }, old.deps);
+  assert.equal(o.status, 400);
+  assert.equal(old.log.batches.length + old.log.one.length, 0, "'folder' is refused and nothing is sent");
 
   const pv = stub();
   const p = await handleSendIssue(AUTH, { ...BODY, mode: 'preview', layout: 'restrained' }, pv.deps);

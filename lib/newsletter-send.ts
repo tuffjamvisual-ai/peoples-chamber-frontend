@@ -62,11 +62,12 @@ export async function handleSendIssue(authHeader: string | null, input: unknown,
   // "View in your browser" only when the issue's web copy is live, so the link is never dead (ENTRY 80).
   const webUrl = webCopyUrl(req.issueDate);
   const opts = (await deps.exists(webUrl)) ? { webUrl } : {};
-  // ENTRY 1564 (20 Dec 2026): layout 'restrained' is honoured for preview, test AND send when asked for; with no layout
-  // every mode stays the folder layout (the default is unchanged). Any other value is refused before anything is sent.
-  if (req.layout !== undefined && req.layout !== null && req.layout !== 'restrained') return { status: 400, body: { error: "layout must be 'restrained' or left out" } };
-  const layout = req.layout === 'restrained' ? 'restrained' : 'folder';
-  const lopts = layout === 'restrained' ? { ...opts, layout: 'restrained' as const } : opts;
+  // ENTRY 1574 (3) (owner, 20 Dec 2026, after the first issue went out in it): every preview, test and send is the
+  // restrained layout, with or without the field; any other value, 'folder' included, is refused before anything is
+  // sent, so no command can pick the old design.
+  if (req.layout !== undefined && req.layout !== null && req.layout !== 'restrained') return { status: 400, body: { error: "layout must be 'restrained' or left out (the folder layout is withdrawn, ENTRY 1574)" } };
+  const layout = 'restrained' as const;
+  const lopts = { ...opts, layout };
 
   if (mode === 'preview') {
     const subs = await deps.confirmedSubscribers();
