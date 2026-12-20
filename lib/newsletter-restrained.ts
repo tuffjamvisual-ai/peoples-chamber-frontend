@@ -22,7 +22,7 @@
 //   'WARNINGS FROM CORONERS'                       heading and rule in ink, not red
 //   THE NUMBERS list '- **figure** text'           the figure on its own line (Georgia bold 22px red, ENTRY 1565c), the text, the link line
 //   DATES IN THE DIARY list '- **date:** text'     a two column table with thin rules (the date column narrows on phones)
-//   a section whose heading starts 'The Minutes'   a shaded panel: the italic intro, then each '**NAME:** line' with the name
+//   a heading starting 'The Minutes' or 'Not for the Minutes' (ENTRY 1567): a shaded panel: the italic intro, then each '**NAME:** line' with the name
 //                                                  in bold inline; plain paragraphs after the dialogue stay outside the panel
 //   the sign-off and everything after it           unchanged from version 1: sign-off in typewriter, footer lines 13px muted
 // Unsubscribe link, list headers, preview text, plain text and the overdue count are unchanged (lib/newsletter-issue.ts
@@ -262,7 +262,8 @@ export function issueHtmlRestrained(issue: Issue, people: Person[] = [], opts: H
     const key = s.heading.toLowerCase();
     if (n === 0) { body.push(leadSection(s.heading, s.blocks, issue, frame)); return; }
     body.push(sectionHead(s.heading, key === 'warnings from coroners' ? INK : ACCENT));
-    if (key.startsWith('the minutes')) { body.push(minutes(s.blocks)); return; }
+    // ENTRY 1567: the satire section was renamed 'NOT FOR THE MINUTES' (20 Dec 2026); both headings get the panel.
+    if (key.startsWith('the minutes') || key.startsWith('not for the minutes')) { body.push(minutes(s.blocks)); return; }
     let stories = 0;
     const part: string[] = [];
     for (const b of s.blocks) {

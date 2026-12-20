@@ -221,3 +221,16 @@ test('layout restrained: test, send and preview render it when asked; the defaul
   assert.equal(x.status, 400);
   assert.equal(bad.log.batches.length + bad.log.one.length, 0, 'an unknown layout sends nothing');
 });
+
+// ENTRY 1567: the satire section renamed 'NOT FOR THE MINUTES' gets the same shaded panel as 'THE MINUTES' in the
+// restrained layout.
+test('restrained layout: both satire headings get the shaded panel', async () => {
+  const { issueHtmlRestrained } = await import('../../lib/newsletter-restrained');
+  const panel = 'bgcolor="#e6d3a6"';
+  for (const h of ['THE MINUTES, PRIME MINISTER', 'NOT FOR THE MINUTES']) {
+    const md = `Subject: S\nPreview text: P\n\n# opengovt Weekly · 20 December 2026\n\n## Lead\n\nText.\n\n## ${h}\n\n*Intro.*\n\n**PRIME MINISTER:** One.\n**CABINET SECRETARY:** Two.\n\n[Unsubscribe]({{unsubscribe_url}})\n`;
+    const html = issueHtmlRestrained(parseIssue(md));
+    assert.equal(html.split(panel).length - 1, 1, `${h}: one panel`);
+    assert.ok(html.includes('<strong>CABINET SECRETARY:</strong>'), `${h}: speakers in bold`);
+  }
+});
