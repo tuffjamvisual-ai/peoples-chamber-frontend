@@ -37,10 +37,34 @@ test('an OWNER heading naming only the md5, or not saying SEND or APPROVED, is n
     assert.equal(g.ok, false, cowork[0]);
   }
 });
+// STATUS 3 Dec 18:33 (T2's review, 20 Dec): a void line that also says WORD CHECK PASS and names a full md5.
+const VOID_LINE = '- 03 Dec 18:33 GMT T2 ENTRY 980: MY WORD CHECK PASS ON e0d405a5 IS VOID (Cowork replaced the text at 18:48 with e1c2e5016099d17a90378220c04fc885). PRE-CHECK ONLY, NOT A PASS, of the new text: five checks contrast 0.';
+test('the 3 Dec void line is not a pass for the md5 it names in full', () => {
+  const md5 = 'e1c2e5016099d17a90378220c04fc885';
+  const d = folder({ status: [VOID_LINE], tests: [testLogRow({ md5, id: ID, layout: 'restrained', issueDate: '2026-12-03' })] });
+  const g = checkGate(md5, { outputs: d });
+  assert.equal(g.ok, false);
+  assert.match(g.missing.join(';'), /not a clean pass/);
+});
+test('the void line also voids an earlier pass of the md5 it names by its first 8 characters', () => {
+  const md5 = 'e0d405a5' + '0'.repeat(24);
+  const pass = `- 03 Dec 17:50 GMT T2 ENTRY 980 WORD CHECK PASS for md5 ${md5}.`;
+  const d = folder({ status: [pass, VOID_LINE], tests: [testLogRow({ md5, id: ID, layout: 'restrained', issueDate: '2026-12-03' })] });
+  assert.equal(checkGate(md5, { outputs: d }).ok, false);
+  // and the same pass with no later void line opens
+  const d2 = folder({ status: [pass], tests: [testLogRow({ md5, id: ID, layout: 'restrained', issueDate: '2026-12-03' })] });
+  assert.equal(checkGate(md5, { outputs: d2 }).ok, true);
+});
+test('a later FAIL or HELD cancels a pass; a later clean pass after a FAIL opens', () => {
+  for (const neg of ['WORD CHECK FAIL', 'SEND HELD', 'pass WITHDRAWN']) {
+    assert.equal(checkGate(MD5, { outputs: folder({ status: [T2, `- 20 Dec 13:08 GMT T2 ${neg} on ${MD5}`] }) }).ok, false, neg);
+  }
+  assert.equal(checkGate(MD5, { outputs: folder({ status: [`- 20 Dec 12:00 GMT T2 WORD CHECK FAIL ${MD5}`, T2] }) }).ok, true);
+});
 test('no T2 pass: refused', () => {
   const g = checkGate(MD5, { outputs: folder({ status: [`- 20 Dec 13:07 GMT T2 PRE-CHECK ONLY, NOT A PASS ${MD5}`] }) });
   assert.equal(g.ok, false);
-  assert.match(g.missing.join(';'), /no T2/);
+  assert.match(g.missing.join(';'), /not a clean pass/);
 });
 test("a pass written by T1, or quoting T2, is not T2's pass", () => {
   const g = checkGate(MD5, { outputs: folder({ status: [`- 20 Dec 13:07 GMT T1 waiting for T2 SEND PASS on ${MD5}`, `  - 20 Dec 13:07 GMT T2 SEND PASS ${MD5}`] }) });
