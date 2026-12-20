@@ -7,7 +7,7 @@
 //                                                                                       prints the recipient COUNT
 //   node scripts/newsletter/send-issue.mjs <issue.md> --date 2026-11-15 --mode test     ONE email to contact@opengovt.uk
 //   node scripts/newsletter/send-issue.mjs <issue.md> --date 2026-11-15 --mode send     every confirmed subscriber
-//   ... --mode test --layout restrained                                                the ONE test email in the ENTRY 1351 layout
+//   ... --layout restrained (any mode)                                                 the restrained layout (ENTRY 1351, 1564)
 // --people "Name=id,..." adds the named MPs' caricatures (see below).
 // --no-sent-check: send even though the site cannot read Resend's list of sent emails (its key is sending-only); the
 //   same issue is still not sent twice within 24 hours (Resend's Idempotency-Key). Only on the owner's explicit word.
@@ -30,9 +30,11 @@ const site = opt('--site', 'https://www.opengovt.uk');
 const out = opt('--out', path.join(process.cwd(), 'scripts/newsletter/preview/preview.html'));
 if (!file || !issueDate) { console.error('Give the issue file (.md) and --date YYYY-MM-DD.'); process.exit(1); }
 if (!['preview', 'test', 'send'].includes(mode)) { console.error("--mode is 'preview', 'test' or 'send'."); process.exit(1); }
-// ENTRY 1351d: --layout restrained asks for the restrained layout, and only with --mode test (the route ignores it otherwise).
+// ENTRY 1564: --layout restrained asks for the restrained layout in any mode (preview, test or send); without it the
+// email is the folder layout, as before. The layout is printed BEFORE anything is posted.
 const layout = opt('--layout', null);
-if (layout !== null && (layout !== 'restrained' || mode !== 'test')) { console.error('--layout restrained goes with --mode test only.'); process.exit(1); }
+if (layout !== null && layout !== 'restrained') { console.error("--layout is 'restrained' or left out."); process.exit(1); }
+console.log(`Layout: ${layout ?? 'folder'} (mode ${mode}).`);
 // --people "Danny Kruger=4858,Andy Burnham=1427": the MPs and peers named in the issue with their Members API ids, for
 // their caricatures (ENTRY 71). Each name is checked against the Members API (the send stops on a mismatch, never
 // guesses), and a person whose picture is not yet on www.opengovt.uk/newsletter/mps/ is left without one.
@@ -59,14 +61,15 @@ const res = await fetch(new URL('/api/newsletter/send-issue', site), {
   body: JSON.stringify({ mode, issueDate, people, allowUnchecked: args.includes('--no-sent-check'), issue: fs.readFileSync(file, 'utf8'), ...(layout ? { layout } : {}) }),
 });
 const body = await res.json().catch(() => ({}));
+if (res.ok && body.layout !== (layout ?? 'folder')) console.error(`WARNING: the site used layout ${body.layout ?? 'unknown'}, not ${layout ?? 'folder'}.`);
 if (!res.ok) { console.error(`Stopped (${res.status}): ${body.error ?? 'no answer'}`); process.exit(1); }
 if (mode === 'preview') {
   fs.mkdirSync(path.dirname(out), { recursive: true });
   fs.writeFileSync(out, body.html);
   fs.writeFileSync(out.replace(/\.html$/, '.txt'), `Subject: ${body.subject}\n\n${body.text}`);
-  console.log(`PREVIEW ONLY, nothing sent. "${body.subject}". Confirmed subscribers: ${body.recipients}. Double-send check: ${body.sentCheck}. Written: ${out} (and .txt).`);
+  console.log(`PREVIEW ONLY, nothing sent. "${body.subject}". Confirmed subscribers: ${body.recipients}. Layout: ${body.layout}. Double-send check: ${body.sentCheck}. Written: ${out} (and .txt).`);
 } else if (mode === 'test') {
-  console.log(`TEST SENT: 1 email to ${body.to} only. Resend id ${body.id}. Unsubscribe link: ${body.unsubscribeLink}.`);
+  console.log(`TEST SENT: 1 email to ${body.to} only. Resend id ${body.id}. Layout: ${body.layout}. Unsubscribe link: ${body.unsubscribeLink}.`);
 } else {
-  console.log(`SENT to ${body.sent} of ${body.recipients} confirmed subscribers.`);
+  console.log(`SENT to ${body.sent} of ${body.recipients} confirmed subscribers. Layout: ${body.layout}.`);
 }

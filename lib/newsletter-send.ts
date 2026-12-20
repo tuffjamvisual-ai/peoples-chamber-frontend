@@ -62,22 +62,25 @@ export async function handleSendIssue(authHeader: string | null, input: unknown,
   // "View in your browser" only when the issue's web copy is live, so the link is never dead (ENTRY 80).
   const webUrl = webCopyUrl(req.issueDate);
   const opts = (await deps.exists(webUrl)) ? { webUrl } : {};
+  // ENTRY 1564 (20 Dec 2026): layout 'restrained' is honoured for preview, test AND send when asked for; with no layout
+  // every mode stays the folder layout (the default is unchanged). Any other value is refused before anything is sent.
+  if (req.layout !== undefined && req.layout !== null && req.layout !== 'restrained') return { status: 400, body: { error: "layout must be 'restrained' or left out" } };
+  const layout = req.layout === 'restrained' ? 'restrained' : 'folder';
+  const lopts = layout === 'restrained' ? { ...opts, layout: 'restrained' as const } : opts;
 
   if (mode === 'preview') {
     const subs = await deps.confirmedSubscribers();
-    const sample = emailFor(issue, DEAD_TOKEN, '', today, people, opts);
+    const sample = emailFor(issue, DEAD_TOKEN, '', today, people, lopts);
     let sentCheck: string;
     try { await deps.sentSubjects(); sentCheck = 'ok'; } catch (e) { sentCheck = `unavailable: ${(e as Error).message}`; }
-    return { status: 200, body: { mode, subject: sample.subject, html: sample.html, text: sample.text, headers: sample.headers, recipients: subs.length, sentCheck, webCopy: opts.webUrl ?? 'not live yet: no View in your browser link', sent: 0 } };
+    return { status: 200, body: { mode, subject: sample.subject, html: sample.html, text: sample.text, headers: sample.headers, recipients: subs.length, layout, sentCheck, webCopy: opts.webUrl ?? 'not live yet: no View in your browser link', sent: 0 } };
   }
 
   if (mode === 'test') {
     const token = (await deps.tokenFor(TEST_ADDRESS)) ?? DEAD_TOKEN;
-    // ENTRY 1351d: layout 'restrained' is honoured HERE ONLY (one test email to the fixed test address); preview and send
-    // ignore it and stay the folder layout.
-    const e = emailFor(issue, token, '[TEST] ', today, people, req.layout === 'restrained' ? { ...opts, layout: 'restrained' } : opts);
+    const e = emailFor(issue, token, '[TEST] ', today, people, lopts);
     const { id } = await deps.sendOne({ ...e, to: TEST_ADDRESS });
-    return { status: 200, body: { mode, sent: 1, to: TEST_ADDRESS, id, unsubscribeLink: token === DEAD_TOKEN ? 'dead test link (address not on the list)' : "that subscriber's own" } };
+    return { status: 200, body: { mode, layout, sent: 1, to: TEST_ADDRESS, id, unsubscribeLink: token === DEAD_TOKEN ? 'dead test link (address not on the list)' : "that subscriber's own" } };
   }
 
   // send
@@ -97,7 +100,7 @@ export async function handleSendIssue(authHeader: string | null, input: unknown,
   if (subs.length > MAX_RECIPIENTS) return { status: 422, body: { error: `${subs.length} recipients is over the ${MAX_RECIPIENTS} a day this plan allows; nothing sent` } };
   const ids: string[] = [];
   for (let i = 0; i < subs.length; i += BATCH) {
-    const batch = subs.slice(i, i + BATCH).map((s) => ({ ...emailFor(issue, s.token, '', today, people, opts), to: s.email }));
+    const batch = subs.slice(i, i + BATCH).map((s) => ({ ...emailFor(issue, s.token, '', today, people, lopts), to: s.email }));
     try {
       const r = await deps.sendBatch(batch, `opengovt-weekly-${req.issueDate}-batch-${i / BATCH + 1}`);
       ids.push(...r.ids);
@@ -106,5 +109,5 @@ export async function handleSendIssue(authHeader: string | null, input: unknown,
     }
     if (i + BATCH < subs.length) await deps.pause(1000);
   }
-  return { status: 200, body: { mode, sent: ids.length, recipients: subs.length, ids } };
+  return { status: 200, body: { mode, layout, sent: ids.length, recipients: subs.length, ids } };
 }
