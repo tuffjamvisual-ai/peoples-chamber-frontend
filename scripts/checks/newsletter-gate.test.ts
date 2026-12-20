@@ -61,6 +61,14 @@ test('a later FAIL or HELD cancels a pass; a later clean pass after a FAIL opens
   }
   assert.equal(checkGate(MD5, { outputs: folder({ status: [`- 20 Dec 12:00 GMT T2 WORD CHECK FAIL ${MD5}`, T2] }) }).ok, true);
 });
+// STATUS 3 Dec 18:34: a pass of the first md5 'against' a second; only the first is passed (T2 recheck, 20 Dec).
+const AGAINST_LINE = '- 03 Dec 18:34 GMT T2 ENTRY 980 WORD CHECK PASS (drafts/t5yf9bxzgb-980.ts md5 bd5db5bfa7cdf2f52630ff75c7365692 against drafts/ofsted-illegal-homes-OWNER.txt md5 e1c2e5016099d17a90378220c04fc885, the 18:48 text): headline, kicker Investigation.';
+test('a pass line opens only the FIRST full md5 it names', () => {
+  for (const [md5, ok] of [['bd5db5bfa7cdf2f52630ff75c7365692', true], ['e1c2e5016099d17a90378220c04fc885', false]] as const) {
+    const d = folder({ status: [AGAINST_LINE], tests: [testLogRow({ md5, id: ID, layout: 'restrained', issueDate: '2026-12-03' })] });
+    assert.equal(checkGate(md5, { outputs: d }).ok, ok, md5);
+  }
+});
 test('no T2 pass: refused', () => {
   const g = checkGate(MD5, { outputs: folder({ status: [`- 20 Dec 13:07 GMT T2 PRE-CHECK ONLY, NOT A PASS ${MD5}`] }) });
   assert.equal(g.ok, false);

@@ -3,7 +3,9 @@
 //   1. T2's pass: T2's LATEST verdict on the md5 in STATUS.md is a clean pass. A verdict line is a line written by T2
 //      ('- <d> <Mon> HH:MM GMT T2 ...') naming the md5 (in full or its first 8 characters) and saying a pass word
 //      (SEND PASS, WORD CHECK PASS) or a negative word (NOT A PASS, PRE-CHECK, VOID, FAIL, HELD, HOLD, WITHDRAWN,
-//      REVOKED). The latest must have a pass word and the full md5, and no negative word. So a later VOID or FAIL
+//      REVOKED). The latest must have a pass word, no negative word, and the md5 as the FIRST full (32 character)
+//      md5 on the line: 'WORD CHECK PASS (x.ts md5 bd5db5bf... against y.txt md5 e1c2e501...)' (STATUS 3 Dec 18:34)
+//      passes bd5db5bf only (T2 recheck, 20 Dec). So a later VOID or FAIL
 //      cancels an earlier pass, and a line like 'MY WORD CHECK PASS ON e0d405a5 IS VOID ... PRE-CHECK ONLY, NOT A
 //      PASS ... <md5>' (STATUS 3 Dec 18:33) is never a pass (T2 review, 20 Dec).
 //   2. A test of that md5: a row in newsletter/TEST-LOG.md, which send-issue.mjs --mode test appends after the site
@@ -36,7 +38,7 @@ export function checkGate(md5, { outputs = OUTPUTS } = {}) {
   const verdicts = read(path.join(outputs, 'STATUS.md')).split('\n')
     .filter((l) => /^- \d{1,2} [A-Z][a-z]{2} \d{2}:\d{2} GMT T2 /.test(l) && l.includes(md5.slice(0, 8)) && (PASS.test(l) || NEG.test(l)));
   const last = verdicts[verdicts.length - 1] ?? null;
-  found.t2 = last && PASS.test(last) && !NEG.test(last) && last.includes(md5) ? last : null;
+  found.t2 = last && PASS.test(last) && !NEG.test(last) && last.match(/(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])/)?.[0] === md5 ? last : null;
   found.t2Latest = last;
   const tests = read(testLogPath(outputs)).split('\n').map((l) => l.split('|').map((c) => c.trim()))
     .filter((c) => c.length >= 6 && c[2] === md5 && c[3]).map((c) => ({ issueDate: c[1], md5: c[2], id: c[3], layout: c[4], at: c[5] }));
